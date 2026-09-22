@@ -59,6 +59,19 @@ class CosingRecords(pa.DataFrameModel):
         strict = False
 
 
+class ToxcastSampleHits(pa.DataFrameModel):
+    aeid: Series[int] = pa.Field(gt=0)
+    spid: Series[str] = pa.Field(nullable=False)
+    dtxsid: Series[str] = pa.Field(nullable=True, str_matches=r"^DTXSID\d+$")
+    pubchem_outcome: Series[float] = pa.Field(isin=[1.0, 2.0, 3.0], nullable=True)
+    ac50_um: Series[float] = pa.Field(gt=0, nullable=True)
+    hitc: Series[float] = pa.Field(ge=-1, le=1, nullable=True)
+    bmd_um: Series[float] = pa.Field(gt=0, nullable=True)
+
+    class Config:
+        strict = True
+
+
 def nhanes_schema(file: str, columns: list[str]) -> pa.DataFrameSchema:
     """Built per file: SEQN unique and positive; comment codes (…LC / …L fields next to a
     measurement) only 0/1; sample weights non-negative."""

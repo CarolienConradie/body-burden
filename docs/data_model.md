@@ -1,7 +1,16 @@
 # Target data model
 
-**Built so far (Phase 2):** the raw layer, all staging models, `int_product_versions` and the
-`nhanes_analyte_map` seed. The intermediate and mart tables below are still design.
+**Built so far (Phases 2–4):**
+- the raw layer and all staging models;
+- entity resolution (`int_ingredient_strings`, `int_ingredient_resolution`);
+- ToxCast endocrine evidence (`int_endocrine_endpoints`, `int_chemical_endpoint_activity`,
+  `mart_chemical_endocrine_evidence`);
+- the identity bridges (`int_cosing_dtxsid`, NHANES parent identity);
+- the product marts (`dim_product`, `fct_product_ingredient`, `dim_chemical`,
+  `mart_product_endocrine_profile`).
+
+Still design: the NHANES analytic tables (Phase 5). Differences from the design below: ER/AR
+model predictions await a CTX key, and bioactivity comes from ToxCast's PubChem export.
 
 Two halves meet at one table: **`dim_chemical`**, keyed on the EPA DSSTox substance ID (`dtxsid`).
 Products reach it through ingredient-string resolution. NHANES biomarkers reach it through a

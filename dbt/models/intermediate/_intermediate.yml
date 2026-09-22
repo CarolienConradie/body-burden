@@ -23,3 +23,19 @@ models:
         data_tests: [{accepted_values: {arguments: {values: ['exact', 'synonym', 'fuzzy', 'embedding']}}}]
       - name: matcher_status
         data_tests: [not_null]
+  - name: int_endocrine_endpoints
+    description: ToxCast assay endpoints mapped to endocrine endpoint families (rules in the SQL header).
+    data_tests:
+      - unique_combination: {arguments: {columns: [aeid, endpoint_family]}}
+    columns:
+      - name: endpoint_family
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [ER_agonist, ER_antagonist, ER_binding, AR_agonist, AR_antagonist, AR_binding, steroidogenesis, thyroid]
+  - name: int_chemical_endpoint_activity
+    data_tests:
+      - unique_combination: {arguments: {columns: [dtxsid, aeid]}}
+  - name: int_cosing_dtxsid
+    data_tests:
+      - unique_combination: {arguments: {columns: [substance_id, casrn, dtxsid]}}

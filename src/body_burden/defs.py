@@ -22,7 +22,7 @@ from dagster_dbt import DbtCliResource, DbtProject, dbt_assets
 
 from body_burden import contracts
 from body_burden.http import PoliteClient
-from body_burden.ingest import cosing, cscp, nhanes, open_facts, toxcast
+from body_burden.ingest import cosing, cscp, nhanes, open_facts, toxcast, toxcast_pubchem
 from body_burden.resolution import assets as resolution_assets
 from body_burden.settings import DATA_DIR, DBT_DIR, LANDING_DIR, sources
 from body_burden.storage import WriteResult, raw_path, write_parquet
@@ -160,6 +160,38 @@ def toxcast_summary() -> Iterator[dg.MaterializeResult[Any]]:
             )
 
 
+@dg.asset(
+    key=["raw", "toxcast", "sample_hits"],
+    group_name="chemicals",
+    kinds={"python", "parquet"},
+    description="ToxCast v4.3 per-sample hit calls, AC50 and BMD for every assay endpoint, "
+    "from the release's PubChem export (CC0). No curve-fit flags in this source.",
+)
+def toxcast_sample_hits() -> dg.MaterializeResult[Any]:
+    cfg = sources()["bioactivity"]["toxcast_invitrodb"]
+    version = cfg["version"]
+    with PoliteClient() as client:
+        files = toxcast.list_files(cfg["clowder_api"], cfg["clowder_summary_dataset"], client)
+        f = next(
+            x
+            for x in files
+            if x.filename.startswith("pubchem_invitrodb") and x.filename.endswith(".zip")
+        )
+        path = toxcast.download(cfg["clowder_api"], f, LANDING_DIR / "toxcast", client)
+    df = contracts.ToxcastSampleHits.validate(toxcast_pubchem.read_export(path), lazy=True)
+    result = write_parquet(df, raw_path("toxcast", "sample_hits", {"version": version}))
+    return dg.MaterializeResult(
+        metadata=_meta(
+            [result],
+            invitrodb_version=version,
+            source_file=f.filename,
+            endpoints=int(df["aeid"].nunique()),
+            chemicals=int(df["dtxsid"].nunique()),
+            rows_without_dtxsid=int(df["dtxsid"].isna().sum()),
+        )
+    )
+
+
 # COTNAL (2011-12) carries serum cotinine like COT (2013-16); one asset covers both.
 NHANES_ASSET_ALIASES = {"COTNAL": "COT"}
 
@@ -259,6 +291,7 @@ defs = dg.Definitions(
         cosing_records,
         toxcast_summary,
         nhanes_files,
+        toxcast_sample_hits,
         warehouse,
         *dg.load_assets_from_modules([resolution_assets]),
     ],

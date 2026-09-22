@@ -48,3 +48,12 @@ models:
         data_tests: [non_negative]
       - name: cytotox_lower_bound_um
         data_tests: [non_negative]
+
+  - name: stg_toxcast_sample_hits
+    columns:
+      - name: dtxsid
+        data_tests: [not_null]
+      - name: aeid
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_toxcast_assay_endpoints'), field: aeid}}

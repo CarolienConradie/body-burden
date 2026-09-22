@@ -7,11 +7,9 @@ hormones?
 **Framing.** Hazard is not risk. This project shows in-vitro activity next to real-world exposure
 dose, and it never labels a product "toxic". It is research and education, not medical advice.
 
-**Status.** Phase 3 (entity resolution) is complete. On the held-out test split it reaches
-precision 0.905 and recall 0.896 per string, and 0.965 and 0.961 per product mention. The
-test labels are Claude-drafted and weren't checked by a person, so these figures lean
-optimistic. No chemical-hormone results exist yet, by design: they come after the
-registered plan is applied in Phase 5.
+**Status.** Phases 1–4 are built. Phase 4 (chemical identity, ToxCast endocrine evidence, product
+profiles and a browser-based explorer) is waiting on two decisions: hosting, and the ToxCast
+pieces a free API key would add. Human biomonitoring results come in Phase 5.
 
 ```bash
 make setup   # pinned Python 3.12 environment + pre-commit hooks
@@ -25,5 +23,6 @@ make check   # ruff, mypy --strict, pytest
   [deviations log](docs/analysis_plan_deviations.md)
 - [Phase 2 report](docs/phase2_report.md)
 - [Phase 3 report](docs/phase3_report.md)
+- [Phase 4 report](docs/phase4_report.md)
 - [Target data model and lineage](docs/data_model.md)
 - [Source config](config/sources.yaml)

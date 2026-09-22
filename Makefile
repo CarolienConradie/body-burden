@@ -13,7 +13,7 @@ $(DAGSTER_HOME):
 	mkdir -p $@
 
 .PHONY: setup embedding lock dbt-manifest lint typecheck test check ingest ingest-nhanes ingest-static ingest-snapshots dbt evidence all docs clean \
-	resolution parser-check gold-verify resolve-dev freeze-matcher resolve-test
+	resolution marts explorer-data parser-check gold-verify resolve-dev freeze-matcher resolve-test
 
 setup:
 	python3.12 -m venv .venv
@@ -38,34 +38,39 @@ lint:
 typecheck:
 	.venv/bin/mypy
 
-dbt-manifest:       ## the Dagster definitions load dbt's manifest; tests need it too
+# The Dagster definitions load dbt's manifest, so every Dagster command and the tests need it.
+MANIFEST := dbt/target/manifest.json
+$(MANIFEST): $(wildcard dbt/models/*/*.sql dbt/models/*/*/*.sql dbt/models/*/*.yml dbt/models/*/*/*.yml dbt/seeds/*) dbt/dbt_project.yml
 	cd dbt && ../.venv/bin/dbt parse --profiles-dir . --quiet
 
-test: dbt-manifest
+dbt-manifest: $(MANIFEST)
+
+test: $(MANIFEST)
 	.venv/bin/pytest
 
 check: lint typecheck test
 
-ingest-nhanes: | $(DAGSTER_HOME)
+ingest-nhanes: $(MANIFEST) | $(DAGSTER_HOME)
 	for c in G H I; do $(DAGSTER) --select 'key:"raw/nhanes/*"' --partition $$c; done
 
-ingest-static: | $(DAGSTER_HOME)
+ingest-static: $(MANIFEST) | $(DAGSTER_HOME)
 	$(DAGSTER) --select 'key:"raw/cscp_reports" or key:"raw/toxcast/*"'
 
-ingest-snapshots: | $(DAGSTER_HOME)
+ingest-snapshots: $(MANIFEST) | $(DAGSTER_HOME)
 	$(DAGSTER) --select 'key:"raw/open_beauty_facts" or key:"raw/open_products_facts" or key:"raw/cosing/*"' --partition $(TODAY)
 
 ingest: ingest-nhanes ingest-static ingest-snapshots
 
-dbt: | $(DAGSTER_HOME)
+dbt: $(MANIFEST) | $(DAGSTER_HOME)
 	$(DAGSTER) --select 'key:"seeds/*" or key:"staging/*" or key:"intermediate/*"'
 
 evidence:
 	$(PY) scripts/check_nhanes_structure.py > /dev/null
 	$(PY) scripts/phase2_quality_report.py > /dev/null
+	$(PY) scripts/phase4_report.py > /dev/null
 
 # --- entity resolution (Phase 3) -------------------------------------------------------
-resolution: | $(DAGSTER_HOME)
+resolution: $(MANIFEST) | $(DAGSTER_HOME)
 	$(DAGSTER) --select 'key:"derived/ingredient_mentions"'
 	$(DAGSTER) --select 'key:"staging/stg_ingredient_mentions" or key:"intermediate/int_ingredient_strings"'
 	$(DAGSTER) --select 'key:"derived/ingredient_resolution"'
@@ -86,7 +91,15 @@ freeze-matcher:     ## hash matcher code + tuned config; unlocks the test split
 resolve-test:       ## the single final evaluation (refuses unless frozen and unchanged)
 	$(PY) scripts/run_resolution.py test
 
-all: ingest dbt resolution evidence
+# --- Phase 4: chemical identity, bioactivity evidence, product profiles, explorer ----------
+marts: $(MANIFEST) | $(DAGSTER_HOME)
+	$(DAGSTER) --select 'key:"derived/nhanes_parent_identity"'
+	$(DAGSTER) --select 'key:"marts/*"'
+
+explorer-data:
+	$(PY) scripts/export_explorer_data.py > /dev/null
+
+all: ingest dbt resolution marts evidence explorer-data
 
 docs:
 	cd dbt && ../.venv/bin/dbt docs generate --profiles-dir . --static

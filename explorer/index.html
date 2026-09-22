@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Body Burden Explorer</title>
+<meta name="description" content="What endocrine assays found for the ingredients in cosmetic and household products. Hazard evidence, not risk. Research and education, not medical advice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --ground: #f2f5f4; --surface: #ffffff; --ink: #14201c; --muted: #58675f; --line: #d6e0dc;
+    --accent: #0d6b65; --accent-ink: #ffffff; --accent-soft: #dfeeeb;
+    --none: #eef2f1; --tested: #cfe0dc; --cyto: #e9d9b8; --single: #7fb7ae; --replicated: #0d6b65;
+    --warn: #8a5a10; --warn-soft: #f8eed8; --low: #8a4f9e; --low-soft: #f1e6f5;
+    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0e1412; --surface: #161e1b; --ink: #e1eae7; --muted: #92a29c; --line: #28332f;
+      --accent: #4fb8ae; --accent-ink: #0b1210; --accent-soft: #1a302c;
+      --none: #1c2522; --tested: #2a3a36; --cyto: #4a3e26; --single: #3f7d74; --replicated: #6fd0c5;
+      --warn: #e2b060; --warn-soft: #332815; --low: #cb9be0; --low-soft: #2c2233;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #0e1412; --surface: #161e1b; --ink: #e1eae7; --muted: #92a29c; --line: #28332f;
+    --accent: #4fb8ae; --accent-ink: #0b1210; --accent-soft: #1a302c;
+    --none: #1c2522; --tested: #2a3a36; --cyto: #4a3e26; --single: #3f7d74; --replicated: #6fd0c5;
+    --warn: #e2b060; --warn-soft: #332815; --low: #cb9be0; --low-soft: #2c2233;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--ground); color: var(--ink); font: 15px/1.55 var(--sans); padding-inline: 16px; padding-block: 0 56px; }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  header.masthead { padding-block: 28px 16px; display: grid; gap: 10px; }
+  h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+  h2 { font-size: 18px; font-weight: 600; margin: 0; text-wrap: balance; }
+  .lede { color: var(--muted); max-width: 70ch; margin: 0; }
+  .caveat { border: 1px solid var(--warn); background: var(--warn-soft); color: var(--ink); border-radius: 8px; padding: 10px 14px; font-size: 14px; max-width: 80ch; }
+  .caveat b { color: var(--warn); }
+  .search { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .search input { flex: 1 1 260px; min-width: 0; font: inherit; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  .search select { font: inherit; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .status { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  main { display: grid; gap: 20px; }
+  .results { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .results button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 2px; width: 100%; padding: 10px 14px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); }
+  .results button:hover, .results button:focus-visible { border-color: var(--accent); }
+  .results .sub { font-size: 13px; color: var(--muted); }
+  section.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 14px; }
+  .meta { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .mono { font-family: var(--mono); font-size: 13px; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th { text-align: left; font-weight: 500; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.num { font-variant-numeric: tabular-nums; color: var(--muted); width: 2.5em; }
+  .chip { display: inline-block; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .chip.low { color: var(--low); background: var(--low-soft); border-color: transparent; }
+  .chip.nhanes { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
+  .chem { font-size: 13px; color: var(--muted); }
+  .chem button { all: unset; cursor: pointer; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .strip { display: grid; grid-template-columns: repeat(8, minmax(22px, 1fr)); gap: 3px; min-width: 200px; }
+  .cell { height: 22px; border-radius: 3px; background: var(--none); position: relative; }
+  .cell[data-s="tested"] { background: var(--tested); }
+  .cell[data-s="cyto"] { background: repeating-linear-gradient(135deg, var(--cyto) 0 4px, var(--tested) 4px 8px); }
+  .cell[data-s="single"] { background: var(--single); }
+  .cell[data-s="replicated"] { background: var(--replicated); }
+  .famhead { display: grid; grid-template-columns: repeat(8, minmax(22px, 1fr)); gap: 3px; min-width: 200px; font-size: 10px; color: var(--muted); text-align: center; letter-spacing: 0.02em; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 18px; height: 12px; border-radius: 2px; display: inline-block; }
+  .evidence-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .fam { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 4px; }
+  .fam .label { font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  .fam .val { font-size: 14px; font-variant-numeric: tabular-nums; }
+  details.explain { font-size: 14px; color: var(--muted); max-width: 80ch; }
+  details.explain summary { cursor: pointer; color: var(--ink); font-weight: 500; }
+  a { color: var(--accent); }
+  footer { margin-top: 32px; font-size: 13px; color: var(--muted); max-width: 80ch; }
+  @media (max-width: 640px) { h1 { font-size: 22px; } section.panel { padding: 14px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <h1>Body Burden Explorer</h1>
+    <p class="lede">What ToxCast's endocrine assays found for the ingredients listed on 20,610 cosmetic, sunscreen and household products from Open Beauty Facts and Open Products Facts.</p>
+    <div class="caveat"><b>Hazard is not risk.</b> An assay hit means a chemical <i>can</i> act on a hormone target at some concentration in a dish. It says nothing about how much reaches a person from a product. This page has no scores and labels nothing "toxic". Research and education only, not medical advice.</div>
+    <form class="search" id="searchForm" role="search">
+      <select id="mode" aria-label="Search for">
+        <option value="product">Products</option>
+        <option value="chemical">Ingredients &amp; chemicals</option>
+      </select>
+      <input id="q" type="search" placeholder="Product name, brand or barcode" aria-label="Search" autocomplete="off">
+    </form>
+    <div class="status" id="status" aria-live="polite">Loading the database in your browser…</div>
+  </header>
+
+  <main>
+    <ul class="results" id="results"></ul>
+    <section class="panel" id="detail" hidden></section>
+    <details class="explain">
+      <summary>How to read the evidence strip</summary>
+      <p>Each ingredient that matches a chemical ToxCast has tested gets one cell per endocrine endpoint family: ER agonist, ER antagonist, ER binding, AR agonist, AR antagonist, AR binding, steroidogenesis (hormone production), thyroid.</p>
+      <div class="legend" id="legend"></div>
+      <p>"Specific" means active below the chemical's cytotoxicity lower bound: at that concentration it isn't simply killing the cells. "Replicated" means active on at least two independent samples. Potency (AC50) is the concentration in micromolar that gives half the maximal response in the assay. It is <i>not</i> a concentration that occurs in people.</p>
+      <p>Low-confidence matches (fuzzy or embedding) may name the wrong chemical: on a held-out test they were right 74% and 40% of the time. Chemicals ToxCast never tested show an empty strip. That means <i>not tested</i>, not <i>inactive</i>.</p>
+    </details>
+  </main>
+
+  <footer>
+    Data: Open Beauty Facts &amp; Open Products Facts (ODbL), EU CosIng (CC BY 4.0), US EPA ToxCast invitrodb v4.3 (CC0), PubChem, NHANES (public domain). Matching and evidence rules are documented in the project's Phase 3 and Phase 4 reports. Built with DuckDB-WASM; all queries run in your browser.
+  </footer>
+</div>
+
+<script type="module">
+import * as duckdb from "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.32.0/+esm";
+
+const FAMILIES = [
+  ["ER_agonist", "ER ag"], ["ER_antagonist", "ER ant"], ["ER_binding", "ER bind"],
+  ["AR_agonist", "AR ag"], ["AR_antagonist", "AR ant"], ["AR_binding", "AR bind"],
+  ["steroidogenesis", "Steroid"], ["thyroid", "Thyroid"],
+];
+const STATE_LABEL = {
+  none: "Not tested", tested: "Tested, no activity", cyto: "Active only at cytotoxic concentrations",
+  single: "Specific activity, single sample", replicated: "Specific activity, replicated",
+};
+const DATA = new URL("data/", location.href).href;
+const $ = (id) => document.getElementById(id);
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (v !== null && v !== undefined) n.setAttribute(k, v);
+  }
+  for (const k of kids) if (k !== null && k !== undefined && k !== false) n.append(k);
+  return n;
+};
+const fmtUM = (v) => v == null ? "—" : v < 0.001 ? v.toExponential(1) + " µM" : v < 1 ? v.toPrecision(2) + " µM" : Math.round(v * 10) / 10 + " µM";
+
+for (const [s, label] of Object.entries(STATE_LABEL)) {
+  $("legend").append(el("span", {}, el("i", { class: "cell", "data-s": s }), label));
+}
+
+let conn;
+async function init() {
+  const bundle = await duckdb.selectBundle(duckdb.getJsDelivrBundles());
+  const workerUrl = URL.createObjectURL(new Blob([`importScripts("${bundle.mainWorker}");`], { type: "text/javascript" }));
+  const db = new duckdb.AsyncDuckDB(new duckdb.ConsoleLogger(duckdb.LogLevel.WARNING), new Worker(workerUrl));
+  await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
+  URL.revokeObjectURL(workerUrl);
+  for (const t of ["products", "ingredients", "chemicals", "evidence"]) {
+    await db.registerFileURL(`${t}.parquet`, DATA + `${t}.parquet`, duckdb.DuckDBDataProtocol.HTTP, false);
+  }
+  conn = await db.connect();
+  for (const t of ["products", "ingredients", "chemicals", "evidence"]) {
+    await conn.query(`create table ${t} as select * from '${t}.parquet'`);
+  }
+  const n = (await conn.query("select count(*) n from products")).toArray()[0].n;
+  $("status").textContent = `${Number(n).toLocaleString()} products loaded. Search above.`;
+  route();
+}
+
+async function rows(sql, ...params) {
+  const stmt = await conn.prepare(sql);
+  const res = await stmt.query(...params);
+  await stmt.close();
+  return res.toArray().map((r) => r.toJSON());
+}
+
+function stateOf(e) {
+  if (!e) return "none";
+  if (e.n_endpoints_specific_multi_sample > 0) return "replicated";
+  if (e.n_endpoints_active_below_cytotox > 0) return "single";
+  if (e.n_endpoints_active > 0) return "cyto";
+  return "tested";
+}
+
+function strip(evByFamily) {
+  const s = el("div", { class: "strip", role: "img" });
+  const parts = [];
+  for (const [fam, short] of FAMILIES) {
+    const e = evByFamily?.[fam];
+    const st = stateOf(e);
+    const tip = `${short}: ${STATE_LABEL[st]}` + (e ? ` (${e.n_endpoints_active}/${e.n_endpoints_tested} endpoints active${e.min_specific_ac50_um != null ? ", most potent specific AC50 " + fmtUM(e.min_specific_ac50_um) : ""})` : "");
+    parts.push(tip);
+    s.append(el("div", { class: "cell", "data-s": st, title: tip }));
+  }
+  s.setAttribute("aria-label", parts.join("; "));
+  return s;
+}
+const famHead = () => el("div", { class: "famhead", "aria-hidden": "true" }, ...FAMILIES.map(([, s]) => el("span", {}, s)));
+
+async function evidenceFor(dtxsids) {
+  if (!dtxsids.length) return {};
+  const list = dtxsids.map((d) => `'${d.replace(/[^A-Z0-9]/g, "")}'`).join(",");
+  const ev = (await conn.query(`select * from evidence where dtxsid in (${list})`)).toArray().map((r) => r.toJSON());
+  const out = {};
+  for (const e of ev) (out[e.dtxsid] ??= {})[e.endpoint_family] = e;
+  return out;
+}
+
+async function search() {
+  const q = $("q").value.trim();
+  const mode = $("mode").value;
+  const list = $("results");
+  list.replaceChildren();
+  if (!conn || q.length < 2) return;
+  const like = `%${q}%`;
+  if (mode === "product") {
+    const res = await rows(`select product_id, product_name, brands, catalogue from products
+      where product_name ilike ? or brands ilike ? or code = ? order by product_name nulls last limit 40`, like, like, q);
+    $("status").textContent = res.length ? `${res.length}${res.length === 40 ? "+" : ""} products` : "No products match.";
+    for (const r of res) list.append(el("li", {}, el("button", { onclick: () => go("product", r.product_id) },
+      el("span", {}, r.product_name || "(no name)"), el("span", { class: "sub" }, [r.brands, r.catalogue === "opf" ? "household" : "beauty"].filter(Boolean).join(" · ")))));
+  } else {
+    const res = await rows(`select c.dtxsid, c.chemical_name, c.casrn, c.measured_in_nhanes,
+        (select count(distinct i.product_id) from ingredients i where list_contains(i.dtxsids, c.dtxsid)) as n_products
+      from chemicals c
+      where c.chemical_name ilike ? or c.casrn = ? or c.dtxsid = upper(?)
+         or c.dtxsid in (select unnest(dtxsids) from ingredients where inci ilike ?)
+      order by n_products desc limit 40`, like, q, q, like);
+    $("status").textContent = res.length ? `${res.length} chemicals` : "No tested chemical matches. It may not be in ToxCast, or not matched to a product.";
+    for (const r of res) list.append(el("li", {}, el("button", { onclick: () => go("chemical", r.dtxsid) },
+      el("span", {}, r.chemical_name || r.dtxsid), el("span", { class: "sub" }, `${r.casrn || ""} · in ${Number(r.n_products).toLocaleString()} products${r.measured_in_nhanes ? " · measured in NHANES" : ""}`))));
+  }
+}
+
+async function showProduct(pid) {
+  const [p] = await rows("select * from products where product_id = ?", pid);
+  if (!p) return;
+  const ing = await rows("select * from ingredients where product_id = ? order by position", pid);
+  const dtx = [...new Set(ing.flatMap((i) => Array.from(i.dtxsids ?? [])))];
+  const ev = await evidenceFor(dtx);
+  const dtxList = dtx.map((x) => `'${x.replace(/[^A-Z0-9]/g, "")}'`).join(",");
+  const chems = dtx.length ? (await conn.query(`select * from chemicals where dtxsid in (${dtxList})`)).toArray().map((r) => r.toJSON()) : [];
+  const chem = Object.fromEntries(chems.map((c) => [c.dtxsid, c]));
+  const d = $("detail");
+  d.hidden = false;
+  const matched = ing.filter((i) => i.match_confidence !== "unmatched").length;
+  const tested = ing.filter((i) => (i.dtxsids ?? []).length).length;
+  const tbl = el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "#"), el("th", {}, "Ingredient as listed"), el("th", {}, "Matched to"), el("th", {}, famHead()))));
+  const tb = el("tbody");
+  for (const i of ing) {
+    const ids = Array.from(i.dtxsids ?? []);
+    const chemCell = el("div", { class: "chem" });
+    if (i.inci) chemCell.append(i.inci);
+    if (i.match_confidence === "low") chemCell.append(" ", el("span", { class: "chip low", title: "Fuzzy or embedding match: may name the wrong chemical" }, "low confidence"));
+    if (i.may_contain) chemCell.append(" ", el("span", { class: "chip" }, "may contain"));
+    for (const id of ids) {
+      const c = chem[id];
+      chemCell.append(el("div", {}, el("button", { onclick: () => go("chemical", id) }, c?.chemical_name || id),
+        c?.measured_in_nhanes ? el("span", {}, " ", el("span", { class: "chip nhanes", title: `NHANES biomarker: ${c.nhanes_biomarkers}` }, "NHANES")) : ""));
+    }
+    if (!i.inci) chemCell.append(el("span", {}, "not matched"));
+    tb.append(el("tr", {}, el("td", { class: "num" }, String(i.position)), el("td", {}, i.raw_text),
+      el("td", {}, chemCell), el("td", {}, ids.length ? strip(ev[ids[0]]) : el("span", { class: "chem" }, i.inci ? "not tested in ToxCast" : ""))));
+  }
+  tbl.append(tb);
+  d.replaceChildren(
+    el("h2", {}, p.product_name || "(no name)"),
+    el("div", { class: "meta" }, el("span", {}, p.brands || ""), el("span", {}, p.catalogue === "opf" ? "Open Products Facts" : "Open Beauty Facts"), el("span", { class: "mono" }, p.code),
+      el("span", {}, `${ing.length} ingredients · ${matched} matched · ${tested} tested in ToxCast`)),
+    el("div", { class: "table-wrap" }, tbl),
+    el("p", { class: "chem" }, "Label order is shown as printed. Position is not a dose: ingredient lists don't give concentrations."),
+  );
+  d.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+}
+
+async function showChemical(id) {
+  const [c] = await rows("select * from chemicals where dtxsid = ?", id);
+  if (!c) return;
+  const ev = (await evidenceFor([id]))[id] ?? {};
+  const prods = await rows(`select p.product_id, p.product_name, p.brands from products p
+    where p.product_id in (select product_id from ingredients where list_contains(dtxsids, ?)) order by p.product_name limit 60`, id);
+  const [{ n }] = await rows("select count(distinct product_id) n from ingredients where list_contains(dtxsids, ?)", id);
+  const d = $("detail");
+  d.hidden = false;
+  const grid = el("div", { class: "evidence-grid" });
+  for (const [fam, short] of FAMILIES) {
+    const e = ev[fam]; const st = stateOf(e);
+    grid.append(el("div", { class: "fam" }, el("span", { class: "label" }, short),
+      el("span", { class: "val" }, STATE_LABEL[st]),
+      e ? el("span", { class: "chem" }, `${e.n_endpoints_active} of ${e.n_endpoints_tested} endpoints active; ${e.n_endpoints_active_below_cytotox} below cytotoxicity; ${e.n_endpoints_specific_multi_sample} replicated`) : "",
+      e?.min_specific_ac50_um != null ? el("span", { class: "chem" }, `Most potent specific AC50: ${fmtUM(e.min_specific_ac50_um)}`) : ""));
+  }
+  const plist = el("ul", { class: "results" }, ...prods.map((p) => el("li", {}, el("button", { onclick: () => go("product", p.product_id) },
+    el("span", {}, p.product_name || "(no name)"), el("span", { class: "sub" }, p.brands || "")))));
+  d.replaceChildren(
+    el("h2", {}, c.chemical_name || id),
+    el("div", { class: "meta" }, el("span", { class: "mono" }, c.dtxsid), el("span", { class: "mono" }, c.casrn || ""),
+      el("a", { href: `https://comptox.epa.gov/dashboard/chemical/details/${c.dtxsid}`, target: "_blank", rel: "noopener" }, "EPA CompTox dashboard"),
+      c.cytotox_lower_bound_um != null ? el("span", {}, `Cytotoxicity lower bound: ${fmtUM(c.cytotox_lower_bound_um)}`) : ""),
+    c.measured_in_nhanes ? el("div", { class: "caveat" }, el("b", {}, "Measured in people. "), `NHANES measures this chemical or its metabolites (${c.nhanes_biomarkers}, ${c.nhanes_matrix}). Real-world exposure comes in the project's Phase 5 analysis.`) : "",
+    grid,
+    el("h2", {}, `In ${Number(n).toLocaleString()} products`), plist,
+  );
+  d.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+}
+
+function go(kind, id) { location.hash = `${kind}/${encodeURIComponent(id)}`; }
+function route() {
+  if (!conn) return;
+  const [kind, id] = location.hash.slice(1).split("/");
+  if (kind === "product" && id) showProduct(decodeURIComponent(id));
+  else if (kind === "chemical" && id) showChemical(decodeURIComponent(id));
+}
+window.addEventListener("hashchange", route);
+$("mode").addEventListener("change", () => { $("q").placeholder = $("mode").value === "product" ? "Product name, brand or barcode" : "Chemical, INCI name, CAS or DTXSID"; search(); });
+let t; $("q").addEventListener("input", () => { clearTimeout(t); t = setTimeout(search, 200); });
+$("searchForm").addEventListener("submit", (e) => { e.preventDefault(); search(); });
+init().catch((e) => { $("status").textContent = "The database didn't load: " + e.message + ". Reload to try again."; console.error(e); });
+</script>
+</body>
+</html>

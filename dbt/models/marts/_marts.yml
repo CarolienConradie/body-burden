@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: mart_chemical_endocrine_evidence
+    description: >
+      ToxCast evidence per chemical and endocrine endpoint family: endpoints tested, active,
+      and active below the cytotoxicity burst (specific activity). Hazard, not risk.
+    data_tests:
+      - unique_combination: {arguments: {columns: [dtxsid, endpoint_family]}}
+    columns:
+      - name: dtxsid
+        data_tests: [not_null, {matches_pattern: {arguments: {pattern: 'DTXSID\d+'}}}]
+      - name: n_endpoints_active
+        data_tests: [non_negative]
+  - name: dim_product
+    columns:
+      - name: product_id
+        data_tests: [not_null, unique]
+  - name: fct_product_ingredient
+    data_tests:
+      - unique_combination: {arguments: {columns: [product_id, position]}}
+    columns:
+      - name: match_confidence
+        data_tests: [{accepted_values: {arguments: {values: ['high', 'low', 'unmatched']}}}]
+      - name: product_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_product'), field: product_id}}
+  - name: dim_chemical
+    columns:
+      - name: dtxsid
+        data_tests: [not_null, unique]
+  - name: mart_product_endocrine_profile
+    description: >
+      Product x resolved ingredient x endocrine endpoint family, with the ToxCast evidence
+      and its limits. Hazard, not risk; no product-level score.
+    columns:
+      - name: product_id
+        data_tests: [not_null]
+      - name: match_confidence
+        data_tests: [{accepted_values: {arguments: {values: ['high', 'low']}}}]

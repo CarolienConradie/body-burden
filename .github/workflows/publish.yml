@@ -1,0 +1,58 @@
+# Publish the marts and the explorer. Run by hand (Actions -> publish -> Run workflow).
+# - Marts (parquet) are attached to a GitHub Release: works for private and public repos.
+# - The explorer goes to GitHub Pages only when the repo is public (Pages on private repos
+#   needs a paid plan, and this project stays on free tiers).
+name: publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, e.g. data-2026-09-22"
+        required: true
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Install pinned environment
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -q uv
+          .venv/bin/uv pip sync requirements.lock --python .venv/bin/python
+          .venv/bin/uv pip install -e . --no-deps --python .venv/bin/python
+      - run: make embedding
+      - run: make all
+      - name: Package marts
+        run: |
+          mkdir -p release
+          cp explorer/data/*.parquet explorer/data/manifest.json release/
+          cp docs/evidence/phase4.json docs/evidence/resolution_test.json release/
+      - name: Create release with the marts attached
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ inputs.tag }}" release/* \
+            --title "Data ${{ inputs.tag }}" \
+            --notes "Marts built from public raw data by commit ${{ github.sha }}. Hazard evidence, not risk; research and education, not medical advice."
+      - uses: actions/upload-pages-artifact@v3
+        if: ${{ !github.event.repository.private }}
+        with: {path: explorer}
+
+  deploy-pages:
+    if: ${{ !github.event.repository.private }}
+    needs: build
+    runs-on: ubuntu-latest
+    environment: {name: github-pages, url: "${{ steps.deployment.outputs.page_url }}"}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

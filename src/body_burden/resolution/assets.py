@@ -130,3 +130,40 @@ def ingredient_resolution() -> dg.MaterializeResult[Any]:
             "sha256": result.sha256,
         }
     )
+
+
+@dg.asset(
+    key=["derived", "nhanes_parent_identity"],
+    deps=[dg.AssetKey(["seeds", "nhanes_analyte_map"])],
+    group_name="biomonitoring",
+    kinds={"python", "parquet"},
+    description="DTXSID for each parent chemical in the NHANES analyte map, looked up in "
+    "PubChem by name (never typed by hand).",
+)
+def nhanes_parent_identity() -> dg.MaterializeResult[Any]:
+    from body_burden.ingest.pubchem import PubChem
+
+    parents = read_warehouse("select distinct parent_name from seeds.nhanes_analyte_map")
+    pc = PubChem()
+    rows = []
+    for name in parents["parent_name"]:
+        ident = pc.identity(str(name), with_title=True)
+        dtxsids = list(ident.get("dtxsids") or [])
+        rows.append(
+            {
+                "parent_name": name,
+                "pubchem_cid": ident.get("cid"),
+                "pubchem_title": ident.get("title"),
+                "dtxsid": dtxsids[0] if dtxsids else None,
+                "n_dtxsids": len(dtxsids),
+            }
+        )
+    df = pd.DataFrame(rows)
+    result = write_parquet(df, derived_path("nhanes_parent_identity"))
+    return dg.MaterializeResult(
+        metadata={
+            "parents": len(df),
+            "with_dtxsid": int(df["dtxsid"].notna().sum()),
+            "sha256": result.sha256,
+        }
+    )

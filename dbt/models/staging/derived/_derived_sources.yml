@@ -12,3 +12,7 @@ sources:
         meta:
           dagster: {asset_key: ["derived", "ingredient_resolution"]}
           external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/derived/ingredient_resolution/ingredient_resolution.parquet')"
+      - name: nhanes_parent_identity
+        meta:
+          dagster: {asset_key: ["derived", "nhanes_parent_identity"]}
+          external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/derived/nhanes_parent_identity/nhanes_parent_identity.parquet')"

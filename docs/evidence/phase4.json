@@ -1,0 +1,208 @@
+{
+  "run_at_utc": "2026-09-22T17:03:19+00:00",
+  "match_confidence_by_mentions": [
+    {
+      "match_confidence": "high",
+      "mentions": 265961,
+      "share": 0.8008
+    },
+    {
+      "match_confidence": "unmatched",
+      "mentions": 47881,
+      "share": 0.1442
+    },
+    {
+      "match_confidence": "low",
+      "mentions": 18278,
+      "share": 0.055
+    }
+  ],
+  "toxcast_coverage": [
+    {
+      "mentions": 332120,
+      "mentions_linked_to_toxcast": 131649,
+      "toxcast_chemicals_in_products": 821,
+      "toxcast_library_chemicals": 10487
+    }
+  ],
+  "endocrine_endpoints": [
+    {
+      "endpoint_family": "AR_agonist",
+      "endpoints": 13
+    },
+    {
+      "endpoint_family": "AR_antagonist",
+      "endpoints": 4
+    },
+    {
+      "endpoint_family": "AR_binding",
+      "endpoints": 8
+    },
+    {
+      "endpoint_family": "ER_agonist",
+      "endpoints": 23
+    },
+    {
+      "endpoint_family": "ER_antagonist",
+      "endpoints": 4
+    },
+    {
+      "endpoint_family": "ER_binding",
+      "endpoints": 10
+    },
+    {
+      "endpoint_family": "steroidogenesis",
+      "endpoints": 27
+    },
+    {
+      "endpoint_family": "thyroid",
+      "endpoints": 36
+    }
+  ],
+  "endocrine_endpoints_missing_from_export": [
+    {
+      "n": 5
+    }
+  ],
+  "chemicals_in_products_by_family": [
+    {
+      "endpoint_family": "AR_agonist",
+      "chemicals_tested": 758,
+      "any_active": 90,
+      "active_below_cytotox": 61,
+      "specific_multi_sample": 2
+    },
+    {
+      "endpoint_family": "AR_antagonist",
+      "chemicals_tested": 754,
+      "any_active": 159,
+      "active_below_cytotox": 57,
+      "specific_multi_sample": 10
+    },
+    {
+      "endpoint_family": "AR_binding",
+      "chemicals_tested": 357,
+      "any_active": 94,
+      "active_below_cytotox": 43,
+      "specific_multi_sample": 2
+    },
+    {
+      "endpoint_family": "ER_agonist",
+      "chemicals_tested": 758,
+      "any_active": 234,
+      "active_below_cytotox": 164,
+      "specific_multi_sample": 16
+    },
+    {
+      "endpoint_family": "ER_antagonist",
+      "chemicals_tested": 753,
+      "any_active": 135,
+      "active_below_cytotox": 29,
+      "specific_multi_sample": 7
+    },
+    {
+      "endpoint_family": "ER_binding",
+      "chemicals_tested": 359,
+      "any_active": 83,
+      "active_below_cytotox": 50,
+      "specific_multi_sample": 6
+    },
+    {
+      "endpoint_family": "steroidogenesis",
+      "chemicals_tested": 738,
+      "any_active": 125,
+      "active_below_cytotox": 51,
+      "specific_multi_sample": 3
+    },
+    {
+      "endpoint_family": "thyroid",
+      "chemicals_tested": 758,
+      "any_active": 201,
+      "active_below_cytotox": 97,
+      "specific_multi_sample": 16
+    }
+  ],
+  "products": [
+    {
+      "products": 105370,
+      "with_ingredient_list": 20610
+    }
+  ],
+  "products_with_specific_multi_sample_er_agonist": [
+    {
+      "products": 911
+    }
+  ],
+  "nhanes_parents": [
+    {
+      "parents": 34,
+      "in_toxcast": 31
+    }
+  ],
+  "reference_chemicals_er_agonist": [
+    {
+      "chemical_name": "17beta-Estradiol",
+      "n_endpoints_tested": 11,
+      "n_endpoints_active": 9,
+      "n_endpoints_active_below_cytotox": 9,
+      "n_endpoints_specific_multi_sample": 9,
+      "min_specific_ac50_um": 0.0001201630315648
+    },
+    {
+      "chemical_name": "2-Hydroxy-4-methoxybenzophenone",
+      "n_endpoints_tested": 15,
+      "n_endpoints_active": 9,
+      "n_endpoints_active_below_cytotox": 9,
+      "n_endpoints_specific_multi_sample": 3,
+      "min_specific_ac50_um": 5.69365382543635
+    },
+    {
+      "chemical_name": "Bisphenol A",
+      "n_endpoints_tested": 19,
+      "n_endpoints_active": 18,
+      "n_endpoints_active_below_cytotox": 18,
+      "n_endpoints_specific_multi_sample": 8,
+      "min_specific_ac50_um": 0.160007105712323
+    },
+    {
+      "chemical_name": "Butylparaben",
+      "n_endpoints_tested": 11,
+      "n_endpoints_active": 7,
+      "n_endpoints_active_below_cytotox": 3,
+      "n_endpoints_specific_multi_sample": 2,
+      "min_specific_ac50_um": 1.84466153918755
+    },
+    {
+      "chemical_name": "Genistein",
+      "n_endpoints_tested": 15,
+      "n_endpoints_active": 15,
+      "n_endpoints_active_below_cytotox": 14,
+      "n_endpoints_specific_multi_sample": 12,
+      "min_specific_ac50_um": 0.014786392375728099
+    },
+    {
+      "chemical_name": "Glycerol",
+      "n_endpoints_tested": 11,
+      "n_endpoints_active": 2,
+      "n_endpoints_active_below_cytotox": 2,
+      "n_endpoints_specific_multi_sample": 0,
+      "min_specific_ac50_um": 0.0001998173016632
+    },
+    {
+      "chemical_name": "Methylparaben",
+      "n_endpoints_tested": 9,
+      "n_endpoints_active": 2,
+      "n_endpoints_active_below_cytotox": 2,
+      "n_endpoints_specific_multi_sample": 0,
+      "min_specific_ac50_um": 63.794827336345
+    },
+    {
+      "chemical_name": "Sucrose",
+      "n_endpoints_tested": 9,
+      "n_endpoints_active": 0,
+      "n_endpoints_active_below_cytotox": 0,
+      "n_endpoints_specific_multi_sample": 0,
+      "min_specific_ac50_um": null
+    }
+  ]
+}

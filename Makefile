@@ -8,6 +8,10 @@ export BODY_BURDEN_DATA := $(CURDIR)/data
 DAGSTER := .venv/bin/dagster asset materialize -m body_burden.defs
 TODAY := $(shell date -u +%F)
 
+# Dagster refuses to start unless its home folder exists; it is git-ignored, so create it.
+$(DAGSTER_HOME):
+	mkdir -p $@
+
 .PHONY: setup embedding lock dbt-manifest lint typecheck test check ingest ingest-nhanes ingest-static ingest-snapshots dbt evidence all docs clean \
 	resolution parser-check gold-verify resolve-dev freeze-matcher resolve-test
 
@@ -42,18 +46,18 @@ test: dbt-manifest
 
 check: lint typecheck test
 
-ingest-nhanes:
+ingest-nhanes: | $(DAGSTER_HOME)
 	for c in G H I; do $(DAGSTER) --select 'key:"raw/nhanes/*"' --partition $$c; done
 
-ingest-static:
+ingest-static: | $(DAGSTER_HOME)
 	$(DAGSTER) --select 'key:"raw/cscp_reports" or key:"raw/toxcast/*"'
 
-ingest-snapshots:
+ingest-snapshots: | $(DAGSTER_HOME)
 	$(DAGSTER) --select 'key:"raw/open_beauty_facts" or key:"raw/open_products_facts" or key:"raw/cosing/*"' --partition $(TODAY)
 
 ingest: ingest-nhanes ingest-static ingest-snapshots
 
-dbt:
+dbt: | $(DAGSTER_HOME)
 	$(DAGSTER) --select 'key:"seeds/*" or key:"staging/*" or key:"intermediate/*"'
 
 evidence:
@@ -61,7 +65,7 @@ evidence:
 	$(PY) scripts/phase2_quality_report.py > /dev/null
 
 # --- entity resolution (Phase 3) -------------------------------------------------------
-resolution:
+resolution: | $(DAGSTER_HOME)
 	$(DAGSTER) --select 'key:"derived/ingredient_mentions"'
 	$(DAGSTER) --select 'key:"staging/stg_ingredient_mentions" or key:"intermediate/int_ingredient_strings"'
 	$(DAGSTER) --select 'key:"derived/ingredient_resolution"'

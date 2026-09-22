@@ -11,6 +11,7 @@ Every change of plan is logged here instead, with date, section, what changed an
 | 3 | 2026-09-22 | §12 | Test labels are drafted **after** the matcher is frozen, not before it is built. Sequence: sample → split → dev labels drafted and confirmed → matcher built and tuned on dev only → matcher code and thresholds frozen (SHA-256 recorded) → test labels drafted and confirmed → one evaluation. | The drafter (Claude) also builds the matcher. Seeing test strings while labelling could leak into matcher rules. This keeps the registered intent ("not looked at until the final evaluation"). | Before |
 | 4 | 2026-09-22 | §12, C1 | Parser 1.0.0 → 1.1.0 and gold set **resampled** (same seed and procedure). The 1.0.0 sample is archived in `gold/discarded/parser-1.0.0/`; its test file (SHA-256 `a289145aba521e55…`) was never opened. The 24 strings seen during 1.0.0 dev labelling that came up again were kept out of the new test split (10 swapped into dev). New population: 620 head, 8,906 torso, 51,685 tail strings. | Dev labelling exposed parser defects that fragment real ingredient names: commas inside locants ("1,2-hexanediol" → "2-hexanediol", a head string), may-contain brackets hiding their items, trailing sentences glued to the last ingredient, glued full stops, and OCR-garbled Colour Index numbers ("cl 15985"). Finding such defects is the dev set's job. Labelling fragments would have measured a parser bug, not the resolver. | Before (no labels written, no matcher, test unopened) |
 | 5 | 2026-09-22 | C5 | The 200 **dev** labels were accepted in bulk by the owner (status `bulk_accepted`) instead of confirmed or corrected row by row. The review page recorded no individual decisions. | Owner's instruction. Consequence: the dev labels are effectively Claude's, so they no longer give an independent check on the matcher's builder. Dev is used only for tuning, so the cost is tuning against possibly-wrong labels (18 rows were flagged as uncertain), not a biased final score. The **test** labels still need genuine review, or the final evaluation must be reported as Claude-labelled, owner-accepted. | Before (matcher not tuned, test unopened) |
+| 6 | 2026-09-22 | §12, C5 | The 300 **test** labels were accepted as drafted by Claude (status `bulk_accepted`), with no human review. | Owner's choice among full review, audit, or accept. Consequence: the final entity-resolution evaluation measures agreement between the matcher and its own builder's labels, not against an independent gold standard. It is reported as **Claude-labelled, unchecked by a person**, and its precision and recall are an upper-bound-leaning estimate. 14 test rows carried uncertainty flags. | Before (evaluation not yet run; matcher frozen) |
 
 ## Confirmations (not deviations)
 
@@ -69,3 +70,15 @@ checks it against CosIng and PubChem. The project owner confirms or corrects eve
 only confirmed rows count as gold.
 - Limitation: the drafter and the matcher draw on the same reference dictionaries, so a
   dictionary error could make both wrong in the same way. Human confirmation is the safeguard.
+
+**C6. Tuning rule** (fixed 2026-09-22, before any tuning run).
+- Tune on the dev split only, by grid search over `fuzzy_min_score` {85, 88, 90, 92, 94, 96},
+  `fuzzy_margin` {0, 1, 2, 4}, `embedding_min_cosine` {0.80, 0.85, 0.88, 0.90, 0.92, 0.95},
+  `embedding_margin` {0, 0.02, 0.05}, and the PubChem route on or off.
+- **Objective:** highest unweighted dev F1 (overall precision with overall recall).
+- **Constraint:** every non-exact stage that makes at least 5 dev predictions must have dev
+  precision ≥ 0.80. A stage that can't meet it is switched off.
+- **Ties:** higher precision, then the simpler configuration (fewer stages on, stricter
+  thresholds).
+- The chosen config is re-run through the real matcher to confirm the grid reproduced it,
+  then frozen.

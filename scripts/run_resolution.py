@@ -52,9 +52,9 @@ def main() -> None:
         freeze_matcher.verify()
 
     labels = pd.read_csv(GOLD / f"{args.split}_labels.csv")
-    strings = pd.read_csv(GOLD / f"{args.split}_strings.csv")[
-        ["gold_id", "n_mentions", "n_products"]
-    ]
+    strings = pd.read_csv(
+        GOLD / ("test_strings.sealed.csv" if args.split == "test" else "dev_strings.csv")
+    )[["gold_id", "n_mentions", "n_products"]]
     gold = labels.merge(strings, on="gold_id")
     if not args.provisional:
         gold = gold[gold["status"].isin(["confirmed", "corrected", "bulk_accepted"])]

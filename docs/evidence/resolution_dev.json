@@ -1,0 +1,629 @@
+{
+  "n": 200,
+  "n_resolvable": 139,
+  "overall_unweighted": {
+    "exact_predictions": {
+      "estimate": 101.0,
+      "ci95": [
+        91.0,
+        111.0
+      ]
+    },
+    "exact_precision": {
+      "estimate": 0.9702970297029703,
+      "ci95": [
+        0.9320221778031601,
+        1.0
+      ]
+    },
+    "exact_cumulative_recall": {
+      "estimate": 0.7050359712230215,
+      "ci95": [
+        0.6413753619373519,
+        0.7656333111702127
+      ]
+    },
+    "synonym_predictions": {
+      "estimate": 6.0,
+      "ci95": [
+        2.0,
+        11.0
+      ]
+    },
+    "synonym_precision": {
+      "estimate": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "synonym_cumulative_recall": {
+      "estimate": 0.7482014388489209,
+      "ci95": [
+        0.6870748299319728,
+        0.8091603053435115
+      ]
+    },
+    "fuzzy_predictions": {
+      "estimate": 21.0,
+      "ci95": [
+        14.0,
+        30.0
+      ]
+    },
+    "fuzzy_precision": {
+      "estimate": 0.8571428571428571,
+      "ci95": [
+        0.6875,
+        1.0
+      ]
+    },
+    "fuzzy_cumulative_recall": {
+      "estimate": 0.8776978417266187,
+      "ci95": [
+        0.824314807765512,
+        0.927007299270073
+      ]
+    },
+    "embedding_predictions": {
+      "estimate": 4.0,
+      "ci95": [
+        1.0,
+        8.0
+      ]
+    },
+    "embedding_precision": {
+      "estimate": 0.75,
+      "ci95": [
+        0.03500000000000086,
+        1.0
+      ]
+    },
+    "embedding_cumulative_recall": {
+      "estimate": 0.8992805755395683,
+      "ci95": [
+        0.8503234627184206,
+        0.9424563206577595
+      ]
+    },
+    "overall_precision": {
+      "estimate": 0.946969696969697,
+      "ci95": [
+        0.9064691996402878,
+        0.983739837398374
+      ]
+    },
+    "overall_recall": {
+      "estimate": 0.8992805755395683,
+      "ci95": [
+        0.8503234627184206,
+        0.9424563206577595
+      ]
+    },
+    "abstention_rate": {
+      "estimate": 0.33999999999999997,
+      "ci95": [
+        0.28500000000000003,
+        0.395
+      ]
+    },
+    "false_positive_on_unresolvable": {
+      "estimate": 0.08196721311475409,
+      "ci95": [
+        0.017241379310344827,
+        0.15688854489164072
+      ]
+    },
+    "class_accuracy_of_predictions": {
+      "estimate": 0.9015151515151515,
+      "ci95": [
+        0.8538461538461538,
+        0.9477708678828081
+      ]
+    }
+  },
+  "overall_mention_weighted": {
+    "exact_predictions": {
+      "estimate": 275890.2583333334,
+      "ci95": [
+        167196.07437499997,
+        405039.81395833334
+      ]
+    },
+    "exact_precision": {
+      "estimate": 0.9948601241840389,
+      "ci95": [
+        0.9850786989742902,
+        1.0
+      ]
+    },
+    "exact_cumulative_recall": {
+      "estimate": 0.9200378521885835,
+      "ci95": [
+        0.8682960182503437,
+        0.9502349422377094
+      ]
+    },
+    "synonym_predictions": {
+      "estimate": 4312.491666666667,
+      "ci95": [
+        1001.9250000000001,
+        8600.042291666643
+      ]
+    },
+    "synonym_precision": {
+      "estimate": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "synonym_cumulative_recall": {
+      "estimate": 0.9344934339548053,
+      "ci95": [
+        0.8894299419782138,
+        0.9614064916428283
+      ]
+    },
+    "fuzzy_predictions": {
+      "estimate": 12258.70833333333,
+      "ci95": [
+        7031.841666666665,
+        18095.158333333333
+      ]
+    },
+    "fuzzy_precision": {
+      "estimate": 0.832216553538471,
+      "ci95": [
+        0.6310912266625656,
+        1.0
+      ]
+    },
+    "fuzzy_cumulative_recall": {
+      "estimate": 0.968690462266934,
+      "ci95": [
+        0.9431567988232339,
+        0.9847204679083377
+      ]
+    },
+    "embedding_predictions": {
+      "estimate": 1640.6916666666666,
+      "ci95": [
+        222.65,
+        3697.5
+      ]
+    },
+    "embedding_precision": {
+      "estimate": 0.4749673664054286,
+      "ci95": [
+        0.0,
+        1.0
+      ]
+    },
+    "embedding_cumulative_recall": {
+      "estimate": 0.971302611889841,
+      "ci95": [
+        0.9469088787099197,
+        0.9865321568950407
+      ]
+    },
+    "overall_precision": {
+      "estimate": 0.9852559164675723,
+      "ci95": [
+        0.9676437507344592,
+        0.9961075216152993
+      ]
+    },
+    "overall_recall": {
+      "estimate": 0.971302611889841,
+      "ci95": [
+        0.9469088787099197,
+        0.9865321568950407
+      ]
+    },
+    "abstention_rate": {
+      "estimate": 0.14263602561112,
+      "ci95": [
+        0.0986784536216419,
+        0.2133858335740897
+      ]
+    },
+    "false_positive_on_unresolvable": {
+      "estimate": 0.0820586563607585,
+      "ci95": [
+        0.019017356529642343,
+        0.16604097781448499
+      ]
+    },
+    "class_accuracy_of_predictions": {
+      "estimate": 0.9559285495419423,
+      "ci95": [
+        0.9081518207694556,
+        0.9834759522718486
+      ]
+    }
+  },
+  "by_stratum": {
+    "head": {
+      "exact_predictions": {
+        "estimate": 56.0,
+        "ci95": [
+          52.0,
+          59.0
+        ]
+      },
+      "exact_precision": {
+        "estimate": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "exact_cumulative_recall": {
+        "estimate": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "synonym_predictions": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "synonym_precision": {
+        "estimate": NaN,
+        "ci95": [
+          NaN,
+          NaN
+        ]
+      },
+      "synonym_cumulative_recall": {
+        "estimate": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "fuzzy_predictions": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "fuzzy_precision": {
+        "estimate": NaN,
+        "ci95": [
+          NaN,
+          NaN
+        ]
+      },
+      "fuzzy_cumulative_recall": {
+        "estimate": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "embedding_predictions": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "embedding_precision": {
+        "estimate": NaN,
+        "ci95": [
+          NaN,
+          NaN
+        ]
+      },
+      "embedding_cumulative_recall": {
+        "estimate": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "overall_precision": {
+        "estimate": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "overall_recall": {
+        "estimate": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "abstention_rate": {
+        "estimate": 0.06666666666666665,
+        "ci95": [
+          0.01666666666666672,
+          0.1333333333333333
+        ]
+      },
+      "false_positive_on_unresolvable": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "class_accuracy_of_predictions": {
+        "estimate": 0.9821428571428571,
+        "ci95": [
+          0.9433962264150944,
+          1.0
+        ]
+      }
+    },
+    "tail": {
+      "exact_predictions": {
+        "estimate": 5.0,
+        "ci95": [
+          1.0,
+          10.0
+        ]
+      },
+      "exact_precision": {
+        "estimate": 0.8,
+        "ci95": [
+          0.3333333333333333,
+          1.0
+        ]
+      },
+      "exact_cumulative_recall": {
+        "estimate": 0.18181818181818182,
+        "ci95": [
+          0.041666666666666664,
+          0.36363636363636365
+        ]
+      },
+      "synonym_predictions": {
+        "estimate": 1.0,
+        "ci95": [
+          0.0,
+          3.0
+        ]
+      },
+      "synonym_precision": {
+        "estimate": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "synonym_cumulative_recall": {
+        "estimate": 0.22727272727272727,
+        "ci95": [
+          0.05555555555555555,
+          0.4166666666666667
+        ]
+      },
+      "fuzzy_predictions": {
+        "estimate": 11.0,
+        "ci95": [
+          5.0,
+          17.0
+        ]
+      },
+      "fuzzy_precision": {
+        "estimate": 0.8181818181818182,
+        "ci95": [
+          0.5555555555555556,
+          1.0
+        ]
+      },
+      "fuzzy_cumulative_recall": {
+        "estimate": 0.6363636363636364,
+        "ci95": [
+          0.4166666666666667,
+          0.8334999999999991
+        ]
+      },
+      "embedding_predictions": {
+        "estimate": 1.0,
+        "ci95": [
+          0.0,
+          3.0
+        ]
+      },
+      "embedding_precision": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "embedding_cumulative_recall": {
+        "estimate": 0.6363636363636364,
+        "ci95": [
+          0.4166666666666667,
+          0.8334999999999991
+        ]
+      },
+      "overall_precision": {
+        "estimate": 0.7777777777777778,
+        "ci95": [
+          0.5714285714285714,
+          0.9473684210526315
+        ]
+      },
+      "overall_recall": {
+        "estimate": 0.6363636363636364,
+        "ci95": [
+          0.4166666666666667,
+          0.8334999999999991
+        ]
+      },
+      "abstention_rate": {
+        "estimate": 0.7,
+        "ci95": [
+          0.5833333333333333,
+          0.8166666666666667
+        ]
+      },
+      "false_positive_on_unresolvable": {
+        "estimate": 0.10526315789473684,
+        "ci95": [
+          0.025,
+          0.2222222222222222
+        ]
+      },
+      "class_accuracy_of_predictions": {
+        "estimate": 0.6666666666666666,
+        "ci95": [
+          0.4375,
+          0.875
+        ]
+      }
+    },
+    "torso": {
+      "exact_predictions": {
+        "estimate": 40.0,
+        "ci95": [
+          31.0,
+          48.0
+        ]
+      },
+      "exact_precision": {
+        "estimate": 0.95,
+        "ci95": [
+          0.868421052631579,
+          1.0
+        ]
+      },
+      "exact_cumulative_recall": {
+        "estimate": 0.6229508196721312,
+        "ci95": [
+          0.5,
+          0.7333333333333333
+        ]
+      },
+      "synonym_predictions": {
+        "estimate": 5.0,
+        "ci95": [
+          1.0,
+          10.0
+        ]
+      },
+      "synonym_precision": {
+        "estimate": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "synonym_cumulative_recall": {
+        "estimate": 0.7049180327868853,
+        "ci95": [
+          0.5833333333333334,
+          0.8095238095238095
+        ]
+      },
+      "fuzzy_predictions": {
+        "estimate": 10.0,
+        "ci95": [
+          5.0,
+          16.0
+        ]
+      },
+      "fuzzy_precision": {
+        "estimate": 0.9,
+        "ci95": [
+          0.6666666666666666,
+          1.0
+        ]
+      },
+      "fuzzy_cumulative_recall": {
+        "estimate": 0.8524590163934426,
+        "ci95": [
+          0.7540920554854981,
+          0.9333333333333333
+        ]
+      },
+      "embedding_predictions": {
+        "estimate": 3.0,
+        "ci95": [
+          0.0,
+          7.0
+        ]
+      },
+      "embedding_precision": {
+        "estimate": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "embedding_cumulative_recall": {
+        "estimate": 0.9016393442622951,
+        "ci95": [
+          0.8135593220338984,
+          0.9672131147540983
+        ]
+      },
+      "overall_precision": {
+        "estimate": 0.9482758620689655,
+        "ci95": [
+          0.8793103448275862,
+          1.0
+        ]
+      },
+      "overall_recall": {
+        "estimate": 0.9016393442622951,
+        "ci95": [
+          0.8135593220338984,
+          0.9672131147540983
+        ]
+      },
+      "abstention_rate": {
+        "estimate": 0.275,
+        "ci95": [
+          0.17500000000000004,
+          0.375
+        ]
+      },
+      "false_positive_on_unresolvable": {
+        "estimate": 0.05263157894736842,
+        "ci95": [
+          0.0,
+          0.17647058823529413
+        ]
+      },
+      "class_accuracy_of_predictions": {
+        "estimate": 0.896551724137931,
+        "ci95": [
+          0.8113207547169812,
+          0.9666666666666667
+        ]
+      }
+    }
+  },
+  "split": "dev",
+  "provisional_against_unreviewed_drafts": false,
+  "label_status_counts": {
+    "bulk_accepted": 200
+  },
+  "config": {
+    "fuzzy_min_score": 85.0,
+    "fuzzy_min_length": 6,
+    "fuzzy_margin": 2.0,
+    "embedding_enabled": true,
+    "embedding_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "embedding_min_cosine": 0.9,
+    "embedding_margin": 0.02,
+    "embedding_min_length": 4,
+    "max_key_length": 80,
+    "pubchem_enabled": false,
+    "pubchem_min_products": 2
+  }
+}

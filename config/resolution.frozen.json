@@ -1,0 +1,21 @@
+{
+  "frozen_at_utc": "2026-09-22T12:08:49+00:00",
+  "files": {
+    "src/body_burden/resolution/parse.py": "dd4c334f9cdc5ecfddc53a5c21b2751df8c64703f500b6a274855d72884f17f7",
+    "src/body_burden/resolution/dictionary.py": "d2eb3f8c504a0d773260a96cfa66cab549c1490430cc71609e4f2dbf278468a1",
+    "src/body_burden/resolution/matchers.py": "983a55f5bb5cdcb6dab10a019312bd7d7b152515b625b94998c75faa2e7f7a5c",
+    "src/body_burden/resolution/embedding.py": "97c9cd3606f5a6a24af08ab36804a1a5103d095e76a870d7c0ae771d35b07ea5",
+    "src/body_burden/resolution/identity.py": "3949df92fd14da70f4f844e7635ae45ea1b4484fae8af6090a279c733c69d076",
+    "src/body_burden/resolution/evaluate.py": "13ac199173aab82ffef5dda4623faf0388ab059db70129e170d12d2328771819",
+    "src/body_burden/ingest/pubchem.py": "b696613ae45bf93d8dbfc7cd03410658faeb4c8dbda5356f07866344bcdf8246",
+    "config/resolution_synonyms.yaml": "4fced40cce5e86dcec2d71360100f0733aef0e5c59ba408155ff6df23fda8686",
+    "config/resolution.json": "75fe329f0ae933ae9eaf74f1e30794ce25db90f4b34514af499120ab2a1ff7a4"
+  },
+  "config": {
+    "fuzzy_min_score": 85.0,
+    "fuzzy_margin": 2.0,
+    "embedding_min_cosine": 0.9,
+    "embedding_margin": 0.02,
+    "pubchem_enabled": false
+  }
+}

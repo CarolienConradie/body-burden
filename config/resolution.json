@@ -1,0 +1,7 @@
+{
+  "fuzzy_min_score": 85.0,
+  "fuzzy_margin": 2.0,
+  "embedding_min_cosine": 0.9,
+  "embedding_margin": 0.02,
+  "pubchem_enabled": false
+}

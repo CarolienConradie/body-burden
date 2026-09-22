@@ -1,6 +1,6 @@
 """Check Claude's draft gold labels against CosIng and PubChem, and attach identifiers.
 
-For each draft (gold/dev_labels.draft.py):
+For each draft (gold/<split>_labels.draft.py):
 - `gold_inci` must exist in CosIng, which gives the substance id and any CAS numbers.
 - DTXSID comes from PubChem synonyms, looked up two ways where possible: by the draft's
   query name, and by each CAS number CosIng lists for the INCI entry.
@@ -8,15 +8,16 @@ For each draft (gold/dev_labels.draft.py):
   resolved: when the two routes disagree, the CosIng-CAS route wins (it is tied to the
   INCI entry) and the row is flagged.
 
-Writes gold/dev_labels.csv (status = draft until the owner confirms each row).
+Writes gold/<split>_labels.csv (status = draft until the owner confirms each row).
 
-    BODY_BURDEN_DATA=$PWD/data .venv/bin/python scripts/verify_gold_drafts.py
+    BODY_BURDEN_DATA=$PWD/data .venv/bin/python scripts/verify_gold_drafts.py [dev|test]
 """
 
 from __future__ import annotations
 
 import importlib.util
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -29,8 +30,8 @@ ROOT = Path(__file__).resolve().parents[1]
 GOLD = ROOT / "gold"
 
 
-def load_drafts() -> dict[str, tuple[str, str | None, str | None, str]]:
-    spec = importlib.util.spec_from_file_location("drafts", GOLD / "dev_labels.draft.py")
+def load_drafts(split: str) -> dict[str, tuple[str, str | None, str | None, str]]:
+    spec = importlib.util.spec_from_file_location("drafts", GOLD / f"{split}_labels.draft.py")
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -39,11 +40,15 @@ def load_drafts() -> dict[str, tuple[str, str | None, str | None, str]]:
 
 
 def main() -> None:
-    drafts = load_drafts()
-    dev = pd.read_csv(GOLD / "dev_strings.csv")
+    split = sys.argv[1] if len(sys.argv) > 1 else "dev"
+    drafts = load_drafts(split)
+    strings_file = "test_strings.sealed.csv" if split == "test" else "dev_strings.csv"
+    if split == "test" and not (ROOT / "config" / "resolution.frozen.json").exists():
+        raise SystemExit("test labels are drafted only after the matcher is frozen (deviation 3)")
+    dev = pd.read_csv(GOLD / strings_file)
     missing = set(dev["gold_id"]) ^ set(drafts)
     if missing:
-        raise SystemExit(f"draft ids do not match the dev split: {sorted(missing)}")
+        raise SystemExit(f"draft ids do not match the {split} split: {sorted(missing)}")
 
     con = duckdb.connect(str(ROOT / "data" / "warehouse.duckdb"), read_only=True)
     cosing = con.execute(
@@ -111,7 +116,7 @@ def main() -> None:
             }
         )
     out = pd.DataFrame(rows)
-    out.to_csv(GOLD / "dev_labels.csv", index=False)
+    out.to_csv(GOLD / f"{split}_labels.csv", index=False)
     summary = {
         "rows": len(out),
         "by_class": out["label_class"].value_counts().to_dict(),
@@ -120,7 +125,7 @@ def main() -> None:
         "resolvable": int((out["gold_dtxsid"].notna() | out["cosing_substance_id"].notna()).sum()),
         "flagged": int((out["flags"] != "").sum()),
     }
-    (GOLD / "dev_labels_verification.json").write_text(json.dumps(summary, indent=2))
+    (GOLD / f"{split}_labels_verification.json").write_text(json.dumps(summary, indent=2))
     print(json.dumps(summary, indent=2))
     for f in out[out["flags"] != ""].itertuples():
         print(f.gold_id, "|", f.normalised_text[:40], "|", f.flags)

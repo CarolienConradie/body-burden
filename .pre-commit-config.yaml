@@ -1,0 +1,39 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-yaml
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+      - id: detect-private-key
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff
+        entry: .venv/bin/ruff check --fix --force-exclude
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        entry: .venv/bin/ruff format --force-exclude
+        language: system
+        types: [python]
+      - id: mypy
+        name: mypy (strict, src)
+        entry: .venv/bin/mypy
+        language: system
+        pass_filenames: false
+        files: ^src/
+      - id: no-raw-data
+        name: raw data must never be committed
+        entry: raw or warehouse data files are git-ignored; download scripts rebuild them
+        language: fail
+        files: \.(parquet|duckdb|xpt|csv\.gz)$
+      - id: analysis-plan-hash
+        name: pre-registered analysis plan unchanged (log changes in docs/analysis_plan_deviations.md)
+        entry: bash -c 'head -1 docs/analysis_plan.sha256 | shasum -a 256 -c --status'
+        language: system
+        pass_filenames: false
+        files: ^docs/analysis_plan\.md$

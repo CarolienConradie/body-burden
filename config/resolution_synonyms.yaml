@@ -1,0 +1,42 @@
+# Curated common-name -> INCI synonyms for the synonym stage.
+#
+# Rules for this file (to keep evaluation honest):
+# - Only general, widely used cosmetic names and their translations (EN/FR/ES/PT/DE/IT).
+# - Written from general knowledge and dev-split errors only. Nothing is ever added for a
+#   test-split string; the file is hashed when the matcher is frozen (deviation 3).
+# - Keys are matched after the same normalisation as ingredient strings (lowercase, no
+#   accents); values must be exact CosIng INCI names (checked by a test).
+AQUA: [water, eau, agua, wasser, acqua, "purified water", "deionized water", "demineralized water", "eau purifiee", "agua purificada", "aqua purificata"]
+PARFUM: [fragrance, perfume, parfum, parfüm, profumo, perfum, "fragrance/perfume"]
+AROMA: [flavor, flavour, arome, aroma, "natural flavor", "natural flavour"]
+GLYCERIN: [glycerine, glycerol, glicerina, glyzerin, glycerin]
+ALCOHOL: [alcool, ethanol, alcohol, "ethyl alcohol"]
+ALCOHOL DENAT.: ["alcohol denat", "alcool denat", "alcohol denatured", "denatured alcohol", "sd alcohol"]
+TOCOPHEROL: ["vitamin e", "vitamine e", "vitamina e", "d-alpha tocopherol", "alpha tocopherol"]
+TOCOPHERYL ACETATE: ["vitamin e acetate", "acetate de tocopherol", "acetato de tocoferol"]
+ASCORBIC ACID: ["vitamin c", "vitamine c", "vitamina c", "acide ascorbique", "acido ascorbico", "ascorbinsaure"]
+PANTHENOL: ["provitamin b5", "pro-vitamin b5", "d-panthenol", "dexpanthenol", "provitamine b5"]
+NIACINAMIDE: ["vitamin b3", "nicotinamide", "niacin amide"]
+RETINOL: ["vitamin a"]
+BUTYROSPERMUM PARKII BUTTER: ["shea butter", "beurre de karite", "karite", "manteca de karite", "sheabutter"]
+COCOS NUCIFERA OIL: ["coconut oil", "huile de coco", "huile de noix de coco", "aceite de coco", "oleo de coco", "kokosol"]
+PRUNUS AMYGDALUS DULCIS OIL: ["sweet almond oil", "huile d'amande douce", "aceite de almendras dulces", "mandelol"]
+HELIANTHUS ANNUUS SEED OIL: ["sunflower oil", "sunflower seed oil", "huile de tournesol", "aceite de girasol", "sonnenblumenol"]
+OLEA EUROPAEA FRUIT OIL: ["olive oil", "huile d'olive", "aceite de oliva", "olivenol", "olio di oliva"]
+SIMMONDSIA CHINENSIS SEED OIL: ["jojoba oil", "huile de jojoba", "aceite de jojoba"]
+ARGANIA SPINOSA KERNEL OIL: ["argan oil", "huile d'argan", "aceite de argan"]
+RICINUS COMMUNIS SEED OIL: ["castor oil", "huile de ricin", "aceite de ricino"]
+CERA ALBA: [beeswax, "cire d'abeille", "cera de abeja", bienenwachs]
+COPERNICIA CERIFERA CERA: ["carnauba wax", "cire de carnauba", "cera carnauba"]
+SODIUM LAURETH SULFATE: ["sodium lauryl ether sulfate", "sodium lauryl ether sulphate", sles, "sodium laureth sulphate"]
+SODIUM LAURYL SULFATE: [sls, "sodium lauryl sulphate", "lauril sulfato de sodio", "laurilsulfato de sodio"]
+CITRIC ACID: ["acide citrique", "acido citrico", zitronensaure]
+LACTIC ACID: ["acide lactique", "acido lactico", milchsaure]
+SALICYLIC ACID: ["acide salicylique", "acido salicilico"]
+SODIUM CHLORIDE: ["chlorure de sodium", "cloruro de sodio"]
+SODIUM HYDROXIDE: ["hydroxyde de sodium", "hidroxido de sodio"]
+BENZYL ALCOHOL: ["alcool benzylique", "alcohol bencilico"]
+ZINC OXIDE: ["oxyde de zinc", "oxido de zinc", zinkoxid]
+UREA: [uree, "urea"]
+SORBITOL: [sorbitol]
+MENTHOL: [menthol, mentol]

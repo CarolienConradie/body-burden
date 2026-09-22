@@ -1,0 +1,58 @@
+version: 2
+
+# Raw parquet written by the Dagster assets in src/body_burden/defs.py.
+# meta.dagster.asset_key links each source to the asset that produces it, so the
+# Dagster graph runs download -> contract -> dbt in one lineage.
+
+sources:
+  - name: raw_products
+    tables:
+      - name: open_beauty_facts
+        meta:
+          dagster: {asset_key: ["raw", "open_beauty_facts"]}
+          external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/open_beauty_facts/*/products.parquet', hive_partitioning = true)"
+      - name: open_products_facts
+        meta:
+          dagster: {asset_key: ["raw", "open_products_facts"]}
+          external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/open_products_facts/*/products.parquet', hive_partitioning = true)"
+      - name: cscp_reports
+        meta:
+          dagster: {asset_key: ["raw", "cscp_reports"]}
+          external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/cscp/reports.parquet')"
+
+  - name: raw_chemicals
+    tables:
+      - name: cosing_ingredient
+        meta:
+          dagster: {asset_key: ["raw", "cosing", "ingredient"]}
+          external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/cosing/*/ingredient.parquet', hive_partitioning = true)"
+      - name: cosing_substance
+        meta:
+          dagster: {asset_key: ["raw", "cosing", "substance"]}
+          external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/cosing/*/substance.parquet', hive_partitioning = true)"
+
+  - name: raw_nhanes
+    tables:
+      - {name: DEMO, meta: {dagster: {asset_key: ["raw", "nhanes", "DEMO"]}, external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/nhanes/*/DEMO.parquet', hive_partitioning = true, union_by_name = true)"}}
+      - {name: TST, meta: {dagster: {asset_key: ["raw", "nhanes", "TST"]}, external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/nhanes/*/TST.parquet', hive_partitioning = true, union_by_name = true)"}}
+      - {name: EPHPP, meta: {dagster: {asset_key: ["raw", "nhanes", "EPHPP"]}, external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/nhanes/*/EPHPP.parquet', hive_partitioning = true, union_by_name = true)"}}
+      - {name: EPH, meta: {dagster: {asset_key: ["raw", "nhanes", "EPH"]}, external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/nhanes/*/EPH.parquet', hive_partitioning = true, union_by_name = true)"}}
+      - {name: PP, meta: {dagster: {asset_key: ["raw", "nhanes", "PP"]}, external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/nhanes/*/PP.parquet', hive_partitioning = true, union_by_name = true)"}}
+      - {name: PHTHTE, meta: {dagster: {asset_key: ["raw", "nhanes", "PHTHTE"]}, external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/nhanes/*/PHTHTE.parquet', hive_partitioning = true, union_by_name = true)"}}
+      - {name: PFAS, meta: {dagster: {asset_key: ["raw", "nhanes", "PFAS"]}, external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/nhanes/*/PFAS.parquet', hive_partitioning = true, union_by_name = true)"}}
+      - {name: PFC, meta: {dagster: {asset_key: ["raw", "nhanes", "PFC"]}, external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/nhanes/*/PFC.parquet', hive_partitioning = true, union_by_name = true)"}}
+      - {name: SSPFAS, meta: {dagster: {asset_key: ["raw", "nhanes", "SSPFAS"]}, external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/nhanes/*/SSPFAS.parquet', hive_partitioning = true, union_by_name = true)"}}
+      - {name: ALB_CR, meta: {dagster: {asset_key: ["raw", "nhanes", "ALB_CR"]}, external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/nhanes/*/ALB_CR.parquet', hive_partitioning = true, union_by_name = true)"}}
+      - {name: RHQ, meta: {dagster: {asset_key: ["raw", "nhanes", "RHQ"]}, external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/nhanes/*/RHQ.parquet', hive_partitioning = true, union_by_name = true)"}}
+      - {name: BMX, meta: {dagster: {asset_key: ["raw", "nhanes", "BMX"]}, external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/nhanes/*/BMX.parquet', hive_partitioning = true, union_by_name = true)"}}
+      - {name: COT, meta: {dagster: {asset_key: ["raw", "nhanes", "COT"]}, external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/nhanes/*/COT*.parquet', hive_partitioning = true, union_by_name = true)"}}
+      - {name: FASTQX, meta: {dagster: {asset_key: ["raw", "nhanes", "FASTQX"]}, external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/nhanes/*/FASTQX.parquet', hive_partitioning = true, union_by_name = true)"}}
+      - {name: UCPREG, meta: {dagster: {asset_key: ["raw", "nhanes", "UCPREG"]}, external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/nhanes/*/UCPREG.parquet', hive_partitioning = true, union_by_name = true)"}}
+      - {name: RXQ_RX, meta: {dagster: {asset_key: ["raw", "nhanes", "RXQ_RX"]}, external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/nhanes/*/RXQ_RX.parquet', hive_partitioning = true, union_by_name = true)"}}
+      - {name: THYROD, meta: {dagster: {asset_key: ["raw", "nhanes", "THYROD"]}, external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/nhanes/*/THYROD.parquet', hive_partitioning = true, union_by_name = true)"}}
+
+  - name: raw_toxcast
+    tables:
+      - {name: annotations_combined, meta: {dagster: {asset_key: ["raw", "toxcast", "assay_annotations"]}, external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/toxcast/*/assay_annotations__annotations_combined.parquet', hive_partitioning = true)"}}
+      - {name: target_mappings, meta: {dagster: {asset_key: ["raw", "toxcast", "assay_target_mappings"]}, external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/toxcast/*/assay_target_mappings__sheet_1.parquet', hive_partitioning = true)"}}
+      - {name: cytotox, meta: {dagster: {asset_key: ["raw", "toxcast", "cytotox"]}, external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/raw/toxcast/*/cytotox__sheet_1.parquet', hive_partitioning = true)"}}

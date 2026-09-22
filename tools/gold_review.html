@@ -1,0 +1,297 @@
+<title>Ingredient Gold Set Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --ground: #f3f6f5;
+    --surface: #ffffff;
+    --ink: #16201d;
+    --muted: #5a6a65;
+    --line: #d9e2df;
+    --accent: #0d6b65;
+    --accent-ink: #ffffff;
+    --accent-soft: #e0efec;
+    --ok: #2c7a4c;
+    --ok-soft: #e3f1e8;
+    --warn: #9a6512;
+    --warn-soft: #fbf0dc;
+    --fix: #7a4aa8;
+    --fix-soft: #efe7f7;
+    --focus: #0d6b65;
+    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0f1513; --surface: #171f1c; --ink: #e2ebe8; --muted: #93a39e; --line: #2a3531;
+      --accent: #4fb8ae; --accent-ink: #0b1210; --accent-soft: #1b312d;
+      --ok: #6cc28f; --ok-soft: #1a2e22; --warn: #e0ac55; --warn-soft: #33281a;
+      --fix: #b995e0; --fix-soft: #2a2236; --focus: #4fb8ae;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #0f1513; --surface: #171f1c; --ink: #e2ebe8; --muted: #93a39e; --line: #2a3531;
+    --accent: #4fb8ae; --accent-ink: #0b1210; --accent-soft: #1b312d;
+    --ok: #6cc28f; --ok-soft: #1a2e22; --warn: #e0ac55; --warn-soft: #33281a;
+    --fix: #b995e0; --fix-soft: #2a2236; --focus: #4fb8ae;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--ground); color: var(--ink); font: 15px/1.5 var(--sans); padding-inline: 16px; padding-block: 0 48px; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--ground); padding-block: 18px 12px; border-bottom: 1px solid var(--line); display: grid; gap: 12px; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+  .sub { color: var(--muted); margin: 2px 0 0; font-size: 14px; max-width: 68ch; }
+  .progress { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 13px; }
+  .bar { flex: 1 1 220px; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; display: flex; }
+  .bar i { display: block; height: 100%; }
+  .bar .b-ok { background: var(--ok); } .bar .b-fix { background: var(--fix); }
+  .count { font-variant-numeric: tabular-nums; color: var(--muted); }
+  .count b { color: var(--ink); font-weight: 600; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  select, input[type="search"], input[type="text"], textarea {
+    font: inherit; font-size: 14px; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 0;
+  }
+  input[type="search"] { flex: 1 1 200px; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .notice { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--warn); background: var(--warn-soft); border-radius: 8px; font-size: 14px; }
+  ol.rows { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+  li.row { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; }
+  li.row[data-state="confirmed"] { border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+  li.row[data-state="corrected"] { border-color: color-mix(in srgb, var(--fix) 45%, var(--line)); }
+  .rowhead { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+  .gid { font: 500 12px var(--mono); color: var(--muted); }
+  .string { font: 500 16px/1.4 var(--mono); overflow-wrap: anywhere; flex: 1 1 100%; order: 3; }
+  .pill { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .pill.state-confirmed { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
+  .pill.state-corrected { color: var(--fix); background: var(--fix-soft); border-color: transparent; }
+  .context { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+  .context code { font-family: var(--mono); font-size: 12.5px; color: var(--ink); }
+  dl.label { display: grid; grid-template-columns: max-content 1fr; gap: 3px 14px; margin: 0; font-size: 14px; }
+  dl.label dt { color: var(--muted); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; padding-top: 2px; }
+  dl.label dd { margin: 0; overflow-wrap: anywhere; }
+  .mono { font-family: var(--mono); font-size: 13.5px; }
+  .cls { display: inline-block; font-size: 13px; font-weight: 500; padding: 0 8px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); }
+  a { color: var(--accent); }
+  .flags { font-size: 13px; color: var(--warn); background: var(--warn-soft); border-radius: 6px; padding: 6px 10px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button { font: inherit; font-size: 14px; font-weight: 500; border-radius: 6px; padding: 6px 12px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .reviewed-note { font-size: 13px; color: var(--muted); }
+  form.edit { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); padding: 12px; border: 1px dashed var(--line); border-radius: 6px; }
+  form.edit label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); letter-spacing: 0.03em; }
+  form.edit .wide { grid-column: 1 / -1; }
+  form.edit .formactions { grid-column: 1 / -1; display: flex; gap: 8px; }
+  .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--ground); padding: 8px 14px; border-radius: 6px; font-size: 14px; }
+  .empty { color: var(--muted); padding: 24px 0; text-align: center; }
+  details.guide { font-size: 14px; color: var(--muted); }
+  details.guide summary { cursor: pointer; color: var(--ink); font-weight: 500; }
+  details.guide ul { margin: 6px 0 0; padding-left: 18px; max-width: 72ch; }
+  @media (max-width: 700px), (max-height: 640px) { header.top { position: static; } }
+  @media (prefers-reduced-motion: no-preference) { li.row { transition: border-color .2s; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Ingredient gold set: dev split review</h1>
+      <p class="sub">200 ingredient strings sampled from Open Beauty &amp; Open Products Facts. Claude drafted each label; confirm it or correct it. Only reviewed rows count as gold. The 300 test strings stay sealed until the matcher is frozen.</p>
+    </div>
+    <div class="progress" aria-live="polite">
+      <div class="bar" role="img" id="bar" aria-label="Review progress"><i class="b-ok" id="barOk" style="width:0"></i><i class="b-fix" id="barFix" style="width:0"></i></div>
+      <span class="count" id="counts">Loading labels…</span>
+    </div>
+    <div class="filters">
+      <input type="search" id="q" placeholder="Search string, INCI or note" aria-label="Search">
+      <select id="fStatus" aria-label="Review status">
+        <option value="pending">To review</option>
+        <option value="all">All rows</option>
+        <option value="confirmed">Confirmed</option>
+        <option value="corrected">Corrected</option>
+      </select>
+      <select id="fStratum" aria-label="Frequency stratum">
+        <option value="all">All strata</option>
+        <option value="head">Head (≥56 products)</option>
+        <option value="torso">Torso (2–55)</option>
+        <option value="tail">Tail (1 product)</option>
+      </select>
+      <select id="fClass" aria-label="Draft class"><option value="all">All classes</option></select>
+      <select id="fFlag" aria-label="Flags">
+        <option value="all">Flagged or not</option>
+        <option value="flagged">Flagged only</option>
+      </select>
+    </div>
+    <details class="guide">
+      <summary>How to judge a row</summary>
+      <ul>
+        <li><b>defined chemical</b>: names one structure (glycerin, butylparaben, CI 19140).</li>
+        <li><b>polymer or UVCB</b>: variable composition: PEG-n, -eth ethoxylates, coco-derived, polymers, hydrolysates, minerals.</li>
+        <li><b>botanical extract</b>: plant or biological oils, extracts, waxes, ferments.</li>
+        <li><b>undisclosed mixture</b>: parfum/fragrance, and detergent category terms ("anionic surfactants").</li>
+        <li><b>non-chemical</b>: marketing, addresses, instructions, codes. <b>unresolvable</b>: fragments, garbled text, or several ingredients glued into one string.</li>
+        <li>INCI must be the CosIng name. DTXSIDs came from PubChem; where two lookups disagreed, the CosIng-CAS one was kept and the row is flagged.</li>
+      </ul>
+    </details>
+  </header>
+
+  <div class="notice" id="noDb" hidden>This page needs its shared store to load the labels and save your decisions. Open it from claude.ai while signed in.</div>
+  <ol class="rows" id="rows"></ol>
+  <p class="empty" id="empty" hidden>Nothing matches these filters.</p>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+const CLASSES = ["defined_chemical", "polymer_or_UVCB", "botanical_extract", "undisclosed_mixture", "non_chemical", "unresolvable"];
+const CLASS_LABEL = {defined_chemical: "defined chemical", polymer_or_UVCB: "polymer or UVCB", botanical_extract: "botanical extract", undisclosed_mixture: "undisclosed mixture", non_chemical: "non-chemical", unresolvable: "unresolvable"};
+const state = { labels: new Map(), reviews: new Map(), editing: null, db: null, reviewer: null, canWrite: true };
+const $ = (id) => document.getElementById(id);
+
+for (const c of CLASSES) { const o = document.createElement("option"); o.value = c; o.textContent = CLASS_LABEL[c]; $("fClass").append(o); }
+for (const id of ["q", "fStatus", "fStratum", "fClass", "fFlag"]) $(id).addEventListener("input", render);
+
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2200); }
+
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k === "class") n.className = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else if (v !== null && v !== undefined) n.setAttribute(k, v); }
+  for (const k of kids) if (k !== null && k !== undefined && k !== false) n.append(k);
+  return n;
+}
+const link = (href, text) => el("a", {href, target: "_blank", rel: "noopener"}, text);
+
+function effective(l) {
+  const r = state.reviews.get(l.gold_id);
+  if (r && r.decision === "corrected") return {label_class: r.label_class, gold_inci: r.gold_inci, gold_dtxsid: r.gold_dtxsid};
+  return {label_class: l.label_class, gold_inci: l.gold_inci, gold_dtxsid: l.gold_dtxsid};
+}
+
+function renderCounts() {
+  const total = state.labels.size;
+  let ok = 0, fix = 0;
+  for (const r of state.reviews.values()) { if (!state.labels.has(r.gold_id)) continue; if (r.decision === "confirmed") ok++; else if (r.decision === "corrected") fix++; }
+  $("barOk").style.width = total ? (100 * ok / total) + "%" : 0;
+  $("barFix").style.width = total ? (100 * fix / total) + "%" : 0;
+  $("counts").innerHTML = "";
+  $("counts").append(el("b", {}, String(ok + fix)), ` of ${total} reviewed · ${ok} confirmed · ${fix} corrected · ${total - ok - fix} to go`);
+  $("bar").setAttribute("aria-label", `${ok + fix} of ${total} reviewed`);
+}
+
+function matches(l) {
+  const r = state.reviews.get(l.gold_id);
+  const status = r ? r.decision : "pending";
+  const fs = $("fStatus").value;
+  if (fs !== "all" && fs !== status) return false;
+  if ($("fStratum").value !== "all" && l.frequency_stratum !== $("fStratum").value) return false;
+  if ($("fClass").value !== "all" && effective(l).label_class !== $("fClass").value) return false;
+  if ($("fFlag").value === "flagged" && !l.flags) return false;
+  const q = $("q").value.trim().toLowerCase();
+  if (q && ![l.normalised_text, l.gold_inci, l.note, l.example_raw_text].some((s) => (s || "").toLowerCase().includes(q))) return false;
+  return true;
+}
+
+function row(l) {
+  const r = state.reviews.get(l.gold_id);
+  const status = r ? r.decision : "pending";
+  const eff = effective(l);
+  const li = el("li", {class: "row", "data-state": status, id: "row-" + l.gold_id});
+  li.append(el("div", {class: "rowhead"},
+    el("span", {class: "gid"}, l.gold_id),
+    el("span", {class: "pill"}, `${l.frequency_stratum} · ${l.n_products} product${l.n_products === 1 ? "" : "s"}`),
+    status !== "pending" ? el("span", {class: "pill state-" + status}, status) : null,
+    el("span", {class: "string"}, l.normalised_text)));
+  li.append(el("div", {class: "context"}, "As written: ", el("code", {}, l.example_raw_text || "—"), l.example_product_name ? ` · in “${l.example_product_name}”` : ""));
+
+  const dtx = eff.gold_dtxsid ? link("https://comptox.epa.gov/dashboard/chemical/details/" + encodeURIComponent(eff.gold_dtxsid), eff.gold_dtxsid) : el("span", {class: "count"}, "none");
+  const pubchem = l.pubchem_cid ? link("https://pubchem.ncbi.nlm.nih.gov/compound/" + l.pubchem_cid, `CID ${l.pubchem_cid}${l.pubchem_title ? " · " + l.pubchem_title : ""}`) : null;
+  li.append(el("dl", {class: "label"},
+    el("dt", {}, status === "corrected" ? "Your label" : "Draft"), el("dd", {}, el("span", {class: "cls"}, CLASS_LABEL[eff.label_class] || eff.label_class)),
+    el("dt", {}, "INCI"), el("dd", {class: "mono"}, eff.gold_inci || "—"),
+    el("dt", {}, "DTXSID"), el("dd", {class: "mono"}, dtx),
+    pubchem && status !== "corrected" ? el("dt", {}, "PubChem") : null, pubchem && status !== "corrected" ? el("dd", {}, pubchem) : null,
+    l.note ? el("dt", {}, "Note") : null, l.note ? el("dd", {}, l.note) : null,
+    r && r.comment ? el("dt", {}, "Comment") : null, r && r.comment ? el("dd", {}, r.comment) : null));
+  if (l.flags) li.append(el("div", {class: "flags"}, "Check: " + l.flags));
+
+  if (state.editing === l.gold_id) li.append(editForm(l, eff, r));
+  else {
+    const acts = el("div", {class: "actions"});
+    if (state.db && state.canWrite) {
+      acts.append(el("button", {class: "primary", type: "button", onclick: () => save(l, {decision: "confirmed"})}, status === "confirmed" ? "Confirmed" : "Confirm draft"));
+      acts.append(el("button", {type: "button", onclick: () => { state.editing = l.gold_id; render(); document.getElementById("cls-" + l.gold_id)?.focus(); }}, "Correct…"));
+      if (r) acts.append(el("button", {type: "button", onclick: () => undo(l)}, "Undo review"));
+    }
+    if (r && r.reviewed_at) acts.append(el("span", {class: "reviewed-note"}, "Reviewed " + new Date(r.reviewed_at).toLocaleString()));
+    li.append(acts);
+  }
+  return li;
+}
+
+function editForm(l, eff, r) {
+  const id = l.gold_id;
+  const cls = el("select", {id: "cls-" + id});
+  for (const c of CLASSES) { const o = el("option", {value: c}, CLASS_LABEL[c]); if (c === eff.label_class) o.selected = true; cls.append(o); }
+  const inci = el("input", {type: "text", id: "inci-" + id, value: eff.gold_inci || "", placeholder: "CosIng INCI name, or blank"});
+  const dtx = el("input", {type: "text", id: "dtx-" + id, value: eff.gold_dtxsid || "", placeholder: "DTXSID…, or blank", pattern: "(DTXSID\\d+)?"});
+  const comment = el("textarea", {id: "cmt-" + id, rows: "2", placeholder: "Why the change (optional)"}, (r && r.comment) || "");
+  const form = el("form", {class: "edit", onsubmit: (e) => {
+    e.preventDefault();
+    const d = dtx.value.trim();
+    if (d && !/^DTXSID\d+$/.test(d)) { toast("A DTXSID looks like DTXSID3022405."); dtx.focus(); return; }
+    save(l, {decision: "corrected", label_class: cls.value, gold_inci: inci.value.trim().toUpperCase() || null, gold_dtxsid: d || null, comment: comment.value.trim()});
+  }},
+    el("label", {}, "Class", cls),
+    el("label", {}, "INCI", inci),
+    el("label", {}, "DTXSID", dtx),
+    el("label", {class: "wide"}, "Comment", comment),
+    el("div", {class: "formactions"}, el("button", {class: "primary", type: "submit"}, "Save correction"), el("button", {type: "button", onclick: () => { state.editing = null; render(); }}, "Cancel")));
+  return form;
+}
+
+async function save(l, body) {
+  const doc = {gold_id: l.gold_id, reviewed_at: new Date().toISOString(), reviewer: state.reviewer, comment: "", ...body};
+  if (body.decision === "confirmed") Object.assign(doc, {label_class: l.label_class, gold_inci: l.gold_inci, gold_dtxsid: l.gold_dtxsid});
+  try {
+    await state.db.doc("reviews/" + l.gold_id).set(doc);
+    state.editing = null;
+    toast(body.decision === "confirmed" ? `${l.gold_id} confirmed` : `${l.gold_id} corrected`);
+  } catch (e) {
+    if (e && e.code === "invalid_argument") { state.canWrite = false; render(); toast("You can view this page but not record reviews."); }
+    else toast("Not saved: " + (e && e.message ? e.message : "the store did not answer") + ". Try again.");
+  }
+}
+async function undo(l) {
+  try { await state.db.doc("reviews/" + l.gold_id).delete(); toast(`${l.gold_id} back to review`); }
+  catch (e) { toast("Not undone: " + (e && e.message ? e.message : "the store did not answer")); }
+}
+
+function render() {
+  renderCounts();
+  const list = $("rows");
+  const focusedId = document.activeElement && document.activeElement.id;
+  list.replaceChildren();
+  const shown = [...state.labels.values()].sort((a, b) => a.gold_id.localeCompare(b.gold_id)).filter(matches);
+  for (const l of shown) list.append(row(l));
+  $("empty").hidden = shown.length > 0 || state.labels.size === 0;
+  if (focusedId) document.getElementById(focusedId)?.focus();
+}
+
+(async () => {
+  const db = await window.claude?.use?.("db");
+  if (!db) { $("noDb").hidden = false; $("counts").textContent = "Store unavailable"; return; }
+  state.db = db;
+  const user = await window.claude.use("user");
+  if (user) {
+    try { state.reviewer = await user.id(); } catch { state.reviewer = null; }
+    try { const w = await user.can("data.write"); if (w === false) state.canWrite = false; } catch {}
+  }
+  db.collection("labels").onSnapshot((snap) => {
+    state.labels = new Map(snap.docs.map((d) => [d.id, d.data()]));
+    state.editing ? renderCounts() : render();  // don't wipe a correction being typed
+  }, (e) => { $("counts").textContent = "Labels stopped loading (" + e.code + "). Reload the page."; });
+  db.collection("reviews").onSnapshot((snap) => {
+    state.reviews = new Map(snap.docs.map((d) => [d.id, d.data()]));
+    state.editing ? renderCounts() : render();
+  }, () => toast("Live review updates stopped. Reload to resume."));
+})();
+</script>

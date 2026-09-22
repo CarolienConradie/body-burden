@@ -1,0 +1,78 @@
+[project]
+name = "body-burden"
+version = "0.1.0"
+description = "Endocrine-active chemicals in consumer products vs measured human exposure (NHANES). Research and education, not medical advice."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "MIT" }
+dependencies = [
+  "dagster>=1.13,<1.14",
+  "dagster-webserver>=1.13,<1.14",
+  "dagster-dbt>=0.29,<0.30",
+  "dbt-core>=1.12,<1.13",
+  "dbt-duckdb>=1.11,<1.12",
+  "duckdb>=1.5,<1.6",
+  "pandas>=2.2",
+  "pyarrow>=17",
+  "pandera[pandas]>=0.33,<0.34",
+  "httpx>=0.27",
+  "tenacity>=9",
+  "pyyaml>=6",
+  "openpyxl>=3.1",
+  "rapidfuzz>=3.14",
+]
+
+[project.optional-dependencies]
+# Embedding stage of the matcher. Kept out of requirements.lock: PyTorch wheels are large and
+# pull CUDA on Linux. Install with `make embedding` (CPU-only build in CI).
+embedding = [
+  "sentence-transformers==6.1.0",
+  "torch==2.14.0",
+]
+dev = [
+  "ruff>=0.13",
+  "mypy>=1.18",
+  "pytest>=8",
+  "pytest-cov>=6",
+  "pre-commit>=4",
+  "types-PyYAML",
+  "pandas-stubs",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/body_burden"]
+
+[tool.dagster]
+module_name = "body_burden.defs"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests", "scripts"]
+# gold/ holds label records (data), not code.
+extend-exclude = ["gold"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PTH", "N"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+files = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["network: hits live endpoints (deselected in CI by default)"]
+addopts = "-m 'not network'"
+
+[tool.ruff.lint.per-file-ignores]
+# Contract fields must match upstream column names exactly (CDPHId, substanceId, ...).
+"src/body_burden/contracts.py" = ["N815"]
+# The normaliser maps look-alike Unicode dashes and quotes on purpose.
+"src/body_burden/resolution/parse.py" = ["RUF001"]
+"tests/test_parse.py" = ["RUF001"]

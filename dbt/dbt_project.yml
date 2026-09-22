@@ -1,0 +1,25 @@
+name: body_burden
+version: "0.1.0"
+config-version: 2
+profile: body_burden
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+
+models:
+  body_burden:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: table
+      +schema: intermediate
+
+seeds:
+  body_burden:
+    +schema: seeds

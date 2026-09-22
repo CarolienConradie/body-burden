@@ -1,0 +1,18 @@
+version: 2
+
+seeds:
+  - name: nhanes_analyte_map
+    description: >
+      NHANES biomarker variable -> parent chemical. This is the bridge between product
+      ingredients (Part A) and human biomonitoring (Part B). Parent identifiers (DTXSID)
+      are resolved by the pipeline from `parent_name`, never typed by hand.
+      `parent_specific = false` marks metabolites with more than one plausible parent.
+    config:
+      column_types: {parent_specific: boolean}
+    columns:
+      - name: nhanes_variable
+        data_tests: [not_null, unique]
+      - name: matrix
+        data_tests: [{accepted_values: {arguments: {values: ['urine', 'serum']}}}]
+      - name: parent_name
+        data_tests: [not_null]

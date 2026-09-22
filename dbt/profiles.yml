@@ -1,0 +1,7 @@
+body_burden:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('BODY_BURDEN_DATA', '../data') }}/warehouse.duckdb"
+      threads: 4

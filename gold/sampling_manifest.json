@@ -1,0 +1,51 @@
+{
+  "sampled_at_utc": "2026-09-22T05:28:19+00:00",
+  "seed": 20260921,
+  "plan": {
+    "head": {
+      "sampled": 150,
+      "dev": 60,
+      "test": 90
+    },
+    "torso": {
+      "sampled": 200,
+      "dev": 80,
+      "test": 120
+    },
+    "tail": {
+      "sampled": 150,
+      "dev": 60,
+      "test": 90
+    }
+  },
+  "population": {
+    "head": {
+      "strings": 620,
+      "mentions": 223220
+    },
+    "tail": {
+      "strings": 51685,
+      "mentions": 51801
+    },
+    "torso": {
+      "strings": 8906,
+      "mentions": 57099
+    }
+  },
+  "parser_version": "1.1.0",
+  "parser_sha256": "f31a675aaac2c39ae4992855a7116214cd1d2dad419dfae42e3adc08b2fa147a",
+  "files": {
+    "dev_strings.csv": "2feb3b7e41812925873e81671699e38cc579c4f380e5b2b7ddd037cbe158b81f",
+    "test_strings.sealed.csv": "c22e2ce42b0b6d102ef0fb74a7f4f47f2bf18ba38f92ffa5ea7b47e5227549e3"
+  },
+  "resampled_after_parser_fix": true,
+  "archived_previous_sample": "gold/discarded/parser-1.0.0",
+  "previously_viewed_strings": 200,
+  "viewed_strings_moved_out_of_test": {
+    "head": 8,
+    "torso": 2,
+    "tail": 0
+  },
+  "viewed_strings_in_new_sample": 24,
+  "viewed_strings_in_new_test": 0
+}

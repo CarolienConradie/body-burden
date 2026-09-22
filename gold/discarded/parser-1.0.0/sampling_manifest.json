@@ -1,0 +1,41 @@
+{
+  "sampled_at_utc": "2026-09-22T05:25:47+00:00",
+  "seed": 20260921,
+  "plan": {
+    "head": {
+      "sampled": 150,
+      "dev": 60,
+      "test": 90
+    },
+    "torso": {
+      "sampled": 200,
+      "dev": 80,
+      "test": 120
+    },
+    "tail": {
+      "sampled": 150,
+      "dev": 60,
+      "test": 90
+    }
+  },
+  "population": {
+    "head": {
+      "strings": 571,
+      "mentions": 218191
+    },
+    "tail": {
+      "strings": 47685,
+      "mentions": 47785
+    },
+    "torso": {
+      "strings": 8539,
+      "mentions": 57460
+    }
+  },
+  "parser_version": "1.0.0",
+  "parser_sha256": "a5df65b934b982d9530a2b3bf4c77a3937582b808a5dea18e3c8cb4db6d96211",
+  "files": {
+    "dev_strings.csv": "9c70afd2d6d8d53e91f193bf24d6784a966637d95be7dedd2bbe1c52ceb8a57f",
+    "test_strings.sealed.csv": "a289145aba521e551c7a511bd8dace9f58fe4f73e92c72415fcb92dc8a305bc7"
+  }
+}

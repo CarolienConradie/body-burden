@@ -1,0 +1,14 @@
+version: 2
+
+sources:
+  - name: derived
+    description: Parquet written by Python assets in src/body_burden/resolution/assets.py.
+    tables:
+      - name: ingredient_mentions
+        meta:
+          dagster: {asset_key: ["derived", "ingredient_mentions"]}
+          external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/derived/ingredient_mentions/*/ingredient_mentions.parquet', hive_partitioning = false)"
+      - name: ingredient_resolution
+        meta:
+          dagster: {asset_key: ["derived", "ingredient_resolution"]}
+          external_location: "read_parquet('{{ env_var('BODY_BURDEN_DATA', '../data') }}/derived/ingredient_resolution/ingredient_resolution.parquet')"

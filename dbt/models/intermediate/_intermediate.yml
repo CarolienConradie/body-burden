@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: int_product_versions
+    columns:
+      - name: product_id
+        data_tests: [not_null]
+  - name: int_ingredient_strings
+    description: Distinct normalised ingredient strings with product counts and frequency stratum.
+    columns:
+      - name: normalised_text
+        data_tests: [not_null, unique]
+      - name: frequency_stratum
+        data_tests: [{accepted_values: {arguments: {values: ['head', 'torso', 'tail']}}}]
+      - name: n_products
+        data_tests: [not_null]
+  - name: int_ingredient_resolution
+    description: Matcher output joined to string frequencies. Coverage, not accuracy (accuracy is on the gold set).
+    columns:
+      - name: normalised_text
+        data_tests: [not_null, unique]
+      - name: stage
+        data_tests: [{accepted_values: {arguments: {values: ['exact', 'synonym', 'fuzzy', 'embedding']}}}]
+      - name: matcher_status
+        data_tests: [not_null]

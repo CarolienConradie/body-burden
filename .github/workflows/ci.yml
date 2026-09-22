@@ -1,0 +1,57 @@
+# Quality gate on every push and PR; the full rebuild from raw data runs on main.
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Install pinned environment
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -q uv
+          .venv/bin/uv pip sync requirements.lock --python .venv/bin/python
+          .venv/bin/uv pip install -e . --no-deps --python .venv/bin/python
+      - name: Pre-registered analysis plan is unchanged
+        run: head -1 docs/analysis_plan.sha256 | sha256sum -c
+      - run: make lint typecheck test
+      - name: dbt project parses
+        run: cd dbt && ../.venv/bin/dbt parse --profiles-dir .
+
+  rebuild:
+    # Rebuild everything from public raw data: download -> contracts -> dbt build + tests.
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Install pinned environment
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -q uv
+          .venv/bin/uv pip sync requirements.lock --python .venv/bin/python
+          .venv/bin/uv pip install -e . --no-deps --python .venv/bin/python
+      - name: Embedding stage (CPU-only PyTorch)
+        run: make embedding
+      - run: make all
+      - run: make docs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evidence-and-dbt-docs
+          path: |
+            docs/evidence/
+            dbt/target/static_index.html

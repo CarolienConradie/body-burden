@@ -1,0 +1,1144 @@
+{
+  "run_at_utc": "2026-09-21T12:03:13+00:00",
+  "open_beauty_facts": {
+    "status": 200,
+    "bytes": 17884435,
+    "last_modified": "Mon, 21 Sep 2026 00:23:06 GMT",
+    "rows": 64237,
+    "rows_with_ingredients_text": 17626,
+    "share_with_ingredients_text": 0.2744,
+    "top_countries": [
+      [
+        "France",
+        21781
+      ],
+      [
+        "Morocco",
+        5108
+      ],
+      [
+        "Germany",
+        5017
+      ],
+      [
+        "United States",
+        4193
+      ],
+      [
+        "Spain",
+        3224
+      ],
+      [
+        "United Kingdom",
+        2206
+      ]
+    ],
+    "has_columns": {
+      "code": true,
+      "product_name": true,
+      "brands": true,
+      "categories_tags": true,
+      "ingredients_text": true,
+      "countries_en": true,
+      "last_modified_t": true
+    }
+  },
+  "open_products_facts": {
+    "status": 200,
+    "bytes": 6064551,
+    "last_modified": "Mon, 21 Sep 2026 03:04:48 GMT",
+    "rows": 41133,
+    "rows_with_ingredients_text": 2984,
+    "share_with_ingredients_text": 0.0725,
+    "top_countries": [
+      [
+        "France",
+        14505
+      ],
+      [
+        "Czech Republic",
+        4558
+      ],
+      [
+        "Germany",
+        3192
+      ],
+      [
+        "Spain",
+        2132
+      ],
+      [
+        "United States",
+        1864
+      ],
+      [
+        "United Kingdom",
+        1523
+      ]
+    ],
+    "has_columns": {
+      "code": true,
+      "product_name": true,
+      "brands": true,
+      "categories_tags": true,
+      "ingredients_text": true,
+      "countries_en": true,
+      "last_modified_t": true
+    }
+  },
+  "open_food_facts": {
+    "status": 200,
+    "bytes": 1275171186,
+    "last_modified": "Sun, 20 Sep 2026 12:36:08 GMT"
+  },
+  "cosing": {
+    "ingredient_records": 33654,
+    "substance_records": 2389,
+    "example_benzophenone_3": {
+      "inciName": [
+        "BENZOPHENONE-3"
+      ],
+      "casNo": [
+        "131-57-7"
+      ],
+      "ecNo": [
+        "205-031-5"
+      ],
+      "innName": [
+        "oxybenzone"
+      ],
+      "chemicalName": [
+        "2-Hydroxy-4-methoxybenzophenone"
+      ],
+      "functionName": [
+        "LIGHT STABILIZER",
+        "UV ABSORBER",
+        "UV FILTER"
+      ],
+      "annexNo": [],
+      "status": [
+        "Active"
+      ],
+      "substanceId": [
+        "32142"
+      ]
+    }
+  },
+  "ctx_api": {
+    "chemical_spec": {
+      "status": 200,
+      "version": "1.1.1",
+      "n_paths": 55
+    },
+    "hazard_spec": {
+      "status": 200,
+      "version": "1.1.1",
+      "n_paths": 28
+    },
+    "bioactivity_spec": {
+      "status": 200,
+      "version": "1.1.1",
+      "n_paths": 30
+    },
+    "model_types_documented": "return ToxCast model predictions for given a DTXSID and model type. Model type options include: 'CERAPP Potency Level (Consensus)', 'CERAPP Potency Level (From Literature)', 'COMPARA (Consensus)', and 'ToxCast Pathway Model (AUC)'",
+    "batch_bioactivity_endpoint": true,
+    "auth_scheme": {
+      "type": "apiKey",
+      "description": "Each API request requires an api_key. Contact the CTX API Admin to request an API Key.",
+      "name": "x-api-key",
+      "in": "header"
+    },
+    "exposure_spec": {
+      "status": 200,
+      "version": "1.1.1",
+      "n_paths": 27
+    },
+    "unauthenticated_status": 401,
+    "authenticated_models_oxybenzone": "skipped: CTX_API_KEY not set"
+  },
+  "toxcast_invitrodb": {
+    "title": "ToxCast Database: invitrodb version 4.3",
+    "figshare_version": 14,
+    "published": "2025-09-03T14:06:43Z",
+    "licence": "CC0",
+    "summary_files": [
+      {
+        "name": "INVITRODB_SUMMARY.zip",
+        "bytes": "7502075199"
+      },
+      {
+        "name": "assay_target_mappings_invitrodb_v4_3_AUG2025.xlsx",
+        "bytes": "97652"
+      },
+      {
+        "name": "cytotox_invitrodb_v4_3_AUG2025.xlsx",
+        "bytes": "943302"
+      },
+      {
+        "name": "assay_annotations_invitrodb_v4_3_AUG2025.xlsx",
+        "bytes": "1088201"
+      },
+      {
+        "name": "analytical_qc_invitrodb_v4_3_AUG2025.xlsx",
+        "bytes": "2915329"
+      },
+      {
+        "name": "DB_release_README_SUMMARY.pdf",
+        "bytes": "171736"
+      },
+      {
+        "name": "pubchem_invitrodb_v4_3_19AUG2026.zip",
+        "bytes": "192901527"
+      }
+    ],
+    "anonymous_download_status": 206
+  },
+  "pubchem": {
+    "oxybenzone_cid": 4632,
+    "inchikey": "DXGLGDHPHMLXJC-UHFFFAOYSA-N",
+    "n_synonyms": 209,
+    "first_synonyms": [
+      "oxybenzone",
+      "131-57-7",
+      "2-HYDROXY-4-METHOXYBENZOPHENONE",
+      "Benzophenone-3",
+      "2-Benzoyl-5-methoxyphenol",
+      "Advastab 45",
+      "Methanone, (2-hydroxy-4-methoxyphenyl)phenyl-",
+      "Oxybenzon"
+    ],
+    "throttling_header": "Request Count status: Green (0%), Request Time status: Green (0%), Service status: Green (23%)"
+  },
+  "nhanes": {
+    "DEMO_G": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 3753760,
+      "n_variables": 48,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "SDDSRVYR": "Data release cycle",
+        "RIDSTATR": "Interview/Examination status",
+        "RIAGENDR": "Gender",
+        "RIDAGEYR": "Age in years at screening",
+        "RIDAGEMN": "Age in months at screening - 0 to 24 mos",
+        "RIDRETH1": "Race/Hispanic origin",
+        "RIDRETH3": "Race/Hispanic origin w/ NH Asian",
+        "RIDEXMON": "Six month time period",
+        "RIDEXAGY": "Age in years at exam - 2 to 19 years",
+        "RIDEXAGM": "Age in months at exam - 0 to 19 years",
+        "DMQMILIZ": "Served active duty in US Armed Forces",
+        "DMQADFC": "Served in a foreign country",
+        "DMDBORN4": "Country of birth",
+        "DMDCITZN": "Citizenship status",
+        "DMDYRSUS": "Length of time in US",
+        "DMDEDUC3": "Education level - Children/Youth 6-19",
+        "DMDEDUC2": "Education level - Adults 20+",
+        "DMDMARTL": "Marital status",
+        "RIDEXPRG": "Pregnancy status at exam",
+        "SIALANG": "Language of SP Interview",
+        "SIAPROXY": "Proxy used in SP Interview?",
+        "SIAINTRP": "Interpreter used in SP Interview?",
+        "FIALANG": "Language of Family Interview",
+        "FIAPROXY": "Proxy used in Family Interview?",
+        "FIAINTRP": "Interpreter used in Family Interview?",
+        "MIALANG": "Language of MEC Interview",
+        "MIAPROXY": "Proxy used in MEC Interview?",
+        "MIAINTRP": "Interpreter used in MEC Interview?",
+        "AIALANGA": "Language of ACASI Interview",
+        "WTINT2YR": "Full sample 2 year interview weight",
+        "WTMEC2YR": "Full sample 2 year MEC exam weight",
+        "SDMVPSU": "Masked variance pseudo-PSU",
+        "SDMVSTRA": "Masked variance pseudo-stratum",
+        "INDHHIN2": "Annual household income",
+        "INDFMIN2": "Annual family income",
+        "INDFMPIR": "Ratio of family income to poverty",
+        "DMDHHSIZ": "Total number of people in the Household",
+        "DMDFMSIZ": "Total number of people in the Family",
+        "DMDHHSZA": "# of children 5 years or younger in HH",
+        "DMDHHSZB": "# of children 6-17 years old in HH",
+        "DMDHHSZE": "# of adults 60 years or older in HH",
+        "DMDHRGND": "HH ref person's gender",
+        "DMDHRAGE": "HH ref person's age in years",
+        "DMDHRBR4": "HH ref person's country of birth",
+        "DMDHREDU": "HH ref person's education level",
+        "DMDHRMAR": "HH ref person's marital status",
+        "DMDHSEDU": "HH ref person's spouse's education level"
+      },
+      "missing_required": []
+    },
+    "THYROD_G": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 246560,
+      "n_variables": 14,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "WTSA2YR": "Subsample A weights",
+        "LBXT3F": "Triiodothyronine (T3), free (pg/mL)",
+        "LBXT4F": "Thyroxine, free (ng/dL)",
+        "LBDT4FSI": "Thyroxine, free (pmol/L)",
+        "LBXTGN": "Thyroglobulin (ng/mL)",
+        "LBDTGNSI": "Thyroglobulin (ug/L)",
+        "LBXATG": "Thyroglobulin antibodies (IU/mL)",
+        "LBXTSH1": "Thyroid stimulating hormone (uIU/mL)",
+        "LBDTSH1S": "Thyroid stimulating hormone (mIU/L)",
+        "LBXTPO": "Thyroid perioxidase antibodies (IU/mL)",
+        "LBXTT3": "Triiodothyronine (T3), total (ng/dL)",
+        "LBDTT3SI": "Triiodothyronine (T3), total (nmol/L)",
+        "LBXTT4": "Thyroxine, total (T4) (ug/dL)"
+      },
+      "missing_required": []
+    },
+    "EPH_G": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 355920,
+      "n_variables": 17,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "WTSA2YR": "Subsample A weights",
+        "URXUCR": "Urinary creatinine",
+        "URXBP3": "Urinary Benzophenone-3 (ng/mL)",
+        "URDBP3LC": "Urinary Benzophenone-3 comment",
+        "URXBPH": "Urinary Bisphenol A (ng/mL)",
+        "URDBPHLC": "Urinary Bisphenol A comment code",
+        "URXTRS": "Urinary Triclosan (ng/mL)",
+        "URDTRSLC": "Urinary Triclosan comment",
+        "URXBUP": "Butyl paraben (ng/ml)",
+        "URDBUPLC": "Butyl paraben comment",
+        "URXEPB": "Ethyl paraben (ng/ml)",
+        "URDEPBLC": "Ethyl paraben comment",
+        "URXMPB": "Methyl paraben (ng/ml)",
+        "URDMPBLC": "Methyl paraben comment",
+        "URXPPB": "Propyl paraben (ng/ml)",
+        "URDPPBLC": "Propyl paraben comment"
+      },
+      "missing_required": []
+    },
+    "PP_G": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 147040,
+      "n_variables": 7,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "WTSA2YR": "Subsample A weights",
+        "URX14D": "2,5-dichlorophenol (ug/L) result",
+        "URD14DLC": "2,5-dichlorophenol comment",
+        "URXDCB": "2,4-dichlorophenol (ug/L) result",
+        "URDDCBLC": "2,4-dichlorophenol comment",
+        "URXUCR": "Urinary creatinine (mg/dL)"
+      },
+      "missing_required": []
+    },
+    "PHTHTE_G": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 648480,
+      "n_variables": 31,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "WTSA2YR": "Subsample A weights",
+        "URXCNP": "Mono(carboxynonyl) Phthalate (ng/mL)",
+        "URDCNPLC": "Mono(carboxynonyl) Phthalate comment",
+        "URXCOP": "Mono(carboxyoctyl) Phthalate (ng/mL)",
+        "URDCOPLC": "Mono(carboxyoctyl) Phthalate comment",
+        "URXECP": "Mono-2-ethyl-5-carboxypentyl phthalate",
+        "URDECPLC": "Mono-2ethyl5carboxypentyl phthalate cmt",
+        "URXMBP": "Mono-n-butyl phthalate (ng/mL)",
+        "URDMBPLC": "Mono-n-butyl phthalate comment code",
+        "URXMC1": "Mono-(3-carboxypropyl) phthalate (ng/mL)",
+        "URDMC1LC": "Mono-(3-carboxypropyl) phthalate cmt",
+        "URXMEP": "Mono-ethyl phthalate (ng/mL)",
+        "URDMEPLC": "Mono-ethyl phthalate comment code",
+        "URXMHH": "Mono-(2-ethl-5-hydrxhxyl) phthte (ng/mL)",
+        "URDMHHLC": "Mono(2ethyl5hydroxyhexyl) phthalate cmt",
+        "URXMHP": "Mono-(2-ethyl)-hexyl phthalate (ng/mL)",
+        "URDMHPLC": "Mono-(2-ethyl)-hexyl phthalate comment",
+        "URXMNM": "Mono-n-methyl phthalate",
+        "URDMNMLC": "Mono-n-methyl phthalate comment code",
+        "URXMNP": "Mono-isononyl phthalate (ng/mL)",
+        "URDMNPLC": "Mono-isononyl phthalate comment code",
+        "URXMOH": "Mono-(2-ethyl-5-oxohexyl) phthalate",
+        "URDMOHLC": "Mono-(2-ethyl-5-oxohexyl) phthalate cmt",
+        "URXMZP": "Mono-benzyl phthalate (ng/mL)",
+        "URDMZPLC": "Mono-benzyl phthalate comment code",
+        "URXMIB": "Mono-isobutyl phthalate",
+        "URDMIBLC": "Mono-isobutyl phthalate comment code",
+        "URXMHNC": "MHNC (ng/mL)",
+        "URDMCHLC": "MHNC comment code",
+        "URXUCR": "Creatinine, urine (mg/dL)"
+      },
+      "missing_required": []
+    },
+    "PFC_G": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 457280,
+      "n_variables": 26,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "WTSA2YR": "Subsample A weights",
+        "LBXEPAH": "2-(N-ethyl-PFOSA) acetate",
+        "LBDEPAHL": "2-(N-ethyl-PFOSA) acetate comment",
+        "LBXPFDE": "Perfluorodecanoic acid",
+        "LBDPFDEL": "Perfluorodecanoic acid comment",
+        "LBXPFOA": "Perfluorooctanoic acid",
+        "LBDPFOAL": "Perfluorooctanoic acid comment",
+        "LBXPFOS": "Perfluorooctane sulfonic acid",
+        "LBDPFOSL": "Perfluorooctane sulfonic acid comment",
+        "LBXPFHS": "Perfluorohexane sulfonic acid",
+        "LBDPFHSL": "Perfluorohexane sulfonic acid comment",
+        "LBXMPAH": "2-(N-methyl-PFOSA) acetate",
+        "LBDMPAHL": "2-(N-methyl-PFOSA) acetate comment",
+        "LBXPFBS": "Perfluorobutane sulfonic acid",
+        "LBDPFBSL": "Perfluorobutane sulfonic acid comment",
+        "LBXPFHP": "Perfluoroheptanoic acid",
+        "LBDPFHPL": "Perfluoroheptanoic acid comment",
+        "LBXPFNA": "Perfluorononanoic acid",
+        "LBDPFNAL": "Perfluorononanoic acid comment",
+        "LBXPFSA": "Perfluorooctane sulfonamide",
+        "LBDPFSAL": "Perfluorooctane sulfonamide comment",
+        "LBXPFUA": "Perfluoroundecanoic acid",
+        "LBDPFUAL": "Perfluoroundecanoic acid comment",
+        "LBXPFDO": "Perfluorododecanoic acid",
+        "LBDPFDOL": "Perfluorododecanoic acid comment"
+      },
+      "missing_required": []
+    },
+    "TST_G": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 126240,
+      "n_variables": 2,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "LBXTST": "Testosterone total (ng/dL)"
+      },
+      "missing_required": [
+        "LBDTSTLC",
+        "LBXEST",
+        "LBDESTLC",
+        "LBXSHBG",
+        "LBDSHGLC"
+      ]
+    },
+    "DEMO_H": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 3833200,
+      "n_variables": 47,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "SDDSRVYR": "Data release cycle",
+        "RIDSTATR": "Interview/Examination status",
+        "RIAGENDR": "Gender",
+        "RIDAGEYR": "Age in years at screening",
+        "RIDAGEMN": "Age in months at screening - 0 to 24 mos",
+        "RIDRETH1": "Race/Hispanic origin",
+        "RIDRETH3": "Race/Hispanic origin w/ NH Asian",
+        "RIDEXMON": "Six month time period",
+        "RIDEXAGM": "Age in months at exam - 0 to 19 years",
+        "DMQMILIZ": "Served active duty in US Armed Forces",
+        "DMQADFC": "Served in a foreign country",
+        "DMDBORN4": "Country of birth",
+        "DMDCITZN": "Citizenship status",
+        "DMDYRSUS": "Length of time in US",
+        "DMDEDUC3": "Education level - Children/Youth 6-19",
+        "DMDEDUC2": "Education level - Adults 20+",
+        "DMDMARTL": "Marital status",
+        "RIDEXPRG": "Pregnancy status at exam",
+        "SIALANG": "Language of SP Interview",
+        "SIAPROXY": "Proxy used in SP Interview?",
+        "SIAINTRP": "Interpreter used in SP Interview?",
+        "FIALANG": "Language of Family Interview",
+        "FIAPROXY": "Proxy used in Family Interview?",
+        "FIAINTRP": "Interpreter used in Family Interview?",
+        "MIALANG": "Language of MEC Interview",
+        "MIAPROXY": "Proxy used in MEC Interview?",
+        "MIAINTRP": "Interpreter used in MEC Interview?",
+        "AIALANGA": "Language of ACASI Interview",
+        "DMDHHSIZ": "Total number of people in the Household",
+        "DMDFMSIZ": "Total number of people in the Family",
+        "DMDHHSZA": "# of children 5 years or younger in HH",
+        "DMDHHSZB": "# of children 6-17 years old in HH",
+        "DMDHHSZE": "# of adults 60 years or older in HH",
+        "DMDHRGND": "HH ref person's gender",
+        "DMDHRAGE": "HH ref person's age in years",
+        "DMDHRBR4": "HH ref person's country of birth",
+        "DMDHREDU": "HH ref person's education level",
+        "DMDHRMAR": "HH ref person's marital status",
+        "DMDHSEDU": "HH ref person's spouse's education level",
+        "WTINT2YR": "Full sample 2 year interview weight",
+        "WTMEC2YR": "Full sample 2 year MEC exam weight",
+        "SDMVPSU": "Masked variance pseudo-PSU",
+        "SDMVSTRA": "Masked variance pseudo-stratum",
+        "INDHHIN2": "Annual household income",
+        "INDFMIN2": "Annual family income",
+        "INDFMPIR": "Ratio of family income to poverty"
+      },
+      "missing_required": []
+    },
+    "EPHPP_H": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 604400,
+      "n_variables": 27,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "WTSB2YR": "Subsample B weights",
+        "URXBP3": "Urinary Benzophenone-3 (ng/mL)",
+        "URDBP3LC": "Urinary Benzophenone-3 comment",
+        "URXBPH": "Urinary Bisphenol A (ng/mL)",
+        "URDBPHLC": "Urinary Bisphenol A comment",
+        "URXBPF": "Urinary Bisphenol F (ug/L)",
+        "URDBPFLC": "Urinary Bisphenol F comment",
+        "URXBPS": "Urinary Bisphenol S (ug/L)",
+        "URDBPSLC": "Urinary Bisphenol S comment",
+        "URXTLC": "Urinary Triclocarban (ng/mL)",
+        "URDTLCLC": "Urinary Triclocarban comment",
+        "URXTRS": "Urinary Triclosan (ng/mL)",
+        "URDTRSLC": "Urinary Triclosan comment",
+        "URXBUP": "Butyl paraben (ng/ml)",
+        "URDBUPLC": "Butyl paraben comment",
+        "URXEPB": "Ethyl paraben (ng/ml)",
+        "URDEPBLC": "Ethyl paraben comment",
+        "URXMPB": "Methyl paraben (ng/ml)",
+        "URDMPBLC": "Methyl paraben comment",
+        "URXPPB": "Propyl paraben (ng/ml)",
+        "URDPPBLC": "Propyl paraben comment",
+        "URX14D": "2,5-dichlorophenol (ug/L)",
+        "URD14DLC": "2,5-dichlorophenol comment",
+        "URXDCB": "2,4-dichlorophenol (ug/L)",
+        "URDDCBLC": "2,4-dichlorophenol comment",
+        "URXUCR": "Urinary creatinine"
+      },
+      "missing_required": []
+    },
+    "PHTHTE_H": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 649120,
+      "n_variables": 29,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "WTSB2YR": "Environmental B 2-year weights",
+        "URXUCR": "Creatinine, urine (mg/dL)",
+        "URXCNP": "Mono(carboxynonyl) Phthalate (ng/mL)",
+        "URDCNPLC": "Mono(carboxynonyl) Phthalate cmt code",
+        "URXCOP": "Mono(carboxyoctyl) Phthalate (ng/mL)",
+        "URDCOPLC": "Mono(carboxyoctyl) phthalate cmt code",
+        "URXECP": "MECP phthalate (ng/mL)",
+        "URDECPLC": "MECP phthalate comment code",
+        "URXMBP": "Mono-n-butyl phthalate (ng/mL)",
+        "URDMBPLC": "Mono-n-butyl phthalate comment code",
+        "URXMC1": "Mono-(3-carboxypropyl) phthalate (ng/mL)",
+        "URDMC1LC": "Mono-(3-carboxypropyl) phthalate cmt",
+        "URXMEP": "Mono-ethyl phthalate (ng/mL)",
+        "URDMEPLC": "Mono-ethyl phthalate comment code",
+        "URXMHH": "MEHP phthalate (ng/mL)",
+        "URDMHHLC": "MEHP phthalate comment code",
+        "URXMHNC": "MHNCH (ng/mL)",
+        "URDMCHLC": "MHNCH comment code",
+        "URXMHP": "Mono-(2-ethyl)-hexyl phthalate (ng/mL)",
+        "URDMHPLC": "Mono-(2-ethyl)-hexyl phthalate cmt code",
+        "URXMIB": "Mono-isobutyl phthalate (ng/mL)",
+        "URDMIBLC": "Mono-isobutyl phthalate comment code",
+        "URXMNP": "Mono-isononyl phthalate (ng/mL)",
+        "URDMNPLC": "Mono-isononyl phthalate comment code",
+        "URXMOH": "MEOH phthalate (ng/mL)",
+        "URDMOHLC": "MEOH phthalate comment code",
+        "URXMZP": "Mono-benzyl phthalate (ng/mL)",
+        "URDMZPLC": "Mono-benzyl phthalate comment code"
+      },
+      "missing_required": []
+    },
+    "PFAS_H": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 340160,
+      "n_variables": 18,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "WTSB2YR": "Subsample B weights",
+        "LBXPFDE": "Perfluorodecanoic acid (ug/L)",
+        "LBDPFDEL": "Perfluorodecanoic acid comment",
+        "LBXPFHS": "Perfluorohexane sulfonic acid (ug/L)",
+        "LBDPFHSL": "Perfluorohexane sulfonic acid comment",
+        "LBXMPAH": "2-(N-methyl-PFOSA) acetate (ug/L)",
+        "LBDMPAHL": "2-(N-methyl-PFOSA) acetate comment",
+        "LBXPFBS": "Perfluorobutane sulfonic acid (ug/L)",
+        "LBDPFBSL": "Perfluorobutane sulfonic acid comment",
+        "LBXPFHP": "Perfluoroheptanoic acid (ug/L)",
+        "LBDPFHPL": "Perfluoroheptanoic acid comment",
+        "LBXPFNA": "Perfluorononanoic acid (ug/L)",
+        "LBDPFNAL": "Perfluorononanoic acid comment",
+        "LBXPFUA": "Perfluoroundecanoic acid (ug/L)",
+        "LBDPFUAL": "Perfluoroundecanoic acid comment",
+        "LBXPFDO": "Perfluorododecanoic acid (ug/L)",
+        "LBDPFDOL": "Perfluorododecanoic acid comment"
+      },
+      "missing_required": []
+    },
+    "SSPFAS_H": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 158480,
+      "n_variables": 10,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "WTSSBH2Y": "Surplus specimen B 13-14 2 year weights",
+        "SSNPFOA": "Linear perfluorooctanoate (ug/L)",
+        "SDNPFOAL": "Linear perfluorooctanoate Comment Code",
+        "SSBPFOA": "Br. iso of perfluorooctanoate (ug/L)",
+        "SDBPFOAL": "Br. iso perfluorooctanoate Comment Code",
+        "SSNPFOS": "Linear perfluorooctane sulfonate (ug/L)",
+        "SDNPFOSL": "Lin. perfluorooctane sulfonate Cmt. Code",
+        "SSMPFOS": "Monomethyl branched iso of PFOS (ug/L)",
+        "SDMPFOSL": "Monomethyl br. iso of PFOS Comment Code"
+      },
+      "missing_required": []
+    },
+    "TST_H": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 466080,
+      "n_variables": 7,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "LBXTST": "Testosterone, total (ng/dL)",
+        "LBDTSTLC": "Testosterone comment code",
+        "LBXEST": "Estradiol (pg/mL)",
+        "LBDESTLC": "Estradiol Comment Code",
+        "LBXSHBG": "SHBG (nmol/L)",
+        "LBDSHGLC": "SHBG Comment Code"
+      },
+      "missing_required": []
+    },
+    "ALB_CR_H": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 399600,
+      "n_variables": 6,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "URXUMA": "Albumin, urine (ug/mL)",
+        "URXUMS": "Albumin, urine (mg/L)",
+        "URXUCR": "Creatinine, urine (mg/dL)",
+        "URXCRS": "Creatinine, urine (umol/L)",
+        "URDACT": "Albumin creatinine ratio (mg/g)"
+      },
+      "missing_required": []
+    },
+    "RHQ_H": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 1338640,
+      "n_variables": 46,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "RHQ010": "Age when first menstrual period occurred",
+        "RHQ020": "Age range at first menstrual period",
+        "RHQ031": "Had regular periods in past 12 months",
+        "RHD043": "Reason not having regular periods",
+        "RHQ060": "Age at last menstrual period",
+        "RHQ070": "Age range at last menstrual period",
+        "RHQ074": "Tried for a year to become pregnant?",
+        "RHQ076": "Seen a DR b/c unable to become pregnant?",
+        "RHQ078": "Ever treated for a pelvic infection/PID?",
+        "RHQ131": "Ever been pregnant?",
+        "RHD143": "Are you pregnant now?",
+        "RHQ160": "How many times have been pregnant?",
+        "RHQ162": "During pregnancy, told you have diabetes",
+        "RHQ163": "Age told you had diabetes while pregnant",
+        "RHQ166": "How many vaginal deliveries?",
+        "RHQ169": "How many cesarean deliveries?",
+        "RHQ172": "Any babies weigh 9 lbs or more?",
+        "RHD173": "Age when delivered baby 9 lbs or more?",
+        "RHQ171": "How many deliveries live birth result?",
+        "RHD180": "Age at first live birth",
+        "RHD190": "Age at last live birth",
+        "RHQ197": "How many months ago have baby?",
+        "RHQ200": "Now breastfeeding a child?",
+        "RHD280": "Had a hysterectomy?",
+        "RHQ291": "Age when had hysterectomy",
+        "RHQ305": "Had both ovaries removed?",
+        "RHQ332": "Age when both ovaries removed",
+        "RHQ420": "Ever taken birth control pills?",
+        "RHQ540": "Ever use female hormones?",
+        "RHQ542A": "Hormone pills used",
+        "RHQ542B": "Hormone patches used",
+        "RHQ542C": "Hormone cream/suppository/injection used",
+        "RHQ542D": "Other form of female hormone used",
+        "RHQ554": "Use hormone pills w/estrogen only",
+        "RHQ560Q": "How long taking estrogen-only pills?",
+        "RHQ560U": "Unit of measure: months, years",
+        "RHQ570": "Used estrogen/progestin combo pills",
+        "RHQ576Q": "How long taking estrogen/progestin?",
+        "RHQ576U": "Unit of measure: months, years",
+        "RHQ580": "Used estrogen-only patches?",
+        "RHQ586Q": "How long using estrogen only patches?",
+        "RHQ586U": "Unit of measure: months, years",
+        "RHQ596": "Used estrogen/progestin combo patches?",
+        "RHQ602Q": "How long use estrogen/progestin patch",
+        "RHQ602U": "Unit of measure: months, years"
+      },
+      "missing_required": []
+    },
+    "BMX_H": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 2045520,
+      "n_variables": 26,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "BMDSTATS": "Body Measures Component Status Code",
+        "BMXWT": "Weight (kg)",
+        "BMIWT": "Weight Comment",
+        "BMXRECUM": "Recumbent Length (cm)",
+        "BMIRECUM": "Recumbent Length Comment",
+        "BMXHEAD": "Head Circumference (cm)",
+        "BMIHEAD": "Head Circumference Comment",
+        "BMXHT": "Standing Height (cm)",
+        "BMIHT": "Standing Height Comment",
+        "BMXBMI": "Body Mass Index (kg/m**2)",
+        "BMDBMIC": "BMI Category - Children/Youth",
+        "BMXLEG": "Upper Leg Length (cm)",
+        "BMILEG": "Upper Leg Length Comment",
+        "BMXARML": "Upper Arm Length (cm)",
+        "BMIARML": "Upper Arm Length Comment",
+        "BMXARMC": "Arm Circumference (cm)",
+        "BMIARMC": "Arm Circumference Comment",
+        "BMXWAIST": "Waist Circumference (cm)",
+        "BMIWAIST": "Waist Circumference Comment",
+        "BMXSAD1": "Sagittal Abdominal Diameter 1st (cm)",
+        "BMXSAD2": "Sagittal Abdominal Diameter 2nd (cm)",
+        "BMXSAD3": "Sagittal Abdominal Diameter 3rd (cm)",
+        "BMXSAD4": "Sagittal Abdominal Diameter 4th (cm)",
+        "BMDAVSAD": "Average Sagittal Abdominal Diameter (cm)",
+        "BMDSADCM": "Sagittal Abdominal Diameter Comment"
+      },
+      "missing_required": []
+    },
+    "COT_H": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 358000,
+      "n_variables": 5,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "LBXCOT": "Cotinine, Serum (ng/mL)",
+        "LBDCOTLC": "Cotinine, Serum Comment Code",
+        "LBXHCT": "Hydroxycotinine, Serum (ng/mL)",
+        "LBDHCTLC": "Hydroxycotinine, Serum Comment Code"
+      },
+      "missing_required": []
+    },
+    "FASTQX_H": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 1435600,
+      "n_variables": 19,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "PHQ020": "Coffee or tea with cream or sugar?",
+        "PHACOFHR": "Coffee/tea fast time (hours)",
+        "PHACOFMN": "Coffee/tea fast time (minutes)",
+        "PHQ030": "Alcohol, such as beer, wine, or liquor?",
+        "PHAALCHR": "Alcohol fast time (hours)",
+        "PHAALCMN": "Alcohol fast time (minutes)",
+        "PHQ040": "Gum, mints, lozenges or cough drops",
+        "PHAGUMHR": "Gum, mints cough drops fast time (hours)",
+        "PHAGUMMN": "Gum, mints, cough fast time (minutes)",
+        "PHQ050": "Antacids, laxatives, or anti-diarrheals?",
+        "PHAANTHR": "Antacids, laxatives fast time (hours)",
+        "PHAANTMN": "Antacids, laxatives fast time (minutes)",
+        "PHQ060": "Dietary supplements?",
+        "PHASUPHR": "Dietary supplements fast time (hours)",
+        "PHASUPMN": "Dietary supplements fast time (minutes)",
+        "PHAFSTHR": "Total length of \"food fast,\" hours",
+        "PHAFSTMN": "Total length of \"food fast,\" minutes",
+        "PHDSESN": "Session in which SP was examined"
+      },
+      "missing_required": []
+    },
+    "UCPREG_H": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 21280,
+      "n_variables": 2,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "URXPREG": "Pregnancy test result"
+      },
+      "missing_required": []
+    },
+    "THYROD_H": {
+      "doc_status": 404,
+      "xpt_status": 404,
+      "xpt_bytes": 1245
+    },
+    "DEMO_I": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 3756480,
+      "n_variables": 47,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "SDDSRVYR": "Data release cycle",
+        "RIDSTATR": "Interview/Examination status",
+        "RIAGENDR": "Gender",
+        "RIDAGEYR": "Age in years at screening",
+        "RIDAGEMN": "Age in months at screening - 0 to 24 mos",
+        "RIDRETH1": "Race/Hispanic origin",
+        "RIDRETH3": "Race/Hispanic origin w/ NH Asian",
+        "RIDEXMON": "Six month time period",
+        "RIDEXAGM": "Age in months at exam - 0 to 19 years",
+        "DMQMILIZ": "Served active duty in US Armed Forces",
+        "DMQADFC": "Served in a foreign country",
+        "DMDBORN4": "Country of birth",
+        "DMDCITZN": "Citizenship status",
+        "DMDYRSUS": "Length of time in US",
+        "DMDEDUC3": "Education level - Children/Youth 6-19",
+        "DMDEDUC2": "Education level - Adults 20+",
+        "DMDMARTL": "Marital status",
+        "RIDEXPRG": "Pregnancy status at exam",
+        "SIALANG": "Language of SP Interview",
+        "SIAPROXY": "Proxy used in SP Interview?",
+        "SIAINTRP": "Interpreter used in SP Interview?",
+        "FIALANG": "Language of Family Interview",
+        "FIAPROXY": "Proxy used in Family Interview?",
+        "FIAINTRP": "Interpreter used in Family Interview?",
+        "MIALANG": "Language of MEC Interview",
+        "MIAPROXY": "Proxy used in MEC Interview?",
+        "MIAINTRP": "Interpreter used in MEC Interview?",
+        "AIALANGA": "Language of ACASI Interview",
+        "DMDHHSIZ": "Total number of people in the Household",
+        "DMDFMSIZ": "Total number of people in the Family",
+        "DMDHHSZA": "# of children 5 years or younger in HH",
+        "DMDHHSZB": "# of children 6-17 years old in HH",
+        "DMDHHSZE": "# of adults 60 years or older in HH",
+        "DMDHRGND": "HH ref person's gender",
+        "DMDHRAGE": "HH ref person's age in years",
+        "DMDHRBR4": "HH ref person's country of birth",
+        "DMDHREDU": "HH ref person's education level",
+        "DMDHRMAR": "HH ref person's marital status",
+        "DMDHSEDU": "HH ref person's spouse's education level",
+        "WTINT2YR": "Full sample 2 year interview weight",
+        "WTMEC2YR": "Full sample 2 year MEC exam weight",
+        "SDMVPSU": "Masked variance pseudo-PSU",
+        "SDMVSTRA": "Masked variance pseudo-stratum",
+        "INDHHIN2": "Annual household income",
+        "INDFMIN2": "Annual family income",
+        "INDFMPIR": "Ratio of family income to poverty"
+      },
+      "missing_required": []
+    },
+    "EPHPP_I": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 587440,
+      "n_variables": 26,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "WTSB2YR": "Subsample B weights",
+        "URXBP3": "Urinary Benzophenone-3 (ng/mL)",
+        "URDBP3LC": "Urinary Benzophenone-3 Comment Code",
+        "URXBPH": "Urinary Bisphenol A (ng/mL)",
+        "URDBPHLC": "Urinary Bisphenol A Comment Code",
+        "URXBPF": "Urinary Bisphenol F (ng/mL)",
+        "URDBPFLC": "Urinary Bisphenol F Comment Code",
+        "URXBPS": "Urinary Bisphenol S (ng/mL)",
+        "URDBPSLC": "Urinary Bisphenol S Comment Code",
+        "URXTLC": "Urinary Triclocarban (ng/mL)",
+        "URDTLCLC": "Urinary Triclocarban Comment Code",
+        "URXTRS": "Urinary Triclosan (ng/mL)",
+        "URDTRSLC": "Urinary Triclosan Comment Code",
+        "URXBUP": "Butyl paraben (ng/mL)",
+        "URDBUPLC": "Butyl paraben Comment Code",
+        "URXEPB": "Ethyl paraben (ng/mL)",
+        "URDEPBLC": "Ethyl paraben Comment Code",
+        "URXMPB": "Methyl paraben (ng/mL)",
+        "URDMPBLC": "Methyl paraben Comment Code",
+        "URXPPB": "Propyl paraben (ng/mL)",
+        "URDPPBLC": "Propyl paraben Comment Code",
+        "URX14D": "2,5-dichlorophenol (ng/mL)",
+        "URD14DLC": "2,5-dichlorophenol Comment Code",
+        "URXDCB": "2,4-dichlorophenol (ng/mL)",
+        "URDDCBLC": "2,4-dichlorophenol Comment Code"
+      },
+      "missing_required": []
+    },
+    "PHTHTE_I": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 877280,
+      "n_variables": 34,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "WTSB2YR": "Environmental B 2-year weights",
+        "URXCNP": "Mono(carboxynonyl) Phthalate (ng/mL)",
+        "URDCNPLC": "Mono(carboxynonyl) Phthalate cmt code",
+        "URXCOP": "Mono(carboxyoctyl) Phthalate (ng/mL)",
+        "URDCOPLC": "Mono(carboxyoctyl) phthalate cmt code",
+        "URXECP": "MECP phthalate (ng/mL)",
+        "URDECPLC": "MECP phthalate comment code",
+        "URXHIBP": "MHIBP phthalate (ng/mL)",
+        "URDHIBLC": "MHIBP phthalate Comment Code",
+        "URXMBP": "Mono-n-butyl phthalate (ng/mL)",
+        "URDMBPLC": "Mono-n-butyl phthalate comment code",
+        "URXMC1": "Mono-(3-carboxypropyl) phthalate (ng/mL)",
+        "URDMC1LC": "Mono-(3-carboxypropyl) phthalate cmt",
+        "URXMCOH": "MCOCH phthalate (ng/mL)",
+        "URDMCOLC": "MCOCH phthalate Comment Code",
+        "URXMEP": "Mono-ethyl phthalate (ng/mL)",
+        "URDMEPLC": "Mono-ethyl phthalate comment code",
+        "URXMHBP": "Mono-3-hydroxy-n-butyl phthalate (ng/mL)",
+        "URDMHBLC": "MHBP phthalate Comment Code",
+        "URXMHH": "MEHP phthalate (ng/mL)",
+        "URDMHHLC": "MEHP phthalate comment code",
+        "URXMHNC": "MHNCH (ng/mL)",
+        "URDMCHLC": "MHNCH comment code",
+        "URXMHP": "Mono-(2-ethyl)-hexyl phthalate (ng/mL)",
+        "URDMHPLC": "Mono-(2-ethyl)-hexyl phthalate cmt code",
+        "URXMIB": "Mono-isobutyl phthalate (ng/mL)",
+        "URDMIBLC": "Mono-isobutyl phthalate comment code",
+        "URXMNP": "Mono-isononyl phthalate (ng/mL)",
+        "URDMNPLC": "Mono-isononyl phthalate comment code",
+        "URXMOH": "MEOH phthalate (ng/mL)",
+        "URDMOHLC": "MEOH phthalate comment code",
+        "URXMZP": "Mono-benzyl phthalate (ng/mL)",
+        "URDMZPLC": "Mono-benzyl phthalate comment code"
+      },
+      "missing_required": []
+    },
+    "PFAS_I": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 385760,
+      "n_variables": 22,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "WTSB2YR": "Subsample B weights",
+        "LBXPFDE": "Perfluorodecanoic acid (ng/mL)",
+        "LBDPFDEL": "Perfluorodecanoic acid Comment Code",
+        "LBXPFHS": "Perfluorohexane sulfonic acid (ng/mL)",
+        "LBDPFHSL": "Perfluorohexane sulfonic acid Comt Code",
+        "LBXMPAH": "2-(N-methyl-PFOSA)acetic acid (ng/mL)",
+        "LBDMPAHL": "2-(N-methyl-PFOSA) acetic acid Comt Code",
+        "LBXPFNA": "Perfluorononanoic acid (ng/mL)",
+        "LBDPFNAL": "Perfluorononanoic acid Comment Code",
+        "LBXPFUA": "Perfluoroundecanoic acid (ng/mL)",
+        "LBDPFUAL": "Perfluoroundecanoic acid Comment Code",
+        "LBXPFDO": "Perfluorododecanoic acid (ng/mL)",
+        "LBDPFDOL": "Perfluorododecanoic acid comment",
+        "LBXNFOA": "n-perfluorooctanoic acid (ng/mL)",
+        "LBDNFOAL": "n-perfluorooctanoic acid Comment Code",
+        "LBXBFOA": "Br. perfluorooctanoic acid iso (ng/mL)",
+        "LBDBFOAL": "Br. perfluorooctanoic acid iso Comt Code",
+        "LBXNFOS": "n-perfluorooctane sulfonic acid (ng/mL)",
+        "LBDNFOSL": "n-perfluorooctane sulfonic Comt Code",
+        "LBXMFOS": "Sm-PFOS (ng/mL)",
+        "LBDMFOSL": "Sm-PFOS Comment Code"
+      },
+      "missing_required": []
+    },
+    "SSPFAS_I": {
+      "doc_status": 404,
+      "xpt_status": 404,
+      "xpt_bytes": 1245
+    },
+    "TST_I": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 450960,
+      "n_variables": 7,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "LBXTST": "Testosterone, total (ng/dL)",
+        "LBDTSTLC": "Testosterone comment code",
+        "LBXEST": "Estradiol (pg/mL)",
+        "LBDESTLC": "Estradiol Comment Code",
+        "LBXSHBG": "SHBG (nmol/L)",
+        "LBDSHGLC": "SHBG Comment Code"
+      },
+      "missing_required": []
+    },
+    "ALB_CR_I": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 552800,
+      "n_variables": 8,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "URXUMA": "Albumin, urine (ug/mL)",
+        "URDUMALC": "Albumin, urine comment code",
+        "URXUMS": "Albumin, urine (mg/L)",
+        "URXUCR": "Creatinine, urine (mg/dL)",
+        "URDUCRLC": "Creatinine, urine comment code",
+        "URXCRS": "Creatinine, urine (umol/L)",
+        "URDACT": "Albumin creatinine ratio (mg/g)"
+      },
+      "missing_required": []
+    },
+    "RHQ_I": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 1284560,
+      "n_variables": 46,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "RHQ010": "Age when first menstrual period occurred",
+        "RHQ020": "Age range at first menstrual period",
+        "RHQ031": "Had regular periods in past 12 months",
+        "RHD043": "Reason not having regular periods",
+        "RHQ060": "Age at last menstrual period",
+        "RHQ070": "Age range at last menstrual period",
+        "RHQ074": "Tried for a year to become pregnant?",
+        "RHQ076": "Seen a DR b/c unable to become pregnant?",
+        "RHQ078": "Ever treated for a pelvic infection/PID?",
+        "RHQ131": "Ever been pregnant?",
+        "RHD143": "Are you pregnant now?",
+        "RHQ160": "How many times have been pregnant?",
+        "RHQ162": "During pregnancy, told you have diabetes",
+        "RHQ163": "Age told you had diabetes while pregnant",
+        "RHQ166": "How many vaginal deliveries?",
+        "RHQ169": "How many cesarean deliveries?",
+        "RHQ172": "Any babies weigh 9 lbs or more?",
+        "RHD173": "Age when delivered baby 9 lbs or more?",
+        "RHQ171": "How many deliveries live birth result?",
+        "RHD180": "Age at first live birth",
+        "RHD190": "Age at last live birth",
+        "RHQ197": "How many months ago have baby?",
+        "RHQ200": "Now breastfeeding a child?",
+        "RHD280": "Had a hysterectomy?",
+        "RHQ291": "Age when had hysterectomy",
+        "RHQ305": "Had both ovaries removed?",
+        "RHQ332": "Age when both ovaries removed",
+        "RHQ420": "Ever taken birth control pills?",
+        "RHQ540": "Ever use female hormones?",
+        "RHQ542A": "Hormone pills used",
+        "RHQ542B": "Hormone patches used",
+        "RHQ542C": "Hormone cream/suppository/injection used",
+        "RHQ542D": "Other form of female hormone used",
+        "RHQ554": "Use hormone pills w/estrogen only",
+        "RHQ560Q": "How long taking estrogen-only pills?",
+        "RHQ560U": "Unit of measure: months, years",
+        "RHQ570": "Used estrogen/progestin combo pills",
+        "RHQ576Q": "How long taking estrogen/progestin?",
+        "RHQ576U": "Unit of measure: months, years",
+        "RHQ580": "Used estrogen-only patches?",
+        "RHQ586Q": "How long using estrogen only patches?",
+        "RHQ586U": "Unit of measure: months, years",
+        "RHQ596": "Used estrogen/progestin combo patches?",
+        "RHQ602Q": "How long use estrogen/progestin patch",
+        "RHQ602U": "Unit of measure: months, years"
+      },
+      "missing_required": []
+    },
+    "BMX_I": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 1989600,
+      "n_variables": 26,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "BMDSTATS": "Body Measures Component Status Code",
+        "BMXWT": "Weight (kg)",
+        "BMIWT": "Weight Comment",
+        "BMXRECUM": "Recumbent Length (cm)",
+        "BMIRECUM": "Recumbent Length Comment",
+        "BMXHEAD": "Head Circumference (cm)",
+        "BMIHEAD": "Head Circumference Comment",
+        "BMXHT": "Standing Height (cm)",
+        "BMIHT": "Standing Height Comment",
+        "BMXBMI": "Body Mass Index (kg/m**2)",
+        "BMDBMIC": "BMI Category - Children/Youth",
+        "BMXLEG": "Upper Leg Length (cm)",
+        "BMILEG": "Upper Leg Length Comment",
+        "BMXARML": "Upper Arm Length (cm)",
+        "BMIARML": "Upper Arm Length Comment",
+        "BMXARMC": "Arm Circumference (cm)",
+        "BMIARMC": "Arm Circumference Comment",
+        "BMXWAIST": "Waist Circumference (cm)",
+        "BMIWAIST": "Waist Circumference Comment",
+        "BMXSAD1": "Sagittal Abdominal Diameter 1st (cm)",
+        "BMXSAD2": "Sagittal Abdominal Diameter 2nd (cm)",
+        "BMXSAD3": "Sagittal Abdominal Diameter 3rd (cm)",
+        "BMXSAD4": "Sagittal Abdominal Diameter 4th (cm)",
+        "BMDAVSAD": "Average Sagittal Abdominal Diameter (cm)",
+        "BMDSADCM": "Sagittal Abdominal Diameter Comment"
+      },
+      "missing_required": []
+    },
+    "COT_I": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 345760,
+      "n_variables": 5,
+      "variables": {
+        "SEQN": "Respondent Sequence Number",
+        "LBXCOT": "Cotinine, Serum (ng/mL)",
+        "LBDCOTLC": "Cotinine, Serum Comment Code",
+        "LBXHCT": "Hydroxycotinine, Serum (ng/mL)",
+        "LBDHCTLC": "Hydroxycotinine, Serum Comment Code"
+      },
+      "missing_required": []
+    },
+    "FASTQX_I": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 1396560,
+      "n_variables": 19,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "PHQ020": "Coffee or tea with cream or sugar?",
+        "PHACOFHR": "Coffee/tea fast time (hours)",
+        "PHACOFMN": "Coffee/tea fast time (minutes)",
+        "PHQ030": "Alcohol, such as beer, wine, or liquor?",
+        "PHAALCHR": "Alcohol fast time (hours)",
+        "PHAALCMN": "Alcohol fast time (minutes)",
+        "PHQ040": "Gum, mints, lozenges or cough drops",
+        "PHAGUMHR": "Gum, mints cough drops fast time (hours)",
+        "PHAGUMMN": "Gum, mints, cough fast time (minutes)",
+        "PHQ050": "Antacids, laxatives, or anti-diarrheals?",
+        "PHAANTHR": "Antacids, laxatives fast time (hours)",
+        "PHAANTMN": "Antacids, laxatives fast time (minutes)",
+        "PHQ060": "Dietary supplements?",
+        "PHASUPHR": "Dietary supplements fast time (hours)",
+        "PHASUPMN": "Dietary supplements fast time (minutes)",
+        "PHAFSTHR": "Total length of \"food fast,\" hours",
+        "PHAFSTMN": "Total length of \"food fast,\" minutes",
+        "PHDSESN": "Session in which SP was examined"
+      },
+      "missing_required": []
+    },
+    "UCPREG_I": {
+      "doc_status": 200,
+      "xpt_status": 200,
+      "xpt_bytes": 20880,
+      "n_variables": 2,
+      "variables": {
+        "SEQN": "Respondent sequence number",
+        "URXPREG": "Urine Pregnancy Result"
+      },
+      "missing_required": []
+    },
+    "THYROD_I": {
+      "doc_status": 404,
+      "xpt_status": 404,
+      "xpt_bytes": 1245
+    },
+    "TST_J": {
+      "doc_status": 404,
+      "xpt_status": 404,
+      "xpt_bytes": 1245
+    },
+    "THYROD_J": {
+      "doc_status": 404,
+      "xpt_status": 404,
+      "xpt_bytes": 1245
+    }
+  }
+}

@@ -1,0 +1,285 @@
+{
+  "run_at_utc": "2026-09-21T19:37:19+00:00",
+  "H": {
+    "weight": "WTSB2YR",
+    "files": {
+      "ephpp": {
+        "n_rows": 2777,
+        "n_positive_weight": 2727,
+        "age_range": [
+          6.0,
+          80.0
+        ]
+      },
+      "phthte": {
+        "n_rows": 2777,
+        "n_positive_weight": 2727,
+        "age_range": [
+          6.0,
+          80.0
+        ]
+      },
+      "pfas": {
+        "n_rows": 2339,
+        "n_positive_weight": 2318,
+        "age_range": [
+          12.0,
+          80.0
+        ]
+      }
+    },
+    "pairs": {
+      "ephpp~phthte": {
+        "shared": 2777,
+        "shared_with_identical_weight": 2777,
+        "only_in_ephpp": 0,
+        "only_in_ephpp_age_range": null,
+        "only_in_phthte": 0,
+        "only_in_phthte_age_range": null
+      },
+      "ephpp~pfas": {
+        "shared": 2339,
+        "shared_with_identical_weight": 2339,
+        "only_in_ephpp": 438,
+        "only_in_ephpp_age_range": [
+          6.0,
+          11.0
+        ],
+        "only_in_pfas": 0,
+        "only_in_pfas_age_range": null
+      },
+      "phthte~pfas": {
+        "shared": 2339,
+        "shared_with_identical_weight": 2339,
+        "only_in_phthte": 438,
+        "only_in_phthte_age_range": [
+          6.0,
+          11.0
+        ],
+        "only_in_pfas": 0,
+        "only_in_pfas_age_range": null
+      }
+    },
+    "one_subsample": true
+  },
+  "I": {
+    "weight": "WTSB2YR",
+    "files": {
+      "ephpp": {
+        "n_rows": 2803,
+        "n_positive_weight": 2747,
+        "age_range": [
+          3.0,
+          80.0
+        ]
+      },
+      "phthte": {
+        "n_rows": 3205,
+        "n_positive_weight": 3149,
+        "age_range": [
+          3.0,
+          80.0
+        ]
+      },
+      "pfas": {
+        "n_rows": 2170,
+        "n_positive_weight": 2143,
+        "age_range": [
+          12.0,
+          80.0
+        ]
+      }
+    },
+    "pairs": {
+      "ephpp~phthte": {
+        "shared": 2803,
+        "shared_with_identical_weight": 2803,
+        "only_in_ephpp": 0,
+        "only_in_ephpp_age_range": null,
+        "only_in_phthte": 402,
+        "only_in_phthte_age_range": [
+          3.0,
+          5.0
+        ]
+      },
+      "ephpp~pfas": {
+        "shared": 2170,
+        "shared_with_identical_weight": 2170,
+        "only_in_ephpp": 633,
+        "only_in_ephpp_age_range": [
+          3.0,
+          11.0
+        ],
+        "only_in_pfas": 0,
+        "only_in_pfas_age_range": null
+      },
+      "phthte~pfas": {
+        "shared": 2170,
+        "shared_with_identical_weight": 2170,
+        "only_in_phthte": 1035,
+        "only_in_phthte_age_range": [
+          3.0,
+          11.0
+        ],
+        "only_in_pfas": 0,
+        "only_in_pfas_age_range": null
+      }
+    },
+    "one_subsample": true
+  },
+  "G": {
+    "weight": "WTSA2YR",
+    "files": {
+      "eph": {
+        "n_rows": 2594,
+        "n_positive_weight": 2551,
+        "age_range": [
+          6.0,
+          80.0
+        ]
+      },
+      "pp": {
+        "n_rows": 2594,
+        "n_positive_weight": 2551,
+        "age_range": [
+          6.0,
+          80.0
+        ]
+      },
+      "phthte": {
+        "n_rows": 2594,
+        "n_positive_weight": 2551,
+        "age_range": [
+          6.0,
+          80.0
+        ]
+      },
+      "pfc": {
+        "n_rows": 2177,
+        "n_positive_weight": 2144,
+        "age_range": [
+          12.0,
+          80.0
+        ]
+      },
+      "thyrod": {
+        "n_rows": 2177,
+        "n_positive_weight": 2144,
+        "age_range": [
+          12.0,
+          80.0
+        ]
+      }
+    },
+    "pairs": {
+      "eph~pp": {
+        "shared": 2594,
+        "shared_with_identical_weight": 2594,
+        "only_in_eph": 0,
+        "only_in_eph_age_range": null,
+        "only_in_pp": 0,
+        "only_in_pp_age_range": null
+      },
+      "eph~phthte": {
+        "shared": 2594,
+        "shared_with_identical_weight": 2594,
+        "only_in_eph": 0,
+        "only_in_eph_age_range": null,
+        "only_in_phthte": 0,
+        "only_in_phthte_age_range": null
+      },
+      "eph~pfc": {
+        "shared": 2177,
+        "shared_with_identical_weight": 2177,
+        "only_in_eph": 417,
+        "only_in_eph_age_range": [
+          6.0,
+          11.0
+        ],
+        "only_in_pfc": 0,
+        "only_in_pfc_age_range": null
+      },
+      "eph~thyrod": {
+        "shared": 2177,
+        "shared_with_identical_weight": 2177,
+        "only_in_eph": 417,
+        "only_in_eph_age_range": [
+          6.0,
+          11.0
+        ],
+        "only_in_thyrod": 0,
+        "only_in_thyrod_age_range": null
+      },
+      "pp~phthte": {
+        "shared": 2594,
+        "shared_with_identical_weight": 2594,
+        "only_in_pp": 0,
+        "only_in_pp_age_range": null,
+        "only_in_phthte": 0,
+        "only_in_phthte_age_range": null
+      },
+      "pp~pfc": {
+        "shared": 2177,
+        "shared_with_identical_weight": 2177,
+        "only_in_pp": 417,
+        "only_in_pp_age_range": [
+          6.0,
+          11.0
+        ],
+        "only_in_pfc": 0,
+        "only_in_pfc_age_range": null
+      },
+      "pp~thyrod": {
+        "shared": 2177,
+        "shared_with_identical_weight": 2177,
+        "only_in_pp": 417,
+        "only_in_pp_age_range": [
+          6.0,
+          11.0
+        ],
+        "only_in_thyrod": 0,
+        "only_in_thyrod_age_range": null
+      },
+      "phthte~pfc": {
+        "shared": 2177,
+        "shared_with_identical_weight": 2177,
+        "only_in_phthte": 417,
+        "only_in_phthte_age_range": [
+          6.0,
+          11.0
+        ],
+        "only_in_pfc": 0,
+        "only_in_pfc_age_range": null
+      },
+      "phthte~thyrod": {
+        "shared": 2177,
+        "shared_with_identical_weight": 2177,
+        "only_in_phthte": 417,
+        "only_in_phthte_age_range": [
+          6.0,
+          11.0
+        ],
+        "only_in_thyrod": 0,
+        "only_in_thyrod_age_range": null
+      },
+      "pfc~thyrod": {
+        "shared": 2177,
+        "shared_with_identical_weight": 2177,
+        "only_in_pfc": 0,
+        "only_in_pfc_age_range": null,
+        "only_in_thyrod": 0,
+        "only_in_thyrod_age_range": null
+      }
+    },
+    "one_subsample": true
+  },
+  "SSPFAS_H_vs_PFAS_H": {
+    "sspfas_n": 1954,
+    "in_pfas_h": 1954,
+    "not_in_pfas_h": 0
+  },
+  "adults_20plus_subsampleB_with_any_hormone": {
+    "H": 1785,
+    "I": 1661
+  }
+}

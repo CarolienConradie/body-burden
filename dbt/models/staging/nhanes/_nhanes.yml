@@ -1,0 +1,170 @@
+version: 2
+
+models:
+  - name: stg_nhanes__demo
+    data_tests:
+      - unique_combination: {arguments: {columns: [cycle, SEQN]}}
+    columns:
+      - name: cycle
+        data_tests: [not_null, {accepted_values: {arguments: {values: ['G', 'H', 'I']}}}]
+      - name: SEQN
+        data_tests: [not_null]
+  - name: stg_nhanes__tst
+    data_tests:
+      - unique_combination: {arguments: {columns: [cycle, SEQN]}}
+      - seqn_in_demo
+      - nhanes_concentrations_positive
+    columns:
+      - name: cycle
+        data_tests: [not_null, {accepted_values: {arguments: {values: ['G', 'H', 'I']}}}]
+      - name: SEQN
+        data_tests: [not_null]
+  - name: stg_nhanes__ephpp
+    data_tests:
+      - unique_combination: {arguments: {columns: [cycle, SEQN]}}
+      - seqn_in_demo
+      - nhanes_concentrations_positive
+    columns:
+      - name: cycle
+        data_tests: [not_null, {accepted_values: {arguments: {values: ['G', 'H', 'I']}}}]
+      - name: SEQN
+        data_tests: [not_null]
+  - name: stg_nhanes__eph
+    data_tests:
+      - unique_combination: {arguments: {columns: [cycle, SEQN]}}
+      - seqn_in_demo
+      - nhanes_concentrations_positive
+    columns:
+      - name: cycle
+        data_tests: [not_null, {accepted_values: {arguments: {values: ['G', 'H', 'I']}}}]
+      - name: SEQN
+        data_tests: [not_null]
+  - name: stg_nhanes__pp
+    data_tests:
+      - unique_combination: {arguments: {columns: [cycle, SEQN]}}
+      - seqn_in_demo
+      - nhanes_concentrations_positive
+    columns:
+      - name: cycle
+        data_tests: [not_null, {accepted_values: {arguments: {values: ['G', 'H', 'I']}}}]
+      - name: SEQN
+        data_tests: [not_null]
+  - name: stg_nhanes__phthte
+    data_tests:
+      - unique_combination: {arguments: {columns: [cycle, SEQN]}}
+      - seqn_in_demo
+      - nhanes_concentrations_positive
+    columns:
+      - name: cycle
+        data_tests: [not_null, {accepted_values: {arguments: {values: ['G', 'H', 'I']}}}]
+      - name: SEQN
+        data_tests: [not_null]
+  - name: stg_nhanes__pfas
+    data_tests:
+      - unique_combination: {arguments: {columns: [cycle, SEQN]}}
+      - seqn_in_demo
+      - nhanes_concentrations_positive
+    columns:
+      - name: cycle
+        data_tests: [not_null, {accepted_values: {arguments: {values: ['G', 'H', 'I']}}}]
+      - name: SEQN
+        data_tests: [not_null]
+  - name: stg_nhanes__pfc
+    data_tests:
+      - unique_combination: {arguments: {columns: [cycle, SEQN]}}
+      - seqn_in_demo
+      - nhanes_concentrations_positive
+    columns:
+      - name: cycle
+        data_tests: [not_null, {accepted_values: {arguments: {values: ['G', 'H', 'I']}}}]
+      - name: SEQN
+        data_tests: [not_null]
+  - name: stg_nhanes__sspfas
+    data_tests:
+      - unique_combination: {arguments: {columns: [cycle, SEQN]}}
+      - seqn_in_demo
+      - nhanes_concentrations_positive
+    columns:
+      - name: cycle
+        data_tests: [not_null, {accepted_values: {arguments: {values: ['G', 'H', 'I']}}}]
+      - name: SEQN
+        data_tests: [not_null]
+  - name: stg_nhanes__alb_cr
+    data_tests:
+      - unique_combination: {arguments: {columns: [cycle, SEQN]}}
+      - seqn_in_demo
+      - nhanes_concentrations_positive
+    columns:
+      - name: cycle
+        data_tests: [not_null, {accepted_values: {arguments: {values: ['G', 'H', 'I']}}}]
+      - name: SEQN
+        data_tests: [not_null]
+  - name: stg_nhanes__rhq
+    data_tests:
+      - unique_combination: {arguments: {columns: [cycle, SEQN]}}
+      - seqn_in_demo
+    columns:
+      - name: cycle
+        data_tests: [not_null, {accepted_values: {arguments: {values: ['G', 'H', 'I']}}}]
+      - name: SEQN
+        data_tests: [not_null]
+  - name: stg_nhanes__bmx
+    data_tests:
+      - unique_combination: {arguments: {columns: [cycle, SEQN]}}
+      - seqn_in_demo
+    columns:
+      - name: cycle
+        data_tests: [not_null, {accepted_values: {arguments: {values: ['G', 'H', 'I']}}}]
+      - name: SEQN
+        data_tests: [not_null]
+  - name: stg_nhanes__cot
+    description: >
+      Serum cotinine (2013-16: COT; 2011-12: COTNAL, which also carries urinary NNAL and a
+      urine creatinine). One COTNAL_G creatinine is exactly 0 upstream, which is impossible;
+      the analysis takes creatinine from EPH/EPHPP/ALB_CR instead, so this check warns.
+    data_tests:
+      - unique_combination: {arguments: {columns: [cycle, SEQN]}}
+      - seqn_in_demo
+      - nhanes_concentrations_positive:
+          config: {severity: warn}
+    columns:
+      - name: cycle
+        data_tests: [not_null, {accepted_values: {arguments: {values: ['G', 'H', 'I']}}}]
+      - name: SEQN
+        data_tests: [not_null]
+  - name: stg_nhanes__fastqx
+    data_tests:
+      - unique_combination: {arguments: {columns: [cycle, SEQN]}}
+      - seqn_in_demo
+    columns:
+      - name: cycle
+        data_tests: [not_null, {accepted_values: {arguments: {values: ['G', 'H', 'I']}}}]
+      - name: SEQN
+        data_tests: [not_null]
+  - name: stg_nhanes__ucpreg
+    data_tests:
+      - unique_combination: {arguments: {columns: [cycle, SEQN]}}
+      - seqn_in_demo
+    columns:
+      - name: cycle
+        data_tests: [not_null, {accepted_values: {arguments: {values: ['G', 'H', 'I']}}}]
+      - name: SEQN
+        data_tests: [not_null]
+  - name: stg_nhanes__rxq_rx
+    data_tests:
+      - seqn_in_demo
+    columns:
+      - name: cycle
+        data_tests: [not_null, {accepted_values: {arguments: {values: ['G', 'H', 'I']}}}]
+      - name: SEQN
+        data_tests: [not_null]
+  - name: stg_nhanes__thyrod
+    data_tests:
+      - unique_combination: {arguments: {columns: [cycle, SEQN]}}
+      - seqn_in_demo
+      - nhanes_concentrations_positive
+    columns:
+      - name: cycle
+        data_tests: [not_null, {accepted_values: {arguments: {values: ['G', 'H', 'I']}}}]
+      - name: SEQN
+        data_tests: [not_null]

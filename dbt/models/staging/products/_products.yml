@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: stg_products
+    description: Latest Open Beauty Facts + Open Products Facts snapshot, one row per product.
+    columns:
+      - name: product_id
+        data_tests: [not_null, unique]
+      - name: catalogue
+        data_tests: [{accepted_values: {arguments: {values: ['obf', 'opf']}}}]
+      - name: code
+        data_tests: [not_null]
+
+  - name: stg_cscp_reports
+    description: CSCP reports. `casrn` is null when the reported CAS fails the check digit.
+    columns:
+      - name: cdph_id
+        data_tests: [not_null]
+      - name: chemical_name
+        data_tests: [not_null]
+      - name: initial_date_reported
+        data_tests: [not_null]
+
+  - name: stg_ingredient_mentions
+    data_tests:
+      - unique_combination: {arguments: {columns: [product_id, position]}}
+    columns:
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_products'), field: product_id}}
+      - name: normalised_text
+        data_tests: [not_null]

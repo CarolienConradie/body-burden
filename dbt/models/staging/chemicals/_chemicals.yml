@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: stg_cosing_ingredients
+    description: EU CosIng inventory of ingredients (INCI), latest snapshot, deduplicated.
+    columns:
+      - name: substance_id
+        data_tests: [not_null, unique]
+      - name: inci_name
+        data_tests: [not_null]
+      - name: item_type
+        data_tests: [{accepted_values: {arguments: {values: ['ingredient']}}}]
+
+  - name: stg_cosing_substances
+    description: EU CosIng regulated substances (Annexes II-VI), latest snapshot, deduplicated.
+    columns:
+      - name: substance_id
+        data_tests: [not_null, unique]
+      - name: item_type
+        data_tests: [{accepted_values: {arguments: {values: ['substance']}}}]
+
+  - name: stg_toxcast_assay_endpoints
+    columns:
+      - name: aeid
+        data_tests: [not_null, unique]
+      - name: assay_component_endpoint_name
+        data_tests: [not_null, unique]
+      - name: invitrodb_version
+        data_tests: [{accepted_values: {arguments: {values: ['4.3']}}}]
+
+  - name: stg_toxcast_assay_targets
+    data_tests:
+      - unique_combination: {arguments: {columns: [aeid, target_id]}}
+    columns:
+      - name: aeid
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_toxcast_assay_endpoints'), field: aeid}}
+
+  - name: stg_toxcast_cytotox
+    columns:
+      - name: dtxsid
+        data_tests:
+          - not_null
+          - unique
+          - matches_pattern: {arguments: {pattern: 'DTXSID\d+'}}
+      - name: cytotox_median_um
+        data_tests: [non_negative]
+      - name: cytotox_lower_bound_um
+        data_tests: [non_negative]

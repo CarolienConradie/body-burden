@@ -1,0 +1,15 @@
+{
+  "rows": 200,
+  "by_class": {
+    "defined_chemical": 57,
+    "polymer_or_UVCB": 48,
+    "botanical_extract": 39,
+    "non_chemical": 30,
+    "unresolvable": 20,
+    "undisclosed_mixture": 6
+  },
+  "with_dtxsid": 70,
+  "with_cosing_inci": 138,
+  "resolvable": 139,
+  "flagged": 18
+}

@@ -1,0 +1,17 @@
+data/
+*.parquet
+*.duckdb
+*.xpt
+.env
+__pycache__/
+.venv/
+target/
+dbt_packages/
+logs/
+.dagster/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+# Debug runs against unreviewed drafts; never results.
+docs/evidence/*provisional*

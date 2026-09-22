@@ -1,0 +1,101 @@
+{
+  "run_at_utc": "2026-09-21T19:37:19+00:00",
+  "products": [
+    {
+      "catalogue": "obf",
+      "products": 64237,
+      "with_ingredients_text": 17626,
+      "barcodes_duplicated_in_dump": 0,
+      "snapshot_date": "2026-09-21"
+    },
+    {
+      "catalogue": "opf",
+      "products": 41133,
+      "with_ingredients_text": 2984,
+      "barcodes_duplicated_in_dump": 0,
+      "snapshot_date": "2026-09-21"
+    }
+  ],
+  "product_versions": [
+    {
+      "rows": 105370,
+      "products": 105370
+    }
+  ],
+  "cosing": [
+    {
+      "item_type": "ingredient",
+      "substances": 33638,
+      "duplicate_index_documents_collapsed": 16,
+      "with_cas": 14854,
+      "with_multiple_cas": 1199,
+      "without_function": 192
+    },
+    {
+      "item_type": "substance",
+      "substances": 2385,
+      "duplicate_index_documents_collapsed": 4,
+      "with_cas": 2271,
+      "with_multiple_cas": 259,
+      "without_function": 2285
+    }
+  ],
+  "cosing_cas_check_digit": [
+    {
+      "cas_tokens": 16334,
+      "failing_check_digit": 39
+    }
+  ],
+  "toxcast": [
+    {
+      "assay_endpoints": 1647,
+      "nuclear_receptor_endpoints": 263,
+      "er_ar_target_endpoints": 71,
+      "chemicals_with_cytotox": 10487
+    }
+  ],
+  "nhanes_analyte_map": [
+    {
+      "matrix": "serum",
+      "chemical_class": "PFAS",
+      "variables": 20,
+      "parents": 12,
+      "non_specific": 0
+    },
+    {
+      "matrix": "urine",
+      "chemical_class": "antimicrobial",
+      "variables": 1,
+      "parents": 1,
+      "non_specific": 0
+    },
+    {
+      "matrix": "urine",
+      "chemical_class": "non-phthalate plasticiser",
+      "variables": 2,
+      "parents": 1,
+      "non_specific": 0
+    },
+    {
+      "matrix": "urine",
+      "chemical_class": "paraben",
+      "variables": 4,
+      "parents": 4,
+      "non_specific": 0
+    },
+    {
+      "matrix": "urine",
+      "chemical_class": "phenol",
+      "variables": 7,
+      "parents": 7,
+      "non_specific": 1
+    },
+    {
+      "matrix": "urine",
+      "chemical_class": "phthalate",
+      "variables": 15,
+      "parents": 9,
+      "non_specific": 2
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+# Weekly refresh of the snapshot sources (Open Beauty/Products Facts, CosIng).
+# Mondays 04:00 UTC: weekly is enough for slowly changing catalogues and keeps load on
+# volunteer-run servers low. Publishing marts to GitHub Releases is added once marts exist.
+name: refresh
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Install pinned environment
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -q uv
+          .venv/bin/uv pip sync requirements.lock --python .venv/bin/python
+          .venv/bin/uv pip install -e . --no-deps --python .venv/bin/python
+      - name: Rebuild from raw
+        run: make all
+      - uses: actions/upload-artifact@v4
+        with:
+          name: refresh-evidence-${{ github.run_id }}
+          path: docs/evidence/

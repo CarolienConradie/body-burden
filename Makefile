@@ -8,7 +8,7 @@ export BODY_BURDEN_DATA := $(CURDIR)/data
 DAGSTER := .venv/bin/dagster asset materialize -m body_burden.defs
 TODAY := $(shell date -u +%F)
 
-.PHONY: setup embedding lock lint typecheck test check ingest ingest-nhanes ingest-static ingest-snapshots dbt evidence all docs clean \
+.PHONY: setup embedding lock dbt-manifest lint typecheck test check ingest ingest-nhanes ingest-static ingest-snapshots dbt evidence all docs clean \
 	resolution parser-check gold-verify resolve-dev freeze-matcher resolve-test
 
 setup:
@@ -34,7 +34,10 @@ lint:
 typecheck:
 	.venv/bin/mypy
 
-test:
+dbt-manifest:       ## the Dagster definitions load dbt's manifest; tests need it too
+	cd dbt && ../.venv/bin/dbt parse --profiles-dir . --quiet
+
+test: dbt-manifest
 	.venv/bin/pytest
 
 check: lint typecheck test

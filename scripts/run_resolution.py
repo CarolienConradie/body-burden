@@ -5,9 +5,10 @@
     # the one final evaluation, only after the matcher is frozen (deviation 3):
     BODY_BURDEN_DATA=$PWD/data .venv/bin/python scripts/run_resolution.py test
 
-Scoring uses only rows whose status is `confirmed` or `corrected`: unreviewed drafts are
-not gold (clarification C5). `--provisional` scores against drafts too, for debugging
-only; its output is labelled as such and never reported as a result.
+Scoring uses only rows whose status is `confirmed`, `corrected` or `bulk_accepted`
+(deviation 5: owner-accepted drafts, not individually reviewed; reported as such).
+Unreviewed drafts are not gold (clarification C5). `--provisional` scores against drafts
+too, for debugging only; its output is labelled as such and never reported as a result.
 """
 
 from __future__ import annotations
@@ -56,7 +57,7 @@ def main() -> None:
     ]
     gold = labels.merge(strings, on="gold_id")
     if not args.provisional:
-        gold = gold[gold["status"].isin(["confirmed", "corrected"])]
+        gold = gold[gold["status"].isin(["confirmed", "corrected", "bulk_accepted"])]
         if gold.empty:
             raise SystemExit("no reviewed labels yet; use --provisional to debug against drafts")
 
@@ -87,6 +88,7 @@ def main() -> None:
     report = evaluate.evaluate(scored, manifest["population"])
     report["split"] = args.split
     report["provisional_against_unreviewed_drafts"] = args.provisional
+    report["label_status_counts"] = gold["status"].value_counts().to_dict()
     report["config"] = dataclasses.asdict(cfg)
     tag = f"{args.split}{'_provisional' if args.provisional else ''}"
     (EVIDENCE / f"resolution_{tag}.json").write_text(json.dumps(report, indent=2))

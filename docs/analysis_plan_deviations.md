@@ -286,3 +286,23 @@ direction that suits a null result, so M4's nulls are the weakest of the three m
 and are reported as such. A convergence diagnostic (first-half versus second-half posterior means
 of the exposure-response summaries) is written next to every estimate so the reader can see
 whether the chain settled.
+
+**Deviation 9, amendment. WQS repeated holdouts: 20 → 10.** Decided 2026-09-23, before any WQS
+fit was kept.
+
+The first fit under the rh = 20 setting took 2 hours 14 minutes while BKMR held four cores, which
+puts the 36 fits at roughly three days of a personal laptop. Halving the holdouts halves that.
+Bootstraps stay at 100.
+
+Two things make this less bad than it sounds, and one makes it worse:
+
+- The run now **checkpoints every finished fit** (`data/results/m2_wqs_partial.csv`) and skips
+  completed fits on restart, so a partial M2 is reportable as a partial rather than lost.
+- The **standard deviation of the index across holdouts is reported with every estimate**, so the
+  extra noise this buys is visible in the output rather than hidden in it.
+- Against that: 10 holdouts is a thin average over the train/validation split, and M2's interval
+  is now the least trustworthy of the three mixture methods. Where M2 and M3 disagree, qgcomp is
+  the one to believe, and the report says so.
+
+No WQS fit had been written when this was decided, so nothing was selected on the basis of a
+result.

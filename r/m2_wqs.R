@@ -1,6 +1,6 @@
 # M2: weighted quantile sum regression (plan section 9).
 #
-# Quartiles, 40/60 train/validation, 100 bootstraps, 20 repeated holdouts (deviation 9), positive
+# Quartiles, 40/60 train/validation, 100 bootstraps, 10 repeated holdouts (deviation 9), positive
 # and negative directions fitted separately (WQS constrains the index to one direction, so fitting only one
 # would manufacture a finding). Sampling weights are used; like qgcomp, gWQS cannot take the
 # clustering and stratification, so its intervals are not design-based. M1 carries the
@@ -18,7 +18,7 @@ suppressPackageStartupMessages(library(gWQS))
 
 SEED <- 20260921
 BOOTSTRAPS <- 100
-REPEATED_HOLDOUTS <- 20 # deviation 9: 100 holdouts cost ~43 h across the 36 fits
+REPEATED_HOLDOUTS <- 10 # deviation 9 and its amendment: 100 holdouts cost ~43 h, 20 cost ~14 h
 VALIDATION <- 0.6 # 40% train / 60% validation, as pre-registered
 CORES <- max(1, min(6, parallel::detectCores() - 4)) # leave the machine usable
 

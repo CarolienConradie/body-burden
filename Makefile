@@ -125,7 +125,9 @@ analysis-slow:      ## M2 (hours) and M4 (hours); run them when you have the tim
 phase5-evidence:    ## collect every result into docs/evidence/phase5.json
 	$(PY) scripts/phase5_report.py
 
-all: ingest dbt resolution marts evidence explorer-data
+# One command from raw data to every artefact except the two multi-hour mixture models,
+# which have their own target (analysis-slow) because they take hours, not minutes.
+all: ingest dbt resolution marts evidence explorer-data nhanes-analytic detection
 
 docs:
 	cd dbt && ../.venv/bin/dbt docs generate --profiles-dir . --static

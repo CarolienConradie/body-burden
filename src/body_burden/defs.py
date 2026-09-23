@@ -262,7 +262,11 @@ dbt_project.prepare_if_dev()
 
 @dbt_assets(manifest=dbt_project.manifest_path)
 def warehouse(context: dg.AssetExecutionContext, dbt: DbtCliResource) -> Any:
-    yield from dbt.cli(["build"], context=context).stream()
+    # `cautious` indirect selection runs a test only when every model it touches is in the
+    # selection. dbt's default (`eager`) also runs tests that merely reference a selected model,
+    # which pulls in relationship tests against models built later by Python assets - they then
+    # fail on a clean checkout because the table does not exist yet.
+    yield from dbt.cli(["build", "--indirect-selection", "cautious"], context=context).stream()
 
 
 # --- jobs and schedules ---------------------------------------------------------------------

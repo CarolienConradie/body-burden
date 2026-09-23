@@ -62,7 +62,8 @@ ingest-snapshots: $(MANIFEST) | $(DAGSTER_HOME)
 ingest: ingest-nhanes ingest-static ingest-snapshots
 
 dbt: $(MANIFEST) | $(DAGSTER_HOME)
-	$(DAGSTER) --select 'key:"seeds/*" or key:"staging/*" or key:"intermediate/*"'
+	# Everything except models that read files built later by Python assets (resolution, marts).
+	$(DAGSTER) --select '(key:"seeds/*" or key:"staging/*" or key:"intermediate/*") and not (key:"derived/*"+ or key:"marts/*")'
 
 evidence:
 	$(PY) scripts/check_nhanes_structure.py > /dev/null
@@ -98,6 +99,31 @@ marts: $(MANIFEST) | $(DAGSTER_HOME)
 
 explorer-data:
 	$(PY) scripts/export_explorer_data.py > /dev/null
+
+# --- Phase 5: NHANES biomonitoring analysis --------------------------------------------------
+nhanes-analytic: $(MANIFEST) | $(DAGSTER_HOME)   ## build the analytic tables (parquet + CSV for R)
+	$(DAGSTER) --select 'key:"derived/nhanes_analytic" or key:"derived/nhanes_thyroid"'
+
+detection: nhanes-analytic   ## detection rates -> modelling tiers, fixed BEFORE any outcome model
+	$(PY) scripts/exposure_detection.py
+
+validate:           ## known-answer checks on the survey pipeline
+	Rscript r/validate.R
+
+analysis: detection ## M1, M3, sensitivities, thyroid arm and the sunscreen deep-dive
+	Rscript r/validate.R
+	Rscript r/m1_single.R
+	Rscript r/m3_qgcomp.R
+	Rscript r/sensitivity.R
+	Rscript r/thyroid.R
+	Rscript r/sunscreen.R
+
+analysis-slow:      ## M2 (hours) and M4 (hours); run them when you have the time
+	Rscript r/m2_wqs.R
+	Rscript r/m4_bkmr.R
+
+phase5-evidence:    ## collect every result into docs/evidence/phase5.json
+	$(PY) scripts/phase5_report.py
 
 all: ingest dbt resolution marts evidence explorer-data
 

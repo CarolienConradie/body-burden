@@ -1,0 +1,568 @@
+{
+  "generated_at": "2026-09-22T17:44:53+00:00",
+  "rule": {
+    "continuous": ">= 0.70",
+    "binary": "0.30 - 0.70",
+    "descriptive": "< 0.30",
+    "source": "docs/analysis_plan.md section 5"
+  },
+  "samples": {
+    "hormone_urinary_2013_16": 3179,
+    "hormone_serum_2015_16": 1537,
+    "thyroid_2011_12": 1328
+  },
+  "hormone_arm": {
+    "urinary_2013_16": [
+      {
+        "variable": "sumDEHP",
+        "analyte": "\u03a3 DEHP",
+        "matrix": "urine",
+        "n_measured": 3109,
+        "n_detected": 3103,
+        "detected_fraction": 0.9981,
+        "detected_fraction_weighted": 0.9976,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXMEP",
+        "analyte": "MEP",
+        "matrix": "urine",
+        "n_measured": 3109,
+        "n_detected": 3100,
+        "detected_fraction": 0.9971,
+        "detected_fraction_weighted": 0.9979,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXCOP",
+        "analyte": "MCOP",
+        "matrix": "urine",
+        "n_measured": 3109,
+        "n_detected": 3096,
+        "detected_fraction": 0.9958,
+        "detected_fraction_weighted": 0.9965,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXMPB",
+        "analyte": "MeP",
+        "matrix": "urine",
+        "n_measured": 3110,
+        "n_detected": 3078,
+        "detected_fraction": 0.9897,
+        "detected_fraction_weighted": 0.9854,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXMBP",
+        "analyte": "MnBP",
+        "matrix": "urine",
+        "n_measured": 3109,
+        "n_detected": 3066,
+        "detected_fraction": 0.9862,
+        "detected_fraction_weighted": 0.9851,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXPPB",
+        "analyte": "PrP",
+        "matrix": "urine",
+        "n_measured": 3110,
+        "n_detected": 3056,
+        "detected_fraction": 0.9826,
+        "detected_fraction_weighted": 0.9852,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXCNP",
+        "analyte": "MCNP",
+        "matrix": "urine",
+        "n_measured": 3109,
+        "n_detected": 3040,
+        "detected_fraction": 0.9778,
+        "detected_fraction_weighted": 0.9809,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URX14D",
+        "analyte": "2,5-DCP",
+        "matrix": "urine",
+        "n_measured": 3110,
+        "n_detected": 3038,
+        "detected_fraction": 0.9768,
+        "detected_fraction_weighted": 0.9689,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXMIB",
+        "analyte": "MiBP",
+        "matrix": "urine",
+        "n_measured": 3109,
+        "n_detected": 3026,
+        "detected_fraction": 0.9733,
+        "detected_fraction_weighted": 0.9677,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXMZP",
+        "analyte": "MBzP",
+        "matrix": "urine",
+        "n_measured": 3109,
+        "n_detected": 3011,
+        "detected_fraction": 0.9685,
+        "detected_fraction_weighted": 0.9713,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXBP3",
+        "analyte": "BP-3",
+        "matrix": "urine",
+        "n_measured": 3110,
+        "n_detected": 2955,
+        "detected_fraction": 0.9502,
+        "detected_fraction_weighted": 0.9515,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXBPH",
+        "analyte": "BPA",
+        "matrix": "urine",
+        "n_measured": 3110,
+        "n_detected": 2932,
+        "detected_fraction": 0.9428,
+        "detected_fraction_weighted": 0.9477,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXDCB",
+        "analyte": "2,4-DCP",
+        "matrix": "urine",
+        "n_measured": 3110,
+        "n_detected": 2897,
+        "detected_fraction": 0.9315,
+        "detected_fraction_weighted": 0.918,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXBPS",
+        "analyte": "BPS",
+        "matrix": "urine",
+        "n_measured": 3108,
+        "n_detected": 2836,
+        "detected_fraction": 0.9125,
+        "detected_fraction_weighted": 0.8957,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXMC1",
+        "analyte": "MCPP",
+        "matrix": "urine",
+        "n_measured": 3109,
+        "n_detected": 2581,
+        "detected_fraction": 0.8302,
+        "detected_fraction_weighted": 0.8296,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXTRS",
+        "analyte": "TCS",
+        "matrix": "urine",
+        "n_measured": 3110,
+        "n_detected": 2194,
+        "detected_fraction": 0.7055,
+        "detected_fraction_weighted": 0.7199,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXBPF",
+        "analyte": "BPF",
+        "matrix": "urine",
+        "n_measured": 3108,
+        "n_detected": 1728,
+        "detected_fraction": 0.556,
+        "detected_fraction_weighted": 0.5655,
+        "tier": "binary"
+      },
+      {
+        "variable": "URXEPB",
+        "analyte": "EtP",
+        "matrix": "urine",
+        "n_measured": 3110,
+        "n_detected": 1549,
+        "detected_fraction": 0.4981,
+        "detected_fraction_weighted": 0.4927,
+        "tier": "binary"
+      },
+      {
+        "variable": "URXBUP",
+        "analyte": "BuP",
+        "matrix": "urine",
+        "n_measured": 3110,
+        "n_detected": 899,
+        "detected_fraction": 0.2891,
+        "detected_fraction_weighted": 0.279,
+        "tier": "descriptive"
+      }
+    ],
+    "serum_2015_16": [
+      {
+        "variable": "PFOS",
+        "analyte": "PFOS (n + Sm)",
+        "matrix": "serum",
+        "n_measured": 1516,
+        "n_detected": 1506,
+        "detected_fraction": 0.9934,
+        "detected_fraction_weighted": 0.9939,
+        "tier": "continuous"
+      },
+      {
+        "variable": "PFOA",
+        "analyte": "PFOA (n + Sb)",
+        "matrix": "serum",
+        "n_measured": 1516,
+        "n_detected": 1501,
+        "detected_fraction": 0.9901,
+        "detected_fraction_weighted": 0.9876,
+        "tier": "continuous"
+      },
+      {
+        "variable": "LBXPFNA",
+        "analyte": "PFNA",
+        "matrix": "serum",
+        "n_measured": 1516,
+        "n_detected": 1492,
+        "detected_fraction": 0.9842,
+        "detected_fraction_weighted": 0.9798,
+        "tier": "continuous"
+      },
+      {
+        "variable": "LBXPFHS",
+        "analyte": "PFHxS",
+        "matrix": "serum",
+        "n_measured": 1516,
+        "n_detected": 1488,
+        "detected_fraction": 0.9815,
+        "detected_fraction_weighted": 0.987,
+        "tier": "continuous"
+      },
+      {
+        "variable": "LBXPFDE",
+        "analyte": "PFDA",
+        "matrix": "serum",
+        "n_measured": 1516,
+        "n_detected": 1042,
+        "detected_fraction": 0.6873,
+        "detected_fraction_weighted": 0.6823,
+        "tier": "binary"
+      },
+      {
+        "variable": "LBXPFUA",
+        "analyte": "PFUnDA",
+        "matrix": "serum",
+        "n_measured": 1516,
+        "n_detected": 625,
+        "detected_fraction": 0.4123,
+        "detected_fraction_weighted": 0.3905,
+        "tier": "binary"
+      }
+    ],
+    "serum_surplus_2013_14": [
+      {
+        "variable": "PFOA_ss",
+        "analyte": "PFOA, 2013-14 surplus serum (S8)",
+        "matrix": "serum",
+        "n_measured": 1477,
+        "n_detected": 1460,
+        "detected_fraction": 0.9885,
+        "detected_fraction_weighted": 0.9907,
+        "tier": "continuous"
+      },
+      {
+        "variable": "PFOS_ss",
+        "analyte": "PFOS, 2013-14 surplus serum (S8)",
+        "matrix": "serum",
+        "n_measured": 1477,
+        "n_detected": 1459,
+        "detected_fraction": 0.9878,
+        "detected_fraction_weighted": 0.9862,
+        "tier": "continuous"
+      }
+    ]
+  },
+  "thyroid_arm_2011_12": {
+    "urinary": [
+      {
+        "variable": "URXCOP",
+        "analyte": "MCOP",
+        "matrix": "urine",
+        "n_measured": 1306,
+        "n_detected": 1306,
+        "detected_fraction": 1.0,
+        "detected_fraction_weighted": 1.0,
+        "tier": "continuous"
+      },
+      {
+        "variable": "sumDEHP",
+        "analyte": "\u03a3 DEHP",
+        "matrix": "urine",
+        "n_measured": 1306,
+        "n_detected": 1306,
+        "detected_fraction": 1.0,
+        "detected_fraction_weighted": 1.0,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXMEP",
+        "analyte": "MEP",
+        "matrix": "urine",
+        "n_measured": 1306,
+        "n_detected": 1304,
+        "detected_fraction": 0.9985,
+        "detected_fraction_weighted": 0.9993,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXMOH",
+        "analyte": "URXMOH",
+        "matrix": "urine",
+        "n_measured": 1306,
+        "n_detected": 1302,
+        "detected_fraction": 0.9969,
+        "detected_fraction_weighted": 0.9968,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXMPB",
+        "analyte": "MeP",
+        "matrix": "urine",
+        "n_measured": 1306,
+        "n_detected": 1301,
+        "detected_fraction": 0.9962,
+        "detected_fraction_weighted": 0.997,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXMHH",
+        "analyte": "URXMHH",
+        "matrix": "urine",
+        "n_measured": 1306,
+        "n_detected": 1301,
+        "detected_fraction": 0.9962,
+        "detected_fraction_weighted": 0.9982,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXECP",
+        "analyte": "URXECP",
+        "matrix": "urine",
+        "n_measured": 1306,
+        "n_detected": 1301,
+        "detected_fraction": 0.9962,
+        "detected_fraction_weighted": 0.9987,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXCNP",
+        "analyte": "MCNP",
+        "matrix": "urine",
+        "n_measured": 1306,
+        "n_detected": 1293,
+        "detected_fraction": 0.99,
+        "detected_fraction_weighted": 0.9941,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXMIB",
+        "analyte": "MiBP",
+        "matrix": "urine",
+        "n_measured": 1306,
+        "n_detected": 1292,
+        "detected_fraction": 0.9893,
+        "detected_fraction_weighted": 0.9892,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXMC1",
+        "analyte": "MCPP",
+        "matrix": "urine",
+        "n_measured": 1306,
+        "n_detected": 1288,
+        "detected_fraction": 0.9862,
+        "detected_fraction_weighted": 0.9799,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXBP3",
+        "analyte": "BP-3",
+        "matrix": "urine",
+        "n_measured": 1306,
+        "n_detected": 1278,
+        "detected_fraction": 0.9786,
+        "detected_fraction_weighted": 0.9828,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXMZP",
+        "analyte": "MBzP",
+        "matrix": "urine",
+        "n_measured": 1306,
+        "n_detected": 1272,
+        "detected_fraction": 0.974,
+        "detected_fraction_weighted": 0.9732,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URX14D",
+        "analyte": "2,5-DCP",
+        "matrix": "urine",
+        "n_measured": 1306,
+        "n_detected": 1258,
+        "detected_fraction": 0.9632,
+        "detected_fraction_weighted": 0.9574,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXPPB",
+        "analyte": "PrP",
+        "matrix": "urine",
+        "n_measured": 1306,
+        "n_detected": 1227,
+        "detected_fraction": 0.9395,
+        "detected_fraction_weighted": 0.938,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXMBP",
+        "analyte": "MnBP",
+        "matrix": "urine",
+        "n_measured": 1306,
+        "n_detected": 1223,
+        "detected_fraction": 0.9364,
+        "detected_fraction_weighted": 0.9247,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXBPH",
+        "analyte": "BPA",
+        "matrix": "urine",
+        "n_measured": 1306,
+        "n_detected": 1165,
+        "detected_fraction": 0.892,
+        "detected_fraction_weighted": 0.8911,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXDCB",
+        "analyte": "2,4-DCP",
+        "matrix": "urine",
+        "n_measured": 1306,
+        "n_detected": 1114,
+        "detected_fraction": 0.853,
+        "detected_fraction_weighted": 0.8214,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXMHP",
+        "analyte": "URXMHP",
+        "matrix": "urine",
+        "n_measured": 1306,
+        "n_detected": 1002,
+        "detected_fraction": 0.7672,
+        "detected_fraction_weighted": 0.7469,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXTRS",
+        "analyte": "TCS",
+        "matrix": "urine",
+        "n_measured": 1306,
+        "n_detected": 943,
+        "detected_fraction": 0.7221,
+        "detected_fraction_weighted": 0.7298,
+        "tier": "continuous"
+      },
+      {
+        "variable": "URXEPB",
+        "analyte": "EtP",
+        "matrix": "urine",
+        "n_measured": 1306,
+        "n_detected": 621,
+        "detected_fraction": 0.4755,
+        "detected_fraction_weighted": 0.4743,
+        "tier": "binary"
+      },
+      {
+        "variable": "URXBUP",
+        "analyte": "BuP",
+        "matrix": "urine",
+        "n_measured": 1306,
+        "n_detected": 349,
+        "detected_fraction": 0.2672,
+        "detected_fraction_weighted": 0.2796,
+        "tier": "descriptive"
+      }
+    ],
+    "serum": [
+      {
+        "variable": "LBXPFOS",
+        "analyte": "LBXPFOS",
+        "matrix": "serum",
+        "n_measured": 1282,
+        "n_detected": 1276,
+        "detected_fraction": 0.9953,
+        "detected_fraction_weighted": 0.9967,
+        "tier": "continuous"
+      },
+      {
+        "variable": "LBXPFOA",
+        "analyte": "LBXPFOA",
+        "matrix": "serum",
+        "n_measured": 1282,
+        "n_detected": 1274,
+        "detected_fraction": 0.9938,
+        "detected_fraction_weighted": 0.9969,
+        "tier": "continuous"
+      },
+      {
+        "variable": "LBXPFNA",
+        "analyte": "PFNA",
+        "matrix": "serum",
+        "n_measured": 1282,
+        "n_detected": 1273,
+        "detected_fraction": 0.993,
+        "detected_fraction_weighted": 0.9935,
+        "tier": "continuous"
+      },
+      {
+        "variable": "LBXPFHS",
+        "analyte": "PFHxS",
+        "matrix": "serum",
+        "n_measured": 1282,
+        "n_detected": 1259,
+        "detected_fraction": 0.9821,
+        "detected_fraction_weighted": 0.9868,
+        "tier": "continuous"
+      },
+      {
+        "variable": "LBXPFDE",
+        "analyte": "PFDA",
+        "matrix": "serum",
+        "n_measured": 1282,
+        "n_detected": 1119,
+        "detected_fraction": 0.8729,
+        "detected_fraction_weighted": 0.8674,
+        "tier": "continuous"
+      },
+      {
+        "variable": "LBXPFUA",
+        "analyte": "PFUnDA",
+        "matrix": "serum",
+        "n_measured": 1282,
+        "n_detected": 863,
+        "detected_fraction": 0.6732,
+        "detected_fraction_weighted": 0.6347,
+        "tier": "binary"
+      }
+    ]
+  }
+}

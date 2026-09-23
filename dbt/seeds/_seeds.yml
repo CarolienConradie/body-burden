@@ -16,3 +16,17 @@ seeds:
         data_tests: [{accepted_values: {arguments: {values: ['urine', 'serum']}}}]
       - name: parent_name
         data_tests: [not_null]
+  - name: sex_hormone_drugs
+    description: >
+      Prescription drugs acting on sex steroids, used to exclude current users (analysis plan
+      §3, exclusion 3). Written before matching against NHANES RXQ_RX. Class and WHO ATC code
+      given per row as the citation (WHO Collaborating Centre for Drug Statistics Methodology,
+      ATC index).
+    columns:
+      - name: generic_name
+        data_tests: [not_null, unique]
+  - name: thyroid_drugs
+    description: Thyroid hormone and antithyroid drugs (ATC H03A, H03B) for the thyroid-arm exclusion (plan §4).
+    columns:
+      - name: generic_name
+        data_tests: [not_null, unique]

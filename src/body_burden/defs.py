@@ -23,6 +23,7 @@ from dagster_dbt import DbtCliResource, DbtProject, dbt_assets
 from body_burden import contracts
 from body_burden.http import PoliteClient
 from body_burden.ingest import cosing, cscp, nhanes, open_facts, toxcast, toxcast_pubchem
+from body_burden.nhanes import assets as nhanes_assets
 from body_burden.resolution import assets as resolution_assets
 from body_burden.settings import DATA_DIR, DBT_DIR, LANDING_DIR, sources
 from body_burden.storage import WriteResult, raw_path, write_parquet
@@ -293,7 +294,7 @@ defs = dg.Definitions(
         nhanes_files,
         toxcast_sample_hits,
         warehouse,
-        *dg.load_assets_from_modules([resolution_assets]),
+        *dg.load_assets_from_modules([resolution_assets, nhanes_assets]),
     ],
     jobs=[refresh_snapshots],
     schedules=[weekly_refresh],

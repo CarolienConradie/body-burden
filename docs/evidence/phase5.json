@@ -1,0 +1,796 @@
+{
+  "generated_at": "2026-09-23T07:07:50+00:00",
+  "samples": {
+    "hormone_urinary_2013_16": 3179,
+    "hormone_serum_2015_16": 1537,
+    "thyroid_2011_12": 1328
+  },
+  "detection_tiers": {
+    "urinary_2013_16": {
+      "continuous": [
+        "\u03a3 DEHP",
+        "MEP",
+        "MCOP",
+        "MeP",
+        "MnBP",
+        "PrP",
+        "MCNP",
+        "2,5-DCP",
+        "MiBP",
+        "MBzP",
+        "BP-3",
+        "BPA",
+        "2,4-DCP",
+        "BPS",
+        "MCPP",
+        "TCS"
+      ],
+      "binary": [
+        "BPF",
+        "EtP"
+      ],
+      "descriptive": [
+        "BuP"
+      ]
+    },
+    "serum_2015_16": {
+      "continuous": [
+        "PFOS (n + Sm)",
+        "PFOA (n + Sb)",
+        "PFNA",
+        "PFHxS"
+      ],
+      "binary": [
+        "PFDA",
+        "PFUnDA"
+      ],
+      "descriptive": []
+    },
+    "serum_surplus_2013_14": {
+      "continuous": [
+        "PFOA, 2013-14 surplus serum (S8)",
+        "PFOS, 2013-14 surplus serum (S8)"
+      ],
+      "binary": [],
+      "descriptive": []
+    }
+  },
+  "m1_single_chemical": {
+    "estimates": 300,
+    "primary_estimates": 180,
+    "nominally_significant": 10,
+    "expected_by_chance": 9.0,
+    "survive_bh": 0,
+    "smallest_q": 0.2152,
+    "design_df": {
+      "serum": 15,
+      "urine": 30
+    },
+    "strongest": [
+      {
+        "outcome": "ln_E2",
+        "stratum": "premenopausal",
+        "analyte": "PFNA",
+        "scale": "per doubling",
+        "pct_difference": -13.0955,
+        "ci_low": -21.9537,
+        "ci_high": -3.2319,
+        "p_value": 0.0139,
+        "q_value": 0.2152,
+        "n": 304
+      },
+      {
+        "outcome": "ln_TT",
+        "stratum": "postmenopausal",
+        "analyte": "PFOA (n + Sb)",
+        "scale": "per doubling",
+        "pct_difference": 7.6499,
+        "ci_low": 1.6057,
+        "ci_high": 14.0537,
+        "p_value": 0.0158,
+        "q_value": 0.3169,
+        "n": 364
+      },
+      {
+        "outcome": "ln_E2",
+        "stratum": "premenopausal",
+        "analyte": "BPA",
+        "scale": "per doubling",
+        "pct_difference": 10.7476,
+        "ci_low": 1.6255,
+        "ci_high": 20.6885,
+        "p_value": 0.0215,
+        "q_value": 0.2152,
+        "n": 614
+      },
+      {
+        "outcome": "ln_TT",
+        "stratum": "premenopausal",
+        "analyte": "BP-3",
+        "scale": "per doubling",
+        "pct_difference": 1.5736,
+        "ci_low": 0.2273,
+        "ci_high": 2.938,
+        "p_value": 0.0233,
+        "q_value": 0.2581,
+        "n": 619
+      },
+      {
+        "outcome": "ln_SHBG",
+        "stratum": "postmenopausal",
+        "analyte": "TCS",
+        "scale": "per doubling",
+        "pct_difference": -1.2072,
+        "ci_low": -2.3028,
+        "ci_high": -0.0994,
+        "p_value": 0.0338,
+        "q_value": 0.5501,
+        "n": 695
+      },
+      {
+        "outcome": "ln_TT",
+        "stratum": "premenopausal",
+        "analyte": "MBzP",
+        "scale": "per doubling",
+        "pct_difference": -3.9235,
+        "ci_low": -7.531,
+        "ci_high": -0.1752,
+        "p_value": 0.041,
+        "q_value": 0.2581,
+        "n": 619
+      },
+      {
+        "outcome": "ln_E2",
+        "stratum": "postmenopausal",
+        "analyte": "MiBP",
+        "scale": "per doubling",
+        "pct_difference": -5.7319,
+        "ci_low": -10.9858,
+        "ci_high": -0.1678,
+        "p_value": 0.044,
+        "q_value": 0.4471,
+        "n": 713
+      },
+      {
+        "outcome": "ln_E2",
+        "stratum": "postmenopausal",
+        "analyte": "\u03a3 DEHP",
+        "scale": "per doubling",
+        "pct_difference": -4.0174,
+        "ci_low": -7.7783,
+        "ci_high": -0.1032,
+        "p_value": 0.0447,
+        "q_value": 0.4471,
+        "n": 713
+      },
+      {
+        "outcome": "ln_TT",
+        "stratum": "postmenopausal",
+        "analyte": "MiBP",
+        "scale": "per doubling",
+        "pct_difference": -5.3267,
+        "ci_low": -10.301,
+        "ci_high": -0.0765,
+        "p_value": 0.047,
+        "q_value": 0.3499,
+        "n": 735
+      },
+      {
+        "outcome": "ln_TT",
+        "stratum": "premenopausal",
+        "analyte": "MCPP",
+        "scale": "per doubling",
+        "pct_difference": -2.5434,
+        "ci_low": -5.0165,
+        "ci_high": -0.0059,
+        "p_value": 0.0495,
+        "q_value": 0.2581,
+        "n": 619
+      }
+    ]
+  },
+  "m3_qgcomp": {
+    "models": 18,
+    "survive_bh": 0,
+    "nominally_significant": 1,
+    "estimates": [
+      {
+        "mixture": "urinary",
+        "outcome": "ln_E2",
+        "stratum": "postmenopausal",
+        "n": 713,
+        "n_exposures": 16,
+        "pct_difference": -14.571,
+        "ci_low": -26.0168,
+        "ci_high": -1.3546,
+        "p_value": 0.0322,
+        "q_value": 0.0645,
+        "nonlinearity_p": 0.1175
+      },
+      {
+        "mixture": "serum",
+        "outcome": "ln_E2",
+        "stratum": "premenopausal",
+        "n": 304,
+        "n_exposures": 4,
+        "pct_difference": -11.8798,
+        "ci_low": -22.9184,
+        "ci_high": 0.7396,
+        "p_value": 0.065,
+        "q_value": 0.13,
+        "nonlinearity_p": 0.1123
+      },
+      {
+        "mixture": "urinary",
+        "outcome": "ln_TT",
+        "stratum": "postmenopausal",
+        "n": 735,
+        "n_exposures": 16,
+        "pct_difference": -10.7884,
+        "ci_low": -22.1689,
+        "ci_high": 2.2562,
+        "p_value": 0.1015,
+        "q_value": 0.2031,
+        "nonlinearity_p": 0.1936
+      },
+      {
+        "mixture": "urinary",
+        "outcome": "ln_TT",
+        "stratum": "premenopausal",
+        "n": 618,
+        "n_exposures": 16,
+        "pct_difference": 10.7426,
+        "ci_low": -2.1214,
+        "ci_high": 25.2974,
+        "p_value": 0.1058,
+        "q_value": 0.2117,
+        "nonlinearity_p": 0.237
+      },
+      {
+        "mixture": "serum",
+        "outcome": "ln_SHBG",
+        "stratum": "premenopausal",
+        "n": 295,
+        "n_exposures": 4,
+        "pct_difference": 5.7851,
+        "ci_low": -1.596,
+        "ci_high": 13.7199,
+        "p_value": 0.1286,
+        "q_value": 0.2572,
+        "nonlinearity_p": 0.2424
+      },
+      {
+        "mixture": "urinary",
+        "outcome": "ln_SHBG",
+        "stratum": "postmenopausal",
+        "n": 695,
+        "n_exposures": 16,
+        "pct_difference": -7.4964,
+        "ci_low": -16.6775,
+        "ci_high": 2.6963,
+        "p_value": 0.1445,
+        "q_value": 0.2889,
+        "nonlinearity_p": 0.2674
+      },
+      {
+        "mixture": "serum",
+        "outcome": "ln_TT",
+        "stratum": "premenopausal",
+        "n": 305,
+        "n_exposures": 4,
+        "pct_difference": 4.4909,
+        "ci_low": -3.2459,
+        "ci_high": 12.8463,
+        "p_value": 0.2639,
+        "q_value": 0.2639,
+        "nonlinearity_p": 0.2824
+      },
+      {
+        "mixture": "urinary",
+        "outcome": "ln_SHBG",
+        "stratum": "men",
+        "n": 1368,
+        "n_exposures": 16,
+        "pct_difference": 3.1982,
+        "ci_low": -2.7954,
+        "ci_high": 9.5614,
+        "p_value": 0.3026,
+        "q_value": 0.6052,
+        "nonlinearity_p": 0.4702
+      },
+      {
+        "mixture": "serum",
+        "outcome": "ln_TT",
+        "stratum": "postmenopausal",
+        "n": 364,
+        "n_exposures": 4,
+        "pct_difference": 3.9743,
+        "ci_low": -3.5194,
+        "ci_high": 12.0501,
+        "p_value": 0.3079,
+        "q_value": 0.3079,
+        "nonlinearity_p": 0.4785
+      },
+      {
+        "mixture": "serum",
+        "outcome": "ln_TT",
+        "stratum": "men",
+        "n": 734,
+        "n_exposures": 4,
+        "pct_difference": 1.5567,
+        "ci_low": -1.7332,
+        "ci_high": 4.9567,
+        "p_value": 0.3582,
+        "q_value": 0.7164,
+        "nonlinearity_p": 0.434
+      },
+      {
+        "mixture": "serum",
+        "outcome": "ln_SHBG",
+        "stratum": "postmenopausal",
+        "n": 357,
+        "n_exposures": 4,
+        "pct_difference": -2.3951,
+        "ci_low": -7.5309,
+        "ci_high": 3.0259,
+        "p_value": 0.38,
+        "q_value": 0.38,
+        "nonlinearity_p": 0.5252
+      },
+      {
+        "mixture": "urinary",
+        "outcome": "ln_E2",
+        "stratum": "men",
+        "n": 1484,
+        "n_exposures": 16,
+        "pct_difference": -1.9963,
+        "ci_low": -6.9029,
+        "ci_high": 3.169,
+        "p_value": 0.4417,
+        "q_value": 0.613,
+        "nonlinearity_p": 0.5026
+      },
+      {
+        "mixture": "urinary",
+        "outcome": "ln_E2",
+        "stratum": "premenopausal",
+        "n": 613,
+        "n_exposures": 16,
+        "pct_difference": 8.473,
+        "ci_low": -14.8013,
+        "ci_high": 38.1054,
+        "p_value": 0.5095,
+        "q_value": 0.5095,
+        "nonlinearity_p": 0.5299
+      },
+      {
+        "mixture": "serum",
+        "outcome": "ln_E2",
+        "stratum": "postmenopausal",
+        "n": 361,
+        "n_exposures": 4,
+        "pct_difference": 2.1528,
+        "ci_low": -5.2698,
+        "ci_high": 10.157,
+        "p_value": 0.5803,
+        "q_value": 0.5803,
+        "nonlinearity_p": 0.7005
+      },
+      {
+        "mixture": "serum",
+        "outcome": "ln_E2",
+        "stratum": "men",
+        "n": 733,
+        "n_exposures": 4,
+        "pct_difference": -0.7352,
+        "ci_low": -3.5317,
+        "ci_high": 2.1425,
+        "p_value": 0.613,
+        "q_value": 0.613,
+        "nonlinearity_p": 0.6943
+      },
+      {
+        "mixture": "urinary",
+        "outcome": "ln_SHBG",
+        "stratum": "premenopausal",
+        "n": 576,
+        "n_exposures": 16,
+        "pct_difference": 3.0554,
+        "ci_low": -9.8131,
+        "ci_high": 17.7601,
+        "p_value": 0.6585,
+        "q_value": 0.6585,
+        "nonlinearity_p": 0.7012
+      },
+      {
+        "mixture": "serum",
+        "outcome": "ln_SHBG",
+        "stratum": "men",
+        "n": 706,
+        "n_exposures": 4,
+        "pct_difference": 0.4351,
+        "ci_low": -3.2225,
+        "ci_high": 4.231,
+        "p_value": 0.8186,
+        "q_value": 0.8186,
+        "nonlinearity_p": 0.8593
+      },
+      {
+        "mixture": "urinary",
+        "outcome": "ln_TT",
+        "stratum": "men",
+        "n": 1507,
+        "n_exposures": 16,
+        "pct_difference": -0.3908,
+        "ci_low": -6.2586,
+        "ci_high": 5.8444,
+        "p_value": 0.8994,
+        "q_value": 0.8994,
+        "nonlinearity_p": 0.911
+      }
+    ]
+  },
+  "validation": {
+    "checks": 8,
+    "failed": 0,
+    "detail": [
+      {
+        "check": "men: ln testosterone per year of age",
+        "value": -0.0047,
+        "expectation": "negative",
+        "passed": true
+      },
+      {
+        "check": "men: ln SHBG per BMI unit",
+        "value": -0.0224,
+        "expectation": "negative",
+        "passed": true
+      },
+      {
+        "check": "men / women mean testosterone ratio",
+        "value": 18.3815,
+        "expectation": "> 10-fold",
+        "passed": true
+      },
+      {
+        "check": "men: mean total testosterone (ng/dL)",
+        "value": 424.1307,
+        "expectation": "350-500, NHANES adult male range",
+        "passed": true
+      },
+      {
+        "check": "men: geometric mean SHBG (nmol/L)",
+        "value": 38.24,
+        "expectation": "30-60 nmol/L",
+        "passed": true
+      },
+      {
+        "check": "women: geometric mean estradiol (pg/mL)",
+        "value": 18.9252,
+        "expectation": "5-100 pg/mL",
+        "passed": true
+      },
+      {
+        "check": "BP-3 geometric mean, 2013-14 (ng/mL)",
+        "value": 25.184,
+        "expectation": "CDC Exposure Report range",
+        "passed": true
+      },
+      {
+        "check": "BP-3 geometric mean, 2015-16 (ng/mL)",
+        "value": 19.3186,
+        "expectation": "CDC Exposure Report range",
+        "passed": true
+      }
+    ]
+  },
+  "sensitivity": [
+    {
+      "sensitivity": "S1",
+      "description": "drop BMI",
+      "n_estimates": 180,
+      "comparable": true,
+      "median_abs_change_pct": 0.3949,
+      "max_abs_change_pct": 5.2056,
+      "sign_flips": 27.0,
+      "q_under_05": 0
+    },
+    {
+      "sensitivity": "S2",
+      "description": "below-LOD multiple imputation (20 draws)",
+      "n_estimates": 180,
+      "comparable": true,
+      "median_abs_change_pct": 0.0162,
+      "max_abs_change_pct": 0.4065,
+      "sign_flips": 1.0,
+      "q_under_05": 0
+    },
+    {
+      "sensitivity": "S3",
+      "description": "creatinine-standardised exposures",
+      "n_estimates": 180,
+      "comparable": true,
+      "median_abs_change_pct": 0.0469,
+      "max_abs_change_pct": 1.5185,
+      "sign_flips": 3.0,
+      "q_under_05": 0
+    },
+    {
+      "sensitivity": "S4",
+      "description": "covariate-adjusted creatinine standardisation",
+      "n_estimates": 180,
+      "comparable": true,
+      "median_abs_change_pct": 0.0463,
+      "max_abs_change_pct": 1.4997,
+      "sign_flips": 3.0,
+      "q_under_05": 0
+    },
+    {
+      "sensitivity": "S5",
+      "description": "exclude creatinine < 10 or > 370 mg/dL",
+      "n_estimates": 180,
+      "comparable": true,
+      "median_abs_change_pct": 0.0705,
+      "max_abs_change_pct": 0.9503,
+      "sign_flips": 6.0,
+      "q_under_05": 0
+    },
+    {
+      "sensitivity": "S6_pre",
+      "description": "unknown-status women counted as premenopausal",
+      "n_estimates": 180,
+      "comparable": true,
+      "median_abs_change_pct": 0.0,
+      "max_abs_change_pct": 5.9472,
+      "sign_flips": 10.0,
+      "q_under_05": 0
+    },
+    {
+      "sensitivity": "S6_pos",
+      "description": "unknown-status women counted as postmenopausal",
+      "n_estimates": 180,
+      "comparable": true,
+      "median_abs_change_pct": 0.0,
+      "max_abs_change_pct": 3.444,
+      "sign_flips": 8.0,
+      "q_under_05": 0
+    },
+    {
+      "sensitivity": "S9",
+      "description": "unweighted",
+      "n_estimates": 180,
+      "comparable": true,
+      "median_abs_change_pct": 0.5839,
+      "max_abs_change_pct": 8.0658,
+      "sign_flips": 40.0,
+      "q_under_05": 2
+    },
+    {
+      "sensitivity": "S10",
+      "description": "morning exam session only (testosterone)",
+      "n_estimates": 60,
+      "comparable": true,
+      "median_abs_change_pct": 0.8573,
+      "max_abs_change_pct": 9.3818,
+      "sign_flips": 9.0,
+      "q_under_05": 0
+    },
+    {
+      "sensitivity": "S11",
+      "description": "lean covariates (positive residual df)",
+      "n_estimates": 180,
+      "comparable": true,
+      "median_abs_change_pct": 0.0899,
+      "max_abs_change_pct": 6.2358,
+      "sign_flips": 4.0,
+      "q_under_05": 0
+    },
+    {
+      "sensitivity": "S8",
+      "description": "2013-14 PFOA/PFOS from surplus serum",
+      "n_estimates": 18,
+      "comparable": false,
+      "median_abs_change_pct": NaN,
+      "max_abs_change_pct": NaN,
+      "sign_flips": NaN,
+      "q_under_05": 1
+    }
+  ],
+  "sensitivity_survivors": [
+    {
+      "sensitivity": "S9",
+      "outcome": "ln_E2",
+      "stratum": "men",
+      "analyte": "BP-3",
+      "pct_difference": -1.246,
+      "ci_low": -1.9847,
+      "ci_high": -0.5017,
+      "p_value": 0.0019,
+      "q_value": 0.0374,
+      "n": 1485
+    },
+    {
+      "sensitivity": "S9",
+      "outcome": "ln_E2",
+      "stratum": "postmenopausal",
+      "analyte": "BPS",
+      "pct_difference": -4.165,
+      "ci_low": -6.523,
+      "ci_high": -1.7475,
+      "p_value": 0.0015,
+      "q_value": 0.0305,
+      "n": 713
+    },
+    {
+      "sensitivity": "S8",
+      "outcome": "ln_E2",
+      "stratum": "men",
+      "analyte": "PFOA (2013-14 surplus serum)",
+      "pct_difference": 4.1339,
+      "ci_low": 1.5435,
+      "ci_high": 6.7904,
+      "p_value": 0.0037,
+      "q_value": 0.0075,
+      "n": 691
+    }
+  ],
+  "thyroid": {
+    "estimates": 480,
+    "survive_bh": 2,
+    "design_df": 17,
+    "survivors": [
+      {
+        "sensitivity": "S7",
+        "outcome": "ln_TT3",
+        "stratum": "women",
+        "analyte": "PrP",
+        "pct_difference": -0.8033,
+        "ci_low": -1.1346,
+        "ci_high": -0.4708,
+        "p_value": 0.0001,
+        "q_value": 0.0022,
+        "n": 690
+      },
+      {
+        "sensitivity": "S0",
+        "outcome": "ln_TT3",
+        "stratum": "women",
+        "analyte": "PrP",
+        "pct_difference": -0.9586,
+        "ci_low": -1.4767,
+        "ci_high": -0.4379,
+        "p_value": 0.0012,
+        "q_value": 0.0292,
+        "n": 598
+      }
+    ]
+  },
+  "sunscreen_bp3": {
+    "n_measured": 5194,
+    "percentiles": [
+      {
+        "measure": "BP-3 (ng/mL)",
+        "percentile": "P10",
+        "estimate": 1.9,
+        "ci_low": 1.6,
+        "ci_high": 2.4
+      },
+      {
+        "measure": "BP-3 (ng/mL)",
+        "percentile": "P25",
+        "estimate": 5.7,
+        "ci_low": 5.1,
+        "ci_high": 6.6
+      },
+      {
+        "measure": "BP-3 (ng/mL)",
+        "percentile": "P50",
+        "estimate": 18.3,
+        "ci_low": 16.2,
+        "ci_high": 21.0
+      },
+      {
+        "measure": "BP-3 (ng/mL)",
+        "percentile": "P75",
+        "estimate": 75.5,
+        "ci_low": 63.9,
+        "ci_high": 94.0
+      },
+      {
+        "measure": "BP-3 (ng/mL)",
+        "percentile": "P90",
+        "estimate": 384.9,
+        "ci_low": 290.9,
+        "ci_high": 483.3
+      },
+      {
+        "measure": "BP-3 (ng/mL)",
+        "percentile": "P95",
+        "estimate": 1120.0,
+        "ci_low": 856.6,
+        "ci_high": 1339.6
+      },
+      {
+        "measure": "BP-3 (ug/g creatinine)",
+        "percentile": "P10",
+        "estimate": 2.1739,
+        "ci_low": 1.8072,
+        "ci_high": 2.4658
+      },
+      {
+        "measure": "BP-3 (ug/g creatinine)",
+        "percentile": "P25",
+        "estimate": 5.8442,
+        "ci_low": 5.122,
+        "ci_high": 6.6393
+      },
+      {
+        "measure": "BP-3 (ug/g creatinine)",
+        "percentile": "P50",
+        "estimate": 17.5,
+        "ci_low": 15.2174,
+        "ci_high": 20.25
+      },
+      {
+        "measure": "BP-3 (ug/g creatinine)",
+        "percentile": "P75",
+        "estimate": 70.3571,
+        "ci_low": 58.5455,
+        "ci_high": 86.7568
+      },
+      {
+        "measure": "BP-3 (ug/g creatinine)",
+        "percentile": "P90",
+        "estimate": 389.2308,
+        "ci_low": 299.8945,
+        "ci_high": 496.0714
+      },
+      {
+        "measure": "BP-3 (ug/g creatinine)",
+        "percentile": "P95",
+        "estimate": 1047.7941,
+        "ci_low": 857.9545,
+        "ci_high": 1336.5
+      }
+    ],
+    "median_by_sex": [
+      {
+        "measure": "BP-3 (ng/mL)",
+        "level": "male",
+        "estimate": 14.7,
+        "ci_low": 13.0,
+        "ci_high": 16.4,
+        "n": 2519
+      },
+      {
+        "measure": "BP-3 (ng/mL)",
+        "level": "female",
+        "estimate": 24.1,
+        "ci_low": 20.4,
+        "ci_high": 29.4,
+        "n": 2675
+      },
+      {
+        "measure": "BP-3 (ug/g creatinine)",
+        "level": "male",
+        "estimate": 11.8919,
+        "ci_low": 10.2532,
+        "ci_high": 14.0945,
+        "n": 2519
+      },
+      {
+        "measure": "BP-3 (ug/g creatinine)",
+        "level": "female",
+        "estimate": 25.9091,
+        "ci_low": 21.1842,
+        "ci_high": 32.8495,
+        "n": 2675
+      }
+    ],
+    "fda_threshold_comparison": "not made: see docs/analysis_plan_deviations.md C13"
+  },
+  "incomplete": [
+    "M2 (WQS)",
+    "M4 (BKMR)"
+  ]
+}

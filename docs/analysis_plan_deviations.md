@@ -12,6 +12,7 @@ Every change of plan is logged here instead, with date, section, what changed an
 | 4 | 2026-09-22 | §12, C1 | Parser 1.0.0 → 1.1.0 and gold set **resampled** (same seed and procedure). The 1.0.0 sample is archived in `gold/discarded/parser-1.0.0/`; its test file (SHA-256 `a289145aba521e55…`) was never opened. The 24 strings seen during 1.0.0 dev labelling that came up again were kept out of the new test split (10 swapped into dev). New population: 620 head, 8,906 torso, 51,685 tail strings. | Dev labelling exposed parser defects that fragment real ingredient names: commas inside locants ("1,2-hexanediol" → "2-hexanediol", a head string), may-contain brackets hiding their items, trailing sentences glued to the last ingredient, glued full stops, and OCR-garbled Colour Index numbers ("cl 15985"). Finding such defects is the dev set's job. Labelling fragments would have measured a parser bug, not the resolver. | Before (no labels written, no matcher, test unopened) |
 | 5 | 2026-09-22 | C5 | The 200 **dev** labels were accepted in bulk by the owner (status `bulk_accepted`) instead of confirmed or corrected row by row. The review page recorded no individual decisions. | Owner's instruction. Consequence: the dev labels are effectively Claude's, so they no longer give an independent check on the matcher's builder. Dev is used only for tuning, so the cost is tuning against possibly-wrong labels (18 rows were flagged as uncertain), not a biased final score. The **test** labels still need genuine review, or the final evaluation must be reported as Claude-labelled, owner-accepted. | Before (matcher not tuned, test unopened) |
 | 6 | 2026-09-22 | §12, C5 | The 300 **test** labels were accepted as drafted by Claude (status `bulk_accepted`), with no human review. | Owner's choice among full review, audit, or accept. Consequence: the final entity-resolution evaluation measures agreement between the matcher and its own builder's labels, not against an independent gold standard. It is reported as **Claude-labelled, unchecked by a person**, and its precision and recall are an upper-bound-leaning estimate. 14 test rows carried uncertainty flags. | Before (evaluation not yet run; matcher frozen) |
+| 7 | 2026-09-22 | §4 | Thyroid antibody positivity uses **TPOAb ≥ 9.0 IU/mL** (not > 9). | The pre-registered check against the assay documentation: the CDC NHANES 2011–12 TPOAb laboratory procedure manual (Beckman Access 2), §13, gives the reference range as < 9.0 IU/mL. | Before (no thyroid or exposure data analysed) |
 
 ## Confirmations (not deviations)
 
@@ -82,3 +83,206 @@ only confirmed rows count as gold.
   thresholds).
 - The chosen config is re-run through the real matcher to confirm the grid reproduced it,
   then frozen.
+
+## Clarifications for the NHANES analysis (§3–§11), fixed 2026-09-22
+
+Written after the R toolchain was pinned and the drug lists were written, and **before** any
+exposure distribution, detection rate or outcome model was computed.
+
+**C7. Analytic sample.**
+- "At least one hormone measured" means any of `LBXTST`, `LBXEST` or `LBXSHBG` is non-missing.
+- **Drug exclusion.** An `RXQ_RX` record matches when any `;`-separated component of `RXDDRUG`
+  equals, or starts with as a whole word, a `generic_name` in `seeds/sex_hormone_drugs.csv`
+  (case-insensitive). The list was written and hashed before the match (SHA-256
+  `3c3c6ec6…ebada93c`). The thyroid arm uses `seeds/thyroid_drugs.csv` (`311abc97…eb979428`).
+- **Menopausal status** follows §3 exactly. Women with `RHQ031` refused, don't know or missing
+  and aged under 55 are *unknown*.
+
+**C8. Exposures.**
+- **Σ DEHP** = Σ (concentration in ng/mL ÷ molar mass in g/mol) for MEHP, MEHHP, MEOHP and
+  MECPP, giving µmol/L. Molar masses come from PubChem and are recorded with their CIDs. Σ
+  DEHP counts as *detected* when any component is at or above its LOD.
+- **2015–16 PFOA** = n-PFOA + Sb-PFOA and **PFOS** = n-PFOS + Sm-PFOS, as the NHANES
+  documentation instructs; detected when either isomer is.
+- **Detection rates** are computed in the analytic sample after exclusions 1–3 (urinary:
+  pooled 2013–16; serum PFAS: 2015–16), then fixed in `docs/evidence/exposure_detection.json`
+  before any outcome model runs.
+
+**C9. Covariates and missing data.**
+- **Education** (`DMDEDUC2` 1–5): refused, don't know and missing form their own category.
+- **Poverty-income ratio:** missing values are set to the sample median, with a missing
+  indicator.
+- **BMI, cotinine, creatinine and exam session:** missing means complete-case for the model.
+- **Strata:** men and women are analysed separately, so sex is not a covariate. Serum PFAS
+  models use one cycle, so they have no cycle term and no creatinine.
+
+**C10. Models.**
+- **M1** is run for the primary outcomes and the two secondary outcomes (log free androgen
+  index, log TT/E2).
+  - Exposures detected in 30–70% of samples are estimated as detected vs not.
+  - Benjamini–Hochberg q-values are computed within each (outcome, stratum), across all
+    exposures in it.
+- **M2** (gWQS): `q = 4`, `validation = 0.6`, `b = 100`, `rh = 100`, survey weight via
+  `weights`, seed 20260921; positive and negative directions fitted separately.
+- **M3** (qgcomp): `qgcomp.glm.noboot` with survey weights; the non-linearity check is
+  `qgcomp.glm.boot` with `B = 500` and `degree = 2`.
+- **M4** (BKMR): exposures are ln-transformed and standardised. The design adjustment the plan
+  refers to is **ln(sampling weight) added as a covariate**, alongside the M1 covariates.
+  Settings: `iter = 20000`, first 10,000 discarded, `varsel = TRUE`, seed 20260921.
+- Any model that fails to fit or converge is reported as such, not dropped.
+
+**C11. Sensitivity analyses.**
+- **Scope:** S1–S6, S9 and S10 are run on M1; S8 on the M1 PFAS models; S7 on the thyroid arm.
+- **S2 (multiple imputation below LOD):** each analyte-cycle LOD is fill × √2. A left-censored
+  log-normal is fitted by maximum likelihood per analyte-cycle among subsample-B adults, and 20
+  imputations are drawn from it below the LOD, combined with Rubin's rules (`mitools`).
+- **S4 (covariate-adjusted standardisation):** ln creatinine is regressed on an age spline,
+  race and a BMI spline within each stratum. The exposure is multiplied by predicted ÷ observed
+  creatinine, and ln creatinine stays in the model (O'Brien et al. 2016).
+- **S10 (morning session only):** applies to the testosterone and FAI models only.
+
+**C12. Thyroid arm and sunscreen deep-dive.**
+- **Thyroid arm (Q4, exploratory):**
+  - Sample: adults ≥ 20 in 2011–12 subsample A with thyroid measures, after excluding
+    pregnancy, thyroid-drug users and antibody-positive participants.
+  - Men and women are pooled, with sex as a covariate.
+  - Model: M1 only. §9's mixtures are defined for 2013–16.
+  - Outcomes as in §4: TSH ln-transformed, the others untransformed.
+  - Weight: `WTSA2YR`.
+- **Sunscreen (Q3):**
+  - Age groups 6–11, 12–19, 20–39, 40–59, ≥ 60.
+  - Percentiles with `svyquantile(ci = TRUE, interval.type = "mean")`.
+  - Creatinine-standardised BP-3 in µg/g = BP-3 (ng/mL) ÷ creatinine (mg/dL) × 100.
+
+**C13. Urine-to-plasma conversion for BP-3 (§10): none qualifies.** Searched 2026-09-22, before
+any NHANES BP-3 value was summarised.
+- **Search:** PubMed, `(benzophenone-3[tiab] OR oxybenzone[tiab]) AND (plasma OR serum OR
+  blood)[tiab] AND urin*[tiab] AND humans[mh]`, 54 results, plus the author search Janjua +
+  benzophenone-3 + plasma.
+- **Candidates:**
+  - Janjua et al. 2004 (PMID 15191542): plasma maxima only; urine reported only as detectable.
+  - Janjua et al. 2008 (PMID 18221342): median plasma and urine concentrations under maximal
+    whole-body application, at different time points (plasma at hours, urine per 24 h), with
+    no paired model.
+  - Frederiksen et al. 2021 (PMID 32051500): matched serum and urine under real-world use, but
+    its abstract reports only urine–seminal fluid correlations.
+- **Also a mismatch in what's measured:** NHANES measures *total* urinary BP-3 (conjugates
+  deconjugated), while the FDA threshold concerns *parent* BP-3 in plasma.
+- **Consequence:** no conversion is applied. The report states that the NHANES distribution
+  can't be placed against the 0.5 ng/mL plasma threshold.
+
+**C14. Missing covariates: complete case, except the poverty-income ratio.** Written
+2026-09-22, after the analytic table was built and before any outcome model was fitted. The
+plan (§7) gives `INDFMPIR` a missing indicator but is silent on the rest. In the 3,179-person
+hormone sample the other covariates are nearly complete: BMI missing for 34, urinary creatinine
+for 47, serum cotinine for 1, education and exam session for none.
+- **Rule:** `INDFMPIR` is imputed at the sample median with a missing indicator, as planned.
+  Every other covariate is complete case within each model.
+- **Reporting:** each model reports the number of observations it actually used, so any loss is
+  visible rather than implied.
+
+**C15. Detection tiers are now fixed.** `docs/evidence/exposure_detection.json`, written
+2026-09-22 by `scripts/exposure_detection.py`, before any outcome model. Two notes on it:
+- **Triclosan is a borderline call.** Detected in 70.55% of the sample, just inside the plan's
+  ≥ 70% continuous tier. It is modelled as continuous because the rule says so, and the
+  borderline is stated wherever triclosan is reported.
+- **Detection is unweighted**, as §5 words it ("of the analytic sample"). The survey-weighted
+  fraction is stored alongside each analyte for transparency, and does not move any analyte
+  across a tier.
+
+**C16. Estradiol below the LOD in postmenopausal women.** Counted 2026-09-22, before any model.
+Estradiol is below the limit of detection for 174 of 748 postmenopausal women (23.3%), against
+5 of 1,528 men (0.3%) and 7 of 628 premenopausal women (1.1%). The plan's rule stands: the
+NHANES LOD/√2 fill is kept for the primary analysis and sensitivity S2 re-fits with multiple
+imputation from a left-censored log-normal. Every estradiol result carries its stratum's
+below-LOD share, because a quarter-censored outcome makes a ln-scale estimate fragile.
+
+**Deviation 8. Degrees of freedom for M1 inference.** Decided 2026-09-22, at the first M1 run.
+
+**What the plan said.** §7 fixes the covariates (age spline 3 df, race/ethnicity, poverty-income
+ratio with a missing indicator, education, BMI spline 3 df, ln cotinine, exam session, exam
+season, cycle, urinary creatinine) and §9 says the models are `survey::svyglm`. It said nothing
+about degrees of freedom.
+
+**What went wrong.** That covariate set costs 23–26 parameters. NHANES gives 30 design degrees of
+freedom for the pooled 2013–16 subsample and 15 for 2015–16 alone. `survey` tests svyglm
+coefficients against *residual* degrees of freedom (design df minus parameters), so:
+
+| Arm | Design df | Parameters | Residual df |
+|---|---|---|---|
+| Urinary, pooled 2013–16 | 30 | 25–26 | 5–6 |
+| Serum, 2015–16 only | 15 | 23–24 | **−7 to −8** |
+
+A negative residual df produces no confidence interval at all (`qt` returns NaN), so the serum
+arm could not be reported as pre-registered.
+
+**What is done instead.** M1 tests and intervals use the **design degrees of freedom** (30 pooled,
+15 for the serum arm), which is the convention in published NHANES analyses. p-values are
+recomputed from the same t distribution as the intervals, so the two always agree. Every result
+row carries `design_df`, `residual_df` and `n`, so the cost is visible.
+
+**Why this is the weaker option, stated plainly.** Using design df is anti-conservative next to
+Lumley's residual-df recommendation: intervals are narrower than the residual-df ones would be.
+Sensitivity **S11** (added here) re-fits M1 with a reduced covariate set — age and BMI linear and
+quadratic instead of splines, race/ethnicity collapsed to four groups, education to three — which
+keeps residual df positive, and reports whether conclusions move.
+
+**Disclosure.** This was decided *after* a first M1 run whose intervals were wrong (they used
+design df while the p-values used residual df, so they disagreed). That run's estimates were
+seen before this decision. The decision rests only on parameter counts against design df, not on
+which estimates came out large or small; no estimate was used to choose a covariate set.
+
+**C17. Education codes 7 and 9 are missing, not categories.** Found 2026-09-23 while debugging
+M2. `DMDEDUC2` = 7 is "refused" and 9 is "don't know" (NHANES codebook), and they were entering
+the models as two extra education levels holding 1 and 2 people. They are now set to missing, so
+those 3 participants drop out of adjusted models under the complete-case rule (C14). M1 and M3
+were re-run after the fix. The tiny cells were also what made the WQS bootstrap fail: a resample
+that missed them left a rank-deficient design.
+
+**Deviation 9. WQS repeated holdouts: 100 → 20.** Decided 2026-09-23, on measured runtime.
+
+**What the plan said.** §9: gWQS with quartiles, 40/60 train/validation, 100 bootstraps, 100
+repeated holdouts, both directions.
+
+**Why it changed.** Measured on this machine (12 cores, 8 workers): one urinary fit at b = 100,
+rh = 100 takes **about 2 hours**, and one serum fit about 0.4 hours. M2 needs 3 outcomes × 3
+strata × 2 directions × 2 mixtures = 36 fits, so the pre-registered specification is roughly
+**43 hours** of compute. That is not a statistical objection to the specification, only a budget
+one, and it is stated as such.
+
+**What is done instead.** Bootstraps stay at 100, which is what stabilises the chemical weights.
+Repeated holdouts drop to **20**, which is what averages over the train/validation split. The
+standard deviation of the WQS index across those 20 holdouts is reported with every estimate, so
+a reader can see how much the split still moves the answer. Cost: about 9 hours.
+
+**Risk this carries.** Fewer holdouts means a noisier index estimate and a slightly optimistic
+interval. Where M2 and M3 disagree, qgcomp (M3, no holdout splitting) is the one to trust on
+magnitude.
+
+**Deviation 10. BKMR: Gaussian predictive process and 10,000 iterations.** Decided 2026-09-23, on
+measured runtime.
+
+**What the plan said.** §9, M4: `bkmr` with component-wise variable selection, 20,000 iterations,
+10,000 burn-in, seed 20260921.
+
+**Why it changed.** BKMR inverts an n × n kernel matrix at every iteration. Measured here with
+n = 1,507 and 16 exposures: **100 iterations take 378 seconds**, so 20,000 iterations is about
+**21 hours per model**, and M4 has 18 models (3 outcomes × 3 strata × 2 mixtures) — roughly 378
+hours.
+
+**What is done instead.**
+1. **Gaussian predictive process with 50 knots**, the approximation `bkmr`'s authors provide for
+   exactly this case. Knot locations are the centres of a 50-cluster k-means on the standardised
+   exposure matrix (seed 20260921), rather than a space-filling design, so no extra dependency is
+   added. Measured cost: 27 seconds per 100 iterations, a 14-fold saving.
+2. **10,000 iterations with 5,000 burn-in** instead of 20,000/10,000.
+
+Together these bring M4 to roughly 8 hours of compute, run 4 models at a time.
+
+**Risk this carries.** The predictive process approximates the kernel, so posterior inclusion
+probabilities are less sharp than a full-rank fit would give, and a shorter chain samples the
+posterior less thoroughly. Both push M4's conclusions toward "no strong evidence", which is the
+direction that suits a null result, so M4's nulls are the weakest of the three mixture methods
+and are reported as such. A convergence diagnostic (first-half versus second-half posterior means
+of the exposure-response summaries) is written next to every estimate so the reader can see
+whether the chain settled.

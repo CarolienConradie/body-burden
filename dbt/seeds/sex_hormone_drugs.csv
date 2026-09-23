@@ -1,0 +1,56 @@
+generic_name,drug_class,atc_code
+testosterone,androgen,G03BA03
+methyltestosterone,androgen,G03BA02
+oxandrolone,anabolic steroid,A14AA08
+nandrolone,anabolic steroid,A14AB01
+danazol,antigonadotropin,G03XA01
+estradiol,estrogen,G03CA03
+ethinyl estradiol,estrogen,G03CA01
+conjugated estrogens,estrogen,G03CA57
+esterified estrogens,estrogen,G03CA57
+estropipate,estrogen,G03CA04
+estriol,estrogen,G03CA04
+progesterone,progestogen,G03DA04
+medroxyprogesterone,progestogen,G03DA02
+megestrol,progestogen,L02AB01
+norethindrone,progestogen,G03AC01
+norethisterone,progestogen,G03AC01
+levonorgestrel,progestogen,G03AC03
+norgestrel,progestogen,G03AC03
+norgestimate,progestogen,G03AA11
+desogestrel,progestogen,G03AC09
+etonogestrel,progestogen,G03AC08
+drospirenone,progestogen,G03AA12
+ethynodiol,progestogen,G03AB
+dienogest,progestogen,G03DB08
+ulipristal,progesterone receptor modulator,G03AD02
+mifepristone,progesterone receptor modulator,G03XB01
+tamoxifen,SERM,L02BA01
+toremifene,SERM,L02BA02
+raloxifene,SERM,G03XC01
+bazedoxifene,SERM,G03XC02
+ospemifene,SERM,G03XC05
+clomiphene,SERM,G03GB02
+fulvestrant,antiestrogen,L02BA03
+anastrozole,aromatase inhibitor,L02BG03
+letrozole,aromatase inhibitor,L02BG04
+exemestane,aromatase inhibitor,L02BG06
+finasteride,5-alpha-reductase inhibitor,G04CB01
+dutasteride,5-alpha-reductase inhibitor,G04CB02
+flutamide,antiandrogen,L02BB01
+bicalutamide,antiandrogen,L02BB03
+nilutamide,antiandrogen,L02BB02
+enzalutamide,antiandrogen,L02BB04
+apalutamide,antiandrogen,L02BB05
+darolutamide,antiandrogen,L02BB06
+cyproterone,antiandrogen,G03HA01
+abiraterone,androgen synthesis inhibitor,L02BX03
+leuprolide,GnRH analogue,L02AE02
+goserelin,GnRH analogue,L02AE03
+triptorelin,GnRH analogue,L02AE04
+histrelin,GnRH analogue,L02AE05
+nafarelin,GnRH analogue,H01CA02
+degarelix,GnRH antagonist,L02BX02
+relugolix,GnRH antagonist,L02BX04
+elagolix,GnRH antagonist,H01CC03
+spironolactone,antiandrogenic diuretic,C03DA01

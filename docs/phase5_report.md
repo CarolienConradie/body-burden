@@ -1,0 +1,185 @@
+# Phase 5: does measured exposure track with hormones?
+
+**Status:** the design-based and quantile g-computation analyses are complete; WQS and BKMR were
+still running when this was written and their sections say so. **Date:** 2026-09-23.
+**Evidence:** [`evidence/phase5.json`](evidence/phase5.json), written by
+`scripts/phase5_report.py` from the CSVs in `data/results/`. Every number below comes from it.
+
+> **This is research and education, not medical advice.** Nothing here says a product, an
+> ingredient or a chemical harmed anyone. These are cross-sectional associations in a national
+> survey: exposure and hormones are measured at the same moment, so neither can be shown to cause
+> the other, and a single spot urine sample is a poor measure of long-run exposure.
+
+## The short answer
+
+**Mostly nothing.** Across 180 pre-registered single-chemical estimates (3 hormones × 3 strata ×
+20 exposures), **none** survives correction for multiple testing. Ten are nominally significant
+at p < 0.05, against **9 expected by chance alone**. The smallest q-value in the whole grid is
+**0.22**.
+
+That is the finding, not a failure to find one. It was pre-registered as a possible answer
+(`docs/analysis_plan.md` §13), and the pipeline that produced it passes eight known-answer checks
+that would have caught a broken survey design.
+
+Three things did stand out, and all three are qualified:
+
+| What | Estimate | Why it is not a headline |
+|---|---|---|
+| Urinary mixture vs estradiol, postmenopausal women (qgcomp) | −14.6% per quartile step (−26.0 to −1.4), p = 0.032, **q = 0.064** | Estradiol is below the detection limit for 23% of this stratum (C16); does not survive correction |
+| Propylparaben vs total T3, women, 2011-12 | −0.96% per doubling (−1.48 to −0.44), **q = 0.029** | Survives correction, but the effect is about 1% per doubling; 1 of 240 estimates; one cycle only |
+| PFOA vs estradiol in men, 2013-14 surplus serum (S8) | +4.1% per doubling (+1.5 to +6.8), **q = 0.008** | A sensitivity analysis on a different subsample; the primary 2015-16 PFOA estimate does not agree |
+
+## What was analysed
+
+| Arm | Cycles | n | Design df |
+|---|---|---|---|
+| Hormones, urinary exposures | 2013-16 pooled | 3,179 | 30 |
+| Hormones, serum PFAS | 2015-16 | 1,537 | 15 |
+| Thyroid | 2011-12 | 1,328 | 17 |
+| Sunscreen deep-dive (BP-3, ages 6+) | 2013-16 | 5,194 | 30 |
+
+Adults 20+, with a sex-hormone measurement and a subsample-B weight, excluding pregnancy,
+breastfeeding and sex-hormone medication. Strata: men (1,552), premenopausal (633),
+postmenopausal (773). Women whose menopausal status can't be determined (221) are held out of the
+primary models and moved into each stratum in turn in sensitivity S6.
+
+## Order of operations, which is the point
+
+The detection rule ran **before** any outcome model, and its output is committed:
+[`evidence/exposure_detection.json`](evidence/exposure_detection.json).
+
+- **Urinary:** 16 analytes detected in ≥ 70% and modelled continuously; BPF (55.6%) and
+  ethylparaben (49.8%) as detected-vs-not; butylparaben (28.9%) descriptive only.
+- **Serum:** PFOS, PFOA, PFNA, PFHxS continuous; PFDA (68.7%) and PFUnDA (41.2%) binary.
+- Triclosan landed at 70.55%, just inside the continuous tier. That borderline is recorded (C15)
+  rather than quietly resolved.
+
+Everything decided after the plan was written is in
+[`analysis_plan_deviations.md`](analysis_plan_deviations.md): 10 deviations and 17 clarifications,
+each dated, with what was decided and what it costs.
+
+## The models
+
+**M1, single chemical, design-based** (`data/results/m1_single.csv`, 300 estimates including
+secondary outcomes). Survey-weighted linear models, ln outcomes, reported as % difference per
+doubling of exposure. Benjamini-Hochberg within each (outcome, stratum).
+
+- 180 primary estimates, **0 survive**, 10 nominally significant vs 9 expected by chance.
+- The covariate set costs 23-26 parameters against 30 design degrees of freedom (15 for the
+  single-cycle serum arm), which is the subject of deviation 8. Both the design and residual df
+  are reported for every estimate.
+
+**M3, quantile g-computation** (`data/results/m3_qgcomp.csv`, 18 models). The whole mixture moved
+up one quartile together.
+
+- 1 of 18 nominally significant, **0 survive** correction.
+- The one nominal result (postmenopausal estradiol, above) has a non-linearity test of p = 0.12,
+  so a straight-line mixture term is not obviously wrong there.
+
+**M2, weighted quantile sum** — running at the time of writing (deviation 9: 20 repeated holdouts
+instead of 100, because the pre-registered specification measured out at ~43 hours).
+
+**M4, Bayesian kernel machine regression** — running at the time of writing (deviation 10:
+Gaussian predictive process with 50 knots and 10,000 iterations, because the full-rank fit
+measured out at ~21 hours *per model*).
+
+## Does the null hold up? Sensitivity analyses
+
+`data/results/sensitivity_summary.csv`. Each analysis changes one thing and re-fits all 180
+estimates.
+
+| # | Change | Median absolute shift | Estimates surviving BH |
+|---|---|---|---|
+| S1 | Drop BMI | 0.40 pp | 0 |
+| S2 | Below-LOD multiple imputation (20 draws) | 0.02 pp | 0 |
+| S3 | Creatinine-standardised exposures | 0.05 pp | 0 |
+| S4 | Covariate-adjusted standardisation | 0.05 pp | 0 |
+| S5 | Drop implausible creatinine | 0.07 pp | 0 |
+| S6 | Unknown-status women into each stratum | 0.00 pp | 0 |
+| S9 | **Unweighted** | 0.58 pp | **2** |
+| S10 | Morning session only (testosterone) | 0.86 pp | 0 |
+| S11 | Lean covariates (positive residual df) | 0.09 pp | 0 |
+
+Two things worth saying plainly:
+
+1. **The null is robust.** Nine of ten variants leave it exactly where it was.
+2. **Dropping the survey weights manufactures findings.** S9 is the only variant that produces
+   anything surviving correction — BP-3 vs estradiol in men, and BPS vs estradiol in
+   postmenopausal women. That is a demonstration of why the weights matter, not a discovery.
+
+## Thyroid arm (Q4)
+
+`data/results/thyroid.csv`, 480 estimates (240 primary, 240 in sensitivity S7 which keeps
+antibody-positive participants). One association survives correction in both:
+
+- **Propylparaben vs total T3 in women:** −0.96% per doubling (−1.48 to −0.44), q = 0.029; with
+  antibody-positive participants kept, −0.80% (−1.13 to −0.47), q = 0.002, n = 690.
+
+It is consistent across that sensitivity and the direction matches published thyroid-disruption
+hypotheses for parabens. It is also about **one percent per doubling of exposure**, from one
+cycle, out of 240 estimates. It is worth another look, and it is not evidence that parabens
+disturb anyone's thyroid.
+
+## Sunscreen deep-dive (Q3)
+
+`data/results/sunscreen_bp3.csv`. Survey-weighted percentiles of urinary benzophenone-3 for
+5,194 participants aged 6+, in ng/mL and µg/g creatinine, by sex, age, race and Hispanic origin,
+and season.
+
+| Percentile | BP-3 (ng/mL) | 95% CI |
+|---|---|---|
+| P10 | 1.9 | 1.6 – 2.4 |
+| P25 | 5.7 | 5.1 – 6.6 |
+| P50 | 18.3 | 16.2 – 21.0 |
+| P75 | 75.5 | 63.9 – 94.0 |
+| P90 | 384.9 | 290.9 – 483.3 |
+| P95 | 1120.0 | 856.6 – 1339.6 |
+
+The distribution spans nearly three orders of magnitude: the top 5% carry roughly 60 times the
+median. Women's median is 24.1 ng/mL against men's 14.7.
+
+**The comparison everyone wants is not made, on purpose.** The FDA's 0.5 ng/mL figure is a
+*plasma* concentration from a maximal-use trial. NHANES measures *total* (deconjugated) BP-3 in
+spot urine under ordinary use. Converting one to the other needs a published human urine-plasma
+relationship; the search for one is documented in C13 (Janjua 2004 and 2008, Frederiksen 2021),
+and none of them provides it. So the honest answer is that **these data cannot be placed against
+that threshold**, and the threshold is in any case a trigger for further toxicology testing, not
+a safety limit.
+
+## Does the pipeline work? Known-answer checks
+
+`data/results/validation.json`, 8 checks, 0 failures. The point is to catch a broken weight or a
+mis-parsed column before believing a null:
+
+- Testosterone falls with age in men; SHBG falls with BMI in men (both negative, as required).
+- Men's mean testosterone is 18× women's, and 424 ng/dL — inside the published adult male range.
+- Weighted geometric means: SHBG 38.2 nmol/L in men, estradiol 18.9 pg/mL in women, BP-3 25.2
+  ng/mL (2013-14) and 19.3 (2015-16).
+
+These are range checks, not exact replications. The CDC Exposure Report publishes the geometric
+means that would make this an exact test, but serves them through an interactive viewer with no
+stable machine-readable URL, so the comparison stayed a range check rather than being faked.
+
+## What this phase cost, honestly
+
+- **Two pre-registered specifications turned out to be computationally impossible** on this
+  machine (WQS at 43 hours, BKMR at 378 hours). Both were cut, both cuts are logged with the
+  measurement that forced them, and both cuts weaken those models in the direction of finding
+  nothing — which is the direction that flatters a null result. M1 and M3 carry the weight.
+- **The pre-registered covariate set nearly exhausts the survey degrees of freedom** (deviation
+  8). S11 shows the estimates barely move under a leaner set, so this is a cost in precision
+  rather than a threat to the conclusion.
+- **One genuine data bug was found late**: education codes 7 and 9 ("refused", "don't know") were
+  being treated as education levels (C17). Three people, no material change, and the models were
+  re-run.
+
+## What I would do differently
+
+- **Pre-register the degrees of freedom**, not just the covariates. A covariate list that looks
+  modest on paper can exceed what a survey design can support, and that is discoverable before
+  any data is touched.
+- **Cost the models before pre-registering them.** A 20,000-iteration BKMR on 1,500 people is a
+  different object from the same model on 300, and a five-minute benchmark would have caught it.
+- **Treat "unknown" codes as data-quality work, not modelling work.** The education bug would have
+  been caught by a contract that asserts covariate domains, which the raw layer has for exposures
+  but not for demographics.

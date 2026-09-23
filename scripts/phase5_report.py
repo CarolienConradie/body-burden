@@ -1,0 +1,262 @@
+"""Collect every Phase 5 result into one evidence file.
+
+Nothing here computes a statistic: it reads what the R scripts wrote, checks the pieces agree,
+and writes docs/evidence/phase5.json. The report and the README quote that file, so no number in
+prose is typed by hand.
+
+    python scripts/phase5_report.py
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+RESULTS = ROOT / "data" / "results"
+EVIDENCE = ROOT / "docs" / "evidence"
+PRIMARY = ["ln_TT", "ln_E2", "ln_SHBG"]
+
+
+def read(name: str) -> pd.DataFrame | None:
+    path = RESULTS / name
+    return pd.read_csv(path) if path.exists() else None
+
+
+def records(df: pd.DataFrame, columns: list[str], limit: int | None = None) -> list[dict[str, Any]]:
+    out = df[columns].round(4)
+    if limit is not None:
+        out = out.head(limit)
+    return out.to_dict(orient="records")
+
+
+def m1_block(m1: pd.DataFrame) -> dict[str, Any]:
+    primary = m1[m1["outcome"].isin(PRIMARY)]
+    survivors = primary[primary["q_value"] < 0.05]
+    nominal = primary[primary["p_value"] < 0.05]
+    return {
+        "estimates": len(m1),
+        "primary_estimates": len(primary),
+        "nominally_significant": len(nominal),
+        "expected_by_chance": round(len(primary) * 0.05, 1),
+        "survive_bh": len(survivors),
+        "smallest_q": round(float(primary["q_value"].min()), 4),
+        "design_df": {str(k): int(v) for k, v in m1.groupby("matrix")["design_df"].max().items()},
+        "strongest": records(
+            primary.nsmallest(10, "p_value"),
+            [
+                "outcome",
+                "stratum",
+                "analyte",
+                "scale",
+                "pct_difference",
+                "ci_low",
+                "ci_high",
+                "p_value",
+                "q_value",
+                "n",
+            ],
+        ),
+    }
+
+
+def mixture_block(m3: pd.DataFrame) -> dict[str, Any]:
+    return {
+        "models": len(m3),
+        "survive_bh": int((m3["q_value"] < 0.05).sum()),
+        "nominally_significant": int((m3["p_value"] < 0.05).sum()),
+        "estimates": records(
+            m3.sort_values("p_value"),
+            [
+                "mixture",
+                "outcome",
+                "stratum",
+                "n",
+                "n_exposures",
+                "pct_difference",
+                "ci_low",
+                "ci_high",
+                "p_value",
+                "q_value",
+                "nonlinearity_p",
+            ],
+        ),
+    }
+
+
+def main() -> None:
+    detection = json.loads((EVIDENCE / "exposure_detection.json").read_text())
+    m1 = read("m1_single.csv")
+    m3 = read("m3_qgcomp.csv")
+    if m1 is None or m3 is None:
+        raise SystemExit("run r/m1_single.R and r/m3_qgcomp.R first")
+
+    payload: dict[str, Any] = {
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "samples": detection["samples"],
+        "detection_tiers": {
+            block: {
+                tier: [r["analyte"] for r in rows if r["tier"] == tier]
+                for tier in ("continuous", "binary", "descriptive")
+            }
+            for block, rows in detection["hormone_arm"].items()
+        },
+        "m1_single_chemical": m1_block(m1),
+        "m3_qgcomp": mixture_block(m3),
+    }
+
+    validation = json.loads((RESULTS / "validation.json").read_text())
+    payload["validation"] = {
+        "checks": len(validation["checks"]),
+        "failed": sum(1 for c in validation["checks"] if not c["passed"]),
+        "detail": validation["checks"],
+    }
+
+    sensitivity = read("sensitivity_summary.csv")
+    if sensitivity is not None:
+        payload["sensitivity"] = records(
+            sensitivity,
+            [
+                "sensitivity",
+                "description",
+                "n_estimates",
+                "comparable",
+                "median_abs_change_pct",
+                "max_abs_change_pct",
+                "sign_flips",
+                "q_under_05",
+            ],
+        )
+        all_sensitivity = read("sensitivity.csv")
+        if all_sensitivity is not None:
+            flagged = all_sensitivity[all_sensitivity["q_value"] < 0.05]
+            payload["sensitivity_survivors"] = records(
+                flagged,
+                [
+                    "sensitivity",
+                    "outcome",
+                    "stratum",
+                    "analyte",
+                    "pct_difference",
+                    "ci_low",
+                    "ci_high",
+                    "p_value",
+                    "q_value",
+                    "n",
+                ],
+            )
+
+    thyroid = read("thyroid.csv")
+    if thyroid is not None:
+        survivors = thyroid[thyroid["q_value"] < 0.05]
+        payload["thyroid"] = {
+            "estimates": len(thyroid),
+            "survive_bh": len(survivors),
+            "design_df": int(thyroid["design_df"].max()),
+            "survivors": records(
+                survivors,
+                [
+                    "sensitivity",
+                    "outcome",
+                    "stratum",
+                    "analyte",
+                    "pct_difference",
+                    "ci_low",
+                    "ci_high",
+                    "p_value",
+                    "q_value",
+                    "n",
+                ],
+            ),
+        }
+
+    sunscreen = read("sunscreen_bp3.csv")
+    if sunscreen is not None:
+        overall = sunscreen[(sunscreen["group"] == "overall")]
+        by_sex = sunscreen[(sunscreen["group"] == "sex") & (sunscreen["percentile"] == "P50")]
+        payload["sunscreen_bp3"] = {
+            "n_measured": int(overall["n"].max()),
+            "percentiles": records(
+                overall, ["measure", "percentile", "estimate", "ci_low", "ci_high"]
+            ),
+            "median_by_sex": records(
+                by_sex, ["measure", "level", "estimate", "ci_low", "ci_high", "n"]
+            ),
+            "fda_threshold_comparison": "not made: see docs/analysis_plan_deviations.md C13",
+        }
+
+    m2 = read("m2_wqs.csv")
+    if m2 is not None:
+        payload["m2_wqs"] = {
+            "fits": len(m2),
+            "holdouts": int(m2["holdouts"].max()),
+            "survive_bh": int((m2["q_value"] < 0.05).sum()),
+            "estimates": records(
+                m2.sort_values("p_value"),
+                [
+                    "mixture",
+                    "outcome",
+                    "stratum",
+                    "direction",
+                    "pct_difference",
+                    "ci_low",
+                    "ci_high",
+                    "p_value",
+                    "q_value",
+                    "holdout_sd",
+                    "n",
+                ],
+            ),
+        }
+
+    m4 = read("m4_bkmr.csv")
+    if m4 is not None:
+        payload["m4_bkmr"] = {
+            "models": len(m4),
+            "iterations": int(m4["iterations"].max()),
+            "knots": int(m4["knots"].max()),
+            "max_pip_overall": round(float(m4["max_pip"].max()), 3),
+            "models_with_pip_over_50": int((m4["n_pip_over_50"] > 0).sum()),
+            "worst_convergence_gap_sd": round(float(m4["converge_gap_sd"].max()), 3),
+            "estimates": records(
+                m4,
+                [
+                    "mixture",
+                    "outcome",
+                    "stratum",
+                    "n",
+                    "est_75_vs_50",
+                    "ci_low",
+                    "ci_high",
+                    "max_pip",
+                    "top_chemical",
+                    "n_pip_over_50",
+                    "converge_gap_sd",
+                ],
+            ),
+        }
+
+    missing = [
+        name
+        for name, key in (("M2 (WQS)", "m2_wqs"), ("M4 (BKMR)", "m4_bkmr"))
+        if key not in payload
+    ]
+    payload["incomplete"] = missing
+
+    EVIDENCE.mkdir(parents=True, exist_ok=True)
+    (EVIDENCE / "phase5.json").write_text(json.dumps(payload, indent=2) + "\n")
+    print(
+        f"wrote docs/evidence/phase5.json"
+        f" ({payload['m1_single_chemical']['estimates']} M1 estimates,"
+        f" {payload['m3_qgcomp']['models']} qgcomp models)"
+    )
+    if missing:
+        print("still running: " + ", ".join(missing))
+
+
+if __name__ == "__main__":
+    main()

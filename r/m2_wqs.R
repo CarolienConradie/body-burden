@@ -6,6 +6,10 @@
 # clustering and stratification, so its intervals are not design-based. M1 carries the
 # design-based inference.
 #
+# Each fit takes hours, so the script checkpoints: every finished fit is appended to
+# m2_wqs_partial.csv and a re-run skips what is already there. That is what makes a job this long
+# survivable - killing it costs one fit, not the run.
+#
 #   Rscript r/m2_wqs.R
 # writes data/results/m2_wqs.csv and m2_wqs_weights.csv
 
@@ -23,6 +27,25 @@ mixtures <- list(
   urinary = list(block = "urinary_2013_16", matrix = "urine", pooled = TRUE),
   serum = list(block = "serum_2015_16", matrix = "serum", pooled = FALSE)
 )
+
+PARTIAL <- file.path(RESULTS, "m2_wqs_partial.csv")
+PARTIAL_WEIGHTS <- file.path(RESULTS, "m2_wqs_partial_weights.csv")
+
+done <- if (file.exists(PARTIAL)) read.csv(PARTIAL) else NULL
+fit_key <- function(mixture, outcome, stratum, direction) {
+  paste(mixture, outcome, stratum, direction, sep = "|")
+}
+already_done <- if (is.null(done)) character(0) else {
+  fit_key(done$mixture, done$outcome, done$stratum, done$direction)
+}
+if (length(already_done)) {
+  cat(sprintf("resuming: %d fits already in %s\n", length(already_done), basename(PARTIAL)))
+}
+
+append_csv <- function(path, row) {
+  write.table(row, path, sep = ",", row.names = FALSE, append = file.exists(path),
+              col.names = !file.exists(path), qmethod = "double")
+}
 
 results <- list()
 weights_out <- list()
@@ -54,6 +77,11 @@ for (mixture_name in names(mixtures)) {
 
       for (positive in c(TRUE, FALSE)) {
         direction <- ifelse(positive, "positive", "negative")
+        if (fit_key(mixture_name, outcome_name, stratum_name, direction) %in% already_done) {
+          cat(sprintf("skip (done): %s %s %s %s\n", mixture_name, outcome_name, stratum_name,
+                      direction))
+          next
+        }
         fit <- tryCatch(
           gwqs(formula, mix_name = exposures, data = data, q = 4, validation = VALIDATION,
                  b = BOOTSTRAPS, rh = REPEATED_HOLDOUTS, b1_pos = positive, family = "gaussian",
@@ -69,7 +97,7 @@ for (mixture_name in names(mixtures)) {
         estimate <- summary(fit)$coefficients["wqs", ]
         # The repeated-holdout interval is the 2.5/97.5 percentile of the index across holdouts.
         interval <- stats::quantile(fit$coefmat[, "wqs"], c(0.025, 0.975))
-        results[[length(results) + 1]] <- data.frame(
+        row <- data.frame(
           mixture = mixture_name, outcome = outcome_name, stratum = stratum_name,
           direction = direction, n = nrow(data), n_exposures = length(exposures),
           beta = estimate[[1]], se = estimate[[2]], p_value = estimate[[4]],
@@ -77,12 +105,16 @@ for (mixture_name in names(mixtures)) {
           ci_low = (exp(interval[[1]]) - 1) * 100, ci_high = (exp(interval[[2]]) - 1) * 100,
           holdout_sd = stats::sd(fit$coefmat[, "wqs"]), holdouts = REPEATED_HOLDOUTS
         )
+        results[[length(results) + 1]] <- row
+        append_csv(PARTIAL, row)
         mean_weights <- fit$final_weights
-        weights_out[[length(weights_out) + 1]] <- data.frame(
+        weight_rows <- data.frame(
           mixture = mixture_name, outcome = outcome_name, stratum = stratum_name,
           direction = direction, variable = as.character(mean_weights[[1]]),
           weight = mean_weights[[2]]
         )
+        weights_out[[length(weights_out) + 1]] <- weight_rows
+        append_csv(PARTIAL_WEIGHTS, weight_rows)
         cat(sprintf("%-8s %-8s %-15s %-8s beta=%+.4f p=%.3f n=%d\n", mixture_name, outcome_name,
                     stratum_name, direction, estimate[[1]], estimate[[4]], nrow(data)))
       }
@@ -90,9 +122,13 @@ for (mixture_name in names(mixtures)) {
   }
 }
 
-m2 <- do.call(rbind, results)
+# The finished file is whatever the checkpoint holds, including fits from earlier runs.
+m2 <- if (file.exists(PARTIAL)) read.csv(PARTIAL) else do.call(rbind, results)
 m2$q_value <- ave(m2$p_value, interaction(m2$outcome, m2$stratum, m2$direction),
                   FUN = function(p) p.adjust(p, method = "BH"))
 write.csv(m2, file.path(RESULTS, "m2_wqs.csv"), row.names = FALSE)
-write.csv(do.call(rbind, weights_out), file.path(RESULTS, "m2_wqs_weights.csv"), row.names = FALSE)
+weights_all <- if (file.exists(PARTIAL_WEIGHTS)) read.csv(PARTIAL_WEIGHTS) else {
+  do.call(rbind, weights_out)
+}
+write.csv(weights_all, file.path(RESULTS, "m2_wqs_weights.csv"), row.names = FALSE)
 cat(sprintf("\nwrote data/results/m2_wqs.csv (%d fits)\n", nrow(m2)))

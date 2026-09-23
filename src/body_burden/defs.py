@@ -256,6 +256,14 @@ def _slug(text: str) -> str:
 # from any working directory.
 os.environ.setdefault("BODY_BURDEN_DATA", str(DATA_DIR.resolve()))
 
+# `dagster dev` prepares the dbt manifest through its own DbtCliResource, which looks for `dbt`
+# on PATH rather than using the one configured below. Put the venv's bin directory on PATH so the
+# UI loads without an activated shell; without this the code location fails and the asset graph
+# comes up empty.
+_VENV_BIN = str(Path(sys.executable).parent)
+if _VENV_BIN not in os.environ.get("PATH", "").split(os.pathsep):
+    os.environ["PATH"] = _VENV_BIN + os.pathsep + os.environ.get("PATH", "")
+
 dbt_project = DbtProject(project_dir=DBT_DIR, profiles_dir=DBT_DIR)
 dbt_project.prepare_if_dev()
 

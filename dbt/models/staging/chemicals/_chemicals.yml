@@ -20,6 +20,9 @@ models:
         data_tests: [{accepted_values: {arguments: {values: ['substance']}}}]
 
   - name: stg_toxcast_assay_endpoints
+    description: >
+      ToxCast assay endpoint definitions: what each endpoint measures, its direction, and the
+      assay it belongs to.
     columns:
       - name: aeid
         data_tests: [not_null, unique]
@@ -29,6 +32,9 @@ models:
         data_tests: [{accepted_values: {arguments: {values: ['4.3']}}}]
 
   - name: stg_toxcast_assay_targets
+    description: >
+      Gene and target annotations per assay endpoint, used to sort endpoints into endocrine
+      families.
     data_tests:
       - unique_combination: {arguments: {columns: [aeid, target_id]}}
     columns:
@@ -38,6 +44,9 @@ models:
           - relationships: {arguments: {to: ref('stg_toxcast_assay_endpoints'), field: aeid}}
 
   - name: stg_toxcast_cytotox
+    description: >
+      Per-chemical cytotoxicity burst estimates. The lower bound is what makes an endocrine hit
+      count as specific rather than a symptom of dying cells.
     columns:
       - name: dtxsid
         data_tests:
@@ -50,6 +59,9 @@ models:
         data_tests: [non_negative]
 
   - name: stg_toxcast_sample_hits
+    description: >
+      Sample-level ToxCast results from the PubChem-format export: one row per assay endpoint and
+      tested sample, with hit call, AC50 and BMD.
     columns:
       - name: dtxsid
         data_tests: [not_null]

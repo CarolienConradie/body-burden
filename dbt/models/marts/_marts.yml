@@ -13,10 +13,17 @@ models:
       - name: n_endpoints_active
         data_tests: [non_negative]
   - name: dim_product
+    description: >
+      One row per product with its brand, categories and snapshot date: the product dimension
+      behind the explorer.
     columns:
       - name: product_id
         data_tests: [not_null, unique]
   - name: fct_product_ingredient
+    description: >
+      Product and ingredient grain with label position and match confidence. Fuzzy and embedding
+      matches are flagged low confidence, because on the held-out test they were right 74% and 40%
+      of the time.
     data_tests:
       - unique_combination: {arguments: {columns: [product_id, position]}}
     columns:
@@ -26,6 +33,9 @@ models:
         data_tests:
           - relationships: {arguments: {to: ref('dim_product'), field: product_id}}
   - name: dim_chemical
+    description: >
+      One row per chemical that at least one product ingredient resolves to, with CAS, DTXSID and
+      its cytotoxicity bound.
     columns:
       - name: dtxsid
         data_tests: [not_null, unique]

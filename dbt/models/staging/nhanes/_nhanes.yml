@@ -2,6 +2,10 @@ version: 2
 
 models:
   - name: stg_nhanes__demo
+    description: >
+      NHANES demographics: age, sex, race and Hispanic origin, education, poverty-income ratio,
+      pregnancy status, exam season, and the survey design variables (SDMVSTRA, SDMVPSU,
+      WTMEC2YR). All loaded cycles stacked.
     data_tests:
       - unique_combination: {arguments: {columns: [cycle, SEQN]}}
     columns:
@@ -10,6 +14,9 @@ models:
       - name: SEQN
         data_tests: [not_null]
   - name: stg_nhanes__tst
+    description: >
+      Serum sex hormones (2013-16): total testosterone, estradiol and SHBG with their below-LOD
+      comment codes. A full-sample laboratory, not a subsample.
     data_tests:
       - unique_combination: {arguments: {columns: [cycle, SEQN]}}
       - seqn_in_demo
@@ -20,6 +27,9 @@ models:
       - name: SEQN
         data_tests: [not_null]
   - name: stg_nhanes__ephpp
+    description: >
+      Urinary personal-care and plastics biomarkers (2013-16): benzophenone-3, bisphenols A/S/F,
+      triclosan, four parabens and two dichlorophenols, with subsample-B weights.
     data_tests:
       - unique_combination: {arguments: {columns: [cycle, SEQN]}}
       - seqn_in_demo
@@ -30,6 +40,9 @@ models:
       - name: SEQN
         data_tests: [not_null]
   - name: stg_nhanes__eph
+    description: >
+      Urinary environmental phenols and parabens for 2011-12, the cycle that also has thyroid
+      function. Carries urinary creatinine.
     data_tests:
       - unique_combination: {arguments: {columns: [cycle, SEQN]}}
       - seqn_in_demo
@@ -40,6 +53,9 @@ models:
       - name: SEQN
         data_tests: [not_null]
   - name: stg_nhanes__pp
+    description: >
+      Urinary 2,5- and 2,4-dichlorophenol for 2011-12, which that cycle publishes separately from
+      the other phenols.
     data_tests:
       - unique_combination: {arguments: {columns: [cycle, SEQN]}}
       - seqn_in_demo
@@ -50,6 +66,9 @@ models:
       - name: SEQN
         data_tests: [not_null]
   - name: stg_nhanes__phthte
+    description: >
+      Urinary phthalate metabolites (all cycles), including the four DEHP metabolites that are
+      summed molar-wise downstream.
     data_tests:
       - unique_combination: {arguments: {columns: [cycle, SEQN]}}
       - seqn_in_demo
@@ -60,6 +79,9 @@ models:
       - name: SEQN
         data_tests: [not_null]
   - name: stg_nhanes__pfas
+    description: >
+      Serum PFAS (2013-16). 2013-14 carries no PFOA or PFOS here (those are in SSPFAS), while
+      2015-16 reports them as linear and branched isomers.
     data_tests:
       - unique_combination: {arguments: {columns: [cycle, SEQN]}}
       - seqn_in_demo
@@ -70,6 +92,9 @@ models:
       - name: SEQN
         data_tests: [not_null]
   - name: stg_nhanes__pfc
+    description: >
+      Serum perfluorinated compounds for 2011-12, reported as totals rather than isomers. Feeds
+      the thyroid arm.
     data_tests:
       - unique_combination: {arguments: {columns: [cycle, SEQN]}}
       - seqn_in_demo
@@ -80,6 +105,9 @@ models:
       - name: SEQN
         data_tests: [not_null]
   - name: stg_nhanes__sspfas
+    description: >
+      Surplus-serum PFOA and PFOS isomers for 2013-14, with their own subsample weight (WTSSBH2Y).
+      Used only in sensitivity S8.
     data_tests:
       - unique_combination: {arguments: {columns: [cycle, SEQN]}}
       - seqn_in_demo
@@ -90,6 +118,8 @@ models:
       - name: SEQN
         data_tests: [not_null]
   - name: stg_nhanes__alb_cr
+    description: >
+      Urine albumin and creatinine. Creatinine is the dilution covariate in every urinary model.
     data_tests:
       - unique_combination: {arguments: {columns: [cycle, SEQN]}}
       - seqn_in_demo
@@ -100,6 +130,9 @@ models:
       - name: SEQN
         data_tests: [not_null]
   - name: stg_nhanes__rhq
+    description: >
+      Reproductive health questionnaire: periods in the past 12 months, the reason for their
+      absence, and whether both ovaries were removed. These are the inputs to menopausal status.
     data_tests:
       - unique_combination: {arguments: {columns: [cycle, SEQN]}}
       - seqn_in_demo
@@ -109,6 +142,9 @@ models:
       - name: SEQN
         data_tests: [not_null]
   - name: stg_nhanes__bmx
+    description: >
+      Body measurements. BMI is a covariate in every model and a possible mediator, which is why
+      sensitivity S1 drops it.
     data_tests:
       - unique_combination: {arguments: {columns: [cycle, SEQN]}}
       - seqn_in_demo
@@ -133,6 +169,9 @@ models:
       - name: SEQN
         data_tests: [not_null]
   - name: stg_nhanes__fastqx
+    description: >
+      Fasting questionnaire. PHDSESN gives the exam session (morning, afternoon, evening), which
+      matters because testosterone has a diurnal rhythm.
     data_tests:
       - unique_combination: {arguments: {columns: [cycle, SEQN]}}
       - seqn_in_demo
@@ -142,6 +181,8 @@ models:
       - name: SEQN
         data_tests: [not_null]
   - name: stg_nhanes__ucpreg
+    description: >
+      Urine pregnancy test, one of the two pregnancy exclusion criteria.
     data_tests:
       - unique_combination: {arguments: {columns: [cycle, SEQN]}}
       - seqn_in_demo
@@ -151,6 +192,9 @@ models:
       - name: SEQN
         data_tests: [not_null]
   - name: stg_nhanes__rxq_rx
+    description: >
+      Prescription medications reported for the past 30 days, one row per drug. Matched against
+      the sex-hormone and thyroid drug seeds to build the medication exclusions.
     data_tests:
       - seqn_in_demo
     columns:
@@ -159,6 +203,9 @@ models:
       - name: SEQN
         data_tests: [not_null]
   - name: stg_nhanes__thyrod
+    description: >
+      Thyroid profile for 2011-12: TSH, free and total T4 and T3, thyroglobulin and thyroid
+      peroxidase antibodies.
     data_tests:
       - unique_combination: {arguments: {columns: [cycle, SEQN]}}
       - seqn_in_demo

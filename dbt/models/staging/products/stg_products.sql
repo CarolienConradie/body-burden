@@ -13,7 +13,7 @@ typed as (
         catalogue || ':' || trim(code) as product_id,
         catalogue,
         trim(code) as code,
-        nullif(trim(product_name), '') as product_name,
+        nullif(trim({{ decode_html_entities('product_name') }}), '') as product_name,
         nullif(trim(generic_name), '') as generic_name,
         nullif(trim(brands), '') as brands,
         list_filter(string_split(coalesce(categories_tags, ''), ','), x -> x <> '') as categories_tags,

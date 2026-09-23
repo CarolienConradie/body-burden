@@ -2,6 +2,9 @@ version: 2
 
 models:
   - name: int_product_versions
+    description: >
+      Product snapshots reduced to one current version per barcode, keeping the snapshot date so a
+      product page can be traced back to what a contributor typed.
     columns:
       - name: product_id
         data_tests: [not_null]
@@ -34,8 +37,16 @@ models:
               arguments:
                 values: [ER_agonist, ER_antagonist, ER_binding, AR_agonist, AR_antagonist, AR_binding, steroidogenesis, thyroid]
   - name: int_chemical_endpoint_activity
+    description: >
+      Per chemical and endpoint: samples tested and active, the median AC50 of the active ones,
+      and whether activity sits below the cytotoxicity lower bound. A chemical counts as active
+      only if at least half its samples are.
     data_tests:
       - unique_combination: {arguments: {columns: [dtxsid, aeid]}}
   - name: int_cosing_dtxsid
+    description: >
+      Bridge from CosIng cosmetic ingredients to EPA DTXSIDs by CAS number, using the ToxCast
+      chemical library, so no API key is needed. Entries without a usable CAS stay unmatched and
+      are reported as not tested.
     data_tests:
       - unique_combination: {arguments: {columns: [substance_id, casrn, dtxsid]}}

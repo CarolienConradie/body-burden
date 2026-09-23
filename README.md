@@ -1,28 +1,165 @@
 # body-burden
 
-**Question.** Which endocrine-active chemicals turn up in cosmetics, sunscreen, personal care and
-household products? And does *measured* human exposure to them (NHANES biomonitoring) track with sex
-hormones?
+**Which endocrine-active chemicals turn up in cosmetics, sunscreen, personal care and household
+products — and does *measured* human exposure to them track with sex hormones?**
 
-**Framing.** Hazard is not risk. This project shows in-vitro activity next to real-world exposure
-dose, and it never labels a product "toxic". It is research and education, not medical advice.
+A production-grade pipeline from 105,370 product labels to laboratory bioactivity, and a
+pre-registered survey analysis of 3,179 US adults' biomonitoring data. Everything runs on free,
+public data with open-source tools.
 
-**Status.** Phases 1–4 are built. Phase 4 (chemical identity, ToxCast endocrine evidence, product
-profiles and a browser-based explorer) is waiting on two decisions: hosting, and the ToxCast
-pieces a free API key would add. Human biomonitoring results come in Phase 5.
+> **Hazard is not risk.** A laboratory hit means a chemical *can* act on a hormone target at some
+> concentration in a dish. It says nothing about how much reaches a person from a product. There
+> is no product "toxicity score" here, because no single number could honestly carry that meaning.
+> This is research and education, **not medical advice**.
+
+## Headline findings
+
+**1. Laboratory activity shrinks dramatically as the evidence standard rises.** Of 758 chemicals
+in these products tested for oestrogen-receptor agonism, 234 show some activity — but only 164
+below the concentration that kills the cells, and only **16** with replicated samples. A crude
+"contains an endocrine disruptor" flag would count the first column.
+
+| Family | Tested | Any active | Below cytotoxicity | …and replicated |
+|---|---|---|---|---|
+| ER agonist | 758 | 234 | 164 | 16 |
+| AR antagonist | 754 | 159 | 57 | 10 |
+| Thyroid | 758 | 201 | 97 | 16 |
+
+**2. Measured exposure does not track with sex hormones.** Across **180 pre-registered estimates**
+(3 hormones × 3 strata × 20 exposures) in 3,179 adults, **none survives correction for multiple
+testing**. Ten are nominally significant against **nine expected by chance**; the smallest
+q-value is 0.22. Quantile g-computation agrees: 0 of 18 mixture models survive.
+
+That null is the finding. It was pre-registered as a possible answer, and the pipeline that
+produced it passes eight known-answer checks that would catch a broken survey design.
+
+**3. Two leads, reported at their real strength.** Propylparaben vs total T3 in women survives
+correction (q = 0.029) at about **1% per doubling** of exposure — 1 of 240 estimates, one survey
+cycle. And in a sensitivity analysis only, 2013–14 surplus-serum PFOA vs estradiol in men
+(q = 0.008), while the 2015–16 primary estimate disagrees.
+
+**4. Dropping the survey weights manufactures findings.** The unweighted sensitivity analysis is
+the *only* variant of ten that produces anything surviving correction. That is a lesson about
+method, not a discovery about chemicals.
+
+**5. The sunscreen question cannot be answered the way people ask it.** Urinary benzophenone-3
+spans three orders of magnitude (median 18.3 ng/mL, P95 1,120). The FDA's widely quoted 0.5 ng/mL
+figure is a *plasma* concentration under maximal-use dosing; NHANES measures *total* BP-3 in spot
+urine under ordinary use. A literature search for a conversion is
+[logged](docs/analysis_plan_deviations.md) and none qualifies, so the comparison is refused rather
+than fudged.
+
+## What it looks like
+
+**The explorer** — a product's ingredients in label order, each matched to a chemical, each with
+an evidence strip per endocrine family. Ingredients ToxCast never tested say so; nothing carries a
+score. Runs entirely in the browser on DuckDB-WASM over ~4.5 MB of parquet.
+
+![Product page in the explorer](docs/screenshots/explorer-product.png)
+
+**A chemical page** — octinoxate, a common UV filter: tested and inactive in most families, and
+active in the thyroid family *only at cytotoxic concentrations*, which is the distinction a
+"contains an endocrine disruptor" label would erase.
+
+![Chemical page in the explorer](docs/screenshots/explorer-chemical.png)
+
+**The asset graph** — five groups from raw ingestion through resolution and the warehouse to the
+biomonitoring analysis, with dbt models as first-class assets alongside the Python ones.
+
+![Dagster global asset lineage](docs/screenshots/dagster-asset-graph.png)
+
+![Dagster asset catalog](docs/screenshots/dagster-catalog.png)
+
+**The dbt docs site** — `make docs` builds a static site with lineage, tests and a project
+overview that leads with what the evidence can and cannot support.
+
+![dbt documentation site](docs/screenshots/dbt-docs.png)
+
+## What this project demonstrates
+
+| Skill | Where to look |
+|---|---|
+| Orchestration with software-defined assets | [`src/body_burden/defs.py`](src/body_burden/defs.py) — Dagster multi-assets, daily snapshot partitions, static cycle partitions, dbt integration |
+| Analytics engineering | [`dbt/`](dbt/) — staging → intermediate → marts on DuckDB, 169 nodes, generic + singular + known-answer tests |
+| Data contracts | [`src/body_burden/ingest/`](src/body_burden/ingest/) — pandera models at the raw layer |
+| Hard entity resolution, honestly evaluated | [`src/body_burden/resolution/`](src/body_burden/resolution/), [model card](docs/model_card.md) — 5-stage matcher, 500-string gold set sampled before the matcher existed, 300 sealed until the matcher was frozen by file hash, evaluated once |
+| Survey statistics | [`r/`](r/) — `survey` design-based models, WQS, quantile g-computation, BKMR, 11 sensitivity analyses |
+| Pre-registration and research integrity | [analysis plan](docs/analysis_plan.md) (SHA-256 locked, enforced by hook and CI) and its [deviations log](docs/analysis_plan_deviations.md) — 10 deviations, 18 clarifications, each dated with its cost |
+| Reproducibility | `make all` from raw downloads; `requirements.lock` + `r/renv.lock`; raw data never committed |
+| Engineering quality | ruff, mypy `--strict`, 95 pytest tests including data-invariant tests, pre-commit, GitHub Actions |
+| Knowing what the data cannot say | [`docs/ethics.md`](docs/ethics.md), [`docs/model_card.md`](docs/model_card.md) |
+
+## Quick start
 
 ```bash
 make setup   # pinned Python 3.12 environment + pre-commit hooks
-make all     # download public raw data -> contracts -> dbt build + tests -> evidence
+make all     # public raw data -> contracts -> dbt -> resolution -> marts -> detection tiers
 make check   # ruff, mypy --strict, pytest
 ```
 
-- [Phase 1 source verification](docs/phase1_source_verification.md): evidence in
-  [`docs/evidence/source_verification.json`](docs/evidence/source_verification.json)
-- [Pre-registered analysis plan](docs/analysis_plan.md) (hash-locked) and its
-  [deviations log](docs/analysis_plan_deviations.md)
-- [Phase 2 report](docs/phase2_report.md)
-- [Phase 3 report](docs/phase3_report.md)
-- [Phase 4 report](docs/phase4_report.md)
-- [Target data model and lineage](docs/data_model.md)
-- [Source config](config/sources.yaml)
+The survey analysis needs R (see [`r/install.R`](r/install.R) for the pinned environment):
+
+```bash
+make analysis        # M1, M3, sensitivities, thyroid arm, sunscreen deep-dive (minutes)
+make analysis-slow   # M2 WQS and M4 BKMR (hours; both checkpoint or parallelise)
+```
+
+## How it fits together
+
+```
+Open Beauty Facts ─┐
+Open Food Facts   ─┼─> products ─> ingredient mentions ─> [matcher] ─> chemicals ─┐
+CSCP              ─┘                                                              │
+EU CosIng ─────────> chemical identity (CAS/DTXSID) ──────────────────────────────┤
+ToxCast v4.3 ──────> endocrine endpoints ─> chemical activity ────────────────────┴─> product
+                                                                                      profiles
+NHANES 2011–16 ────> analytic tables ─> detection tiers ─> M1/M2/M3/M4 ─> findings      + explorer
+```
+
+The two halves meet **at the chemical, never at the person**: nobody in NHANES is linked to any
+product here.
+
+## Data sources
+
+All public, all free, no API key required. Verified before any pipeline code was written —
+[Phase 1 report](docs/phase1_source_verification.md),
+[evidence](docs/evidence/source_verification.json).
+
+| Source | Licence | Used for |
+|---|---|---|
+| Open Beauty Facts / Open Food Facts | ODbL | Products and ingredient lists |
+| EU CosIng | Public | Cosmetic ingredient names, synonyms, CAS |
+| EPA ToxCast invitrodb v4.3 (PubChem-format export) | CC0 | Bioactivity: hit calls, AC50, cytotoxicity |
+| PubChem | Public domain | Synonyms, registry IDs, molar masses |
+| CDC NHANES 2011–16 | Public domain | Biomonitoring, hormones, covariates, survey design |
+
+**Known gap:** the EPA CTX API needs a key requested by email, so this project has no curve-fit
+caution flags, no ER/AR pathway-model scores, no CERAPP/CoMPARA predictions, and no
+administered-equivalent doses — the last being exactly what would place lab potency next to a
+real-world dose. Documented rather than worked around.
+
+## Documentation
+
+| | |
+|---|---|
+| [Pre-registered analysis plan](docs/analysis_plan.md) | Hash-locked before any outcome was examined |
+| [Deviations log](docs/analysis_plan_deviations.md) | Every later decision, dated, with its cost |
+| [Model card](docs/model_card.md) | Both models: what they do, how they fail, what they cannot support |
+| [Ethics and limitations](docs/ethics.md) | How this could be misused and what stops it |
+| [Data engineering decisions](docs/data_engineering_decisions.md) | Why it is built this way and what each choice cost |
+| [Data model and lineage](docs/data_model.md) | Target schema |
+| Phase reports | [1 sources](docs/phase1_source_verification.md) · [2 ingestion](docs/phase2_report.md) · [3 entity resolution](docs/phase3_report.md) · [4 bioactivity](docs/phase4_report.md) · [5 epidemiology](docs/phase5_report.md) |
+
+## What I would do differently
+
+- **Cost a model before pre-registering it.** BKMR at the pre-registered 20,000 iterations
+  measured out at 21 hours *per model* — 378 hours for the full grid. A five-minute benchmark
+  would have caught it before it became a deviation.
+- **Pre-register the degrees of freedom, not just the covariate names.** The pre-registered
+  covariate set needs 23–26 parameters against 30 survey degrees of freedom (15 for a single
+  cycle), which is discoverable before touching any data.
+- **Assert covariate domains, not just exposure domains.** Education codes 7 and 9 ("refused",
+  "don't know") were being modelled as education levels. A raw-layer contract on demographics
+  would have caught it; the exposures had one and the demographics did not.
+- **Test CI's condition, not a warm working directory.** The rebuild job failed for two phases on
+  a state a local `make all` can never reproduce, because the files were already there.

@@ -22,6 +22,9 @@ models:
         data_tests: [not_null]
 
   - name: stg_ingredient_mentions
+    description: >
+      One row per product and ingredient mention, parsed and normalised by the frozen parser.
+      Reads the parquet written by the Python resolution asset.
     data_tests:
       - unique_combination: {arguments: {columns: [product_id, position]}}
     columns:

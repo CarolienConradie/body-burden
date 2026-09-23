@@ -111,6 +111,7 @@ validate:           ## known-answer checks on the survey pipeline
 	Rscript r/validate.R
 
 analysis: detection ## M1, M3, sensitivities, thyroid arm and the sunscreen deep-dive
+	Rscript r/test_helpers.R
 	Rscript r/validate.R
 	Rscript r/m1_single.R
 	Rscript r/m3_qgcomp.R

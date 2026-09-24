@@ -19,6 +19,9 @@ in these products tested for oestrogen-receptor agonism, 234 show some activity 
 below the concentration that kills the cells, and only **16** with replicated samples. A crude
 "contains an endocrine disruptor" flag would count the first column.
 
+![Endocrine activity by family under four escalating evidence standards: tested, any active,
+active below cytotoxicity, and replicated](docs/figures/evidence-shrinkage.png)
+
 | Family | Tested | Any active | Below cytotoxicity | …and replicated |
 |---|---|---|---|---|
 | ER agonist | 758 | 234 | 164 | 16 |
@@ -29,6 +32,8 @@ below the concentration that kills the cells, and only **16** with replicated sa
 (3 hormones × 3 strata × 20 exposures) in 3,179 adults, **none survives correction for multiple
 testing**. Ten are nominally significant against **nine expected by chance**; the smallest
 q-value is 0.22. Quantile g-computation agrees: 0 of 18 mixture models survive.
+
+![180 pre-registered estimates with confidence intervals, nearly all crossing zero](docs/figures/m1-intervals.png)
 
 That null is the finding. It was pre-registered as a possible answer, and the pipeline that
 produced it passes eight known-answer checks that would catch a broken survey design.

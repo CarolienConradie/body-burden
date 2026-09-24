@@ -11,6 +11,9 @@ complete. M2 (WQS) is re-running after a reporting defect was found in its first
 > survey: exposure and hormones are measured at the same moment, so neither can be shown to cause
 > the other, and a single spot urine sample is a poor measure of long-run exposure.
 
+![Every pre-registered estimate with its confidence interval, sorted by effect size; almost all
+intervals cross zero](figures/m1-intervals.png)
+
 ## The short answer
 
 **Mostly nothing.** Across 180 pre-registered single-chemical estimates (3 hormones × 3 strata ×
@@ -158,6 +161,9 @@ disturb anyone's thyroid.
 `data/results/sunscreen_bp3.csv`. Survey-weighted percentiles of urinary benzophenone-3 for
 5,194 participants aged 6+, in ng/mL and µg/g creatinine, by sex, age, race and Hispanic origin,
 and season.
+
+![Urinary benzophenone-3 by population percentile, on a log scale, spanning three orders of
+magnitude](figures/sunscreen-bp3.png)
 
 | Percentile | BP-3 (ng/mL) | 95% CI |
 |---|---|---|

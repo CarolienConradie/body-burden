@@ -52,8 +52,12 @@ colorama==0.4.6
     #   typer
 coloredlogs==14.0
     # via dagster
+contourpy==1.4.0
+    # via matplotlib
 coverage==7.16.1
     # via pytest-cov
+cycler==0.12.1
+    # via matplotlib
 daff==1.4.2
     # via dbt-core
 dagster==1.13.23
@@ -114,6 +118,8 @@ filelock==3.32.7
     #   dagster
     #   python-discovery
     #   virtualenv
+fonttools==4.66.0
+    # via matplotlib
 fsspec==2026.9.0
     # via universal-pathlib
 gitdb==4.0.12
@@ -181,6 +187,8 @@ jsonschema==4.26.0
     #   metricflow
 jsonschema-specifications==2025.9.1
     # via jsonschema
+kiwisolver==1.5.1
+    # via matplotlib
 leather==0.4.1
     # via agate
 librt==0.15.0 ; platform_python_implementation != 'PyPy'
@@ -198,6 +206,8 @@ mashumaro==3.17
     #   dbt-adapters
     #   dbt-common
     #   dbt-core
+matplotlib==3.11.2
+    # via body-burden (pyproject.toml)
 mdurl==0.1.2
     # via markdown-it-py
 metricflow==0.213.0
@@ -222,6 +232,8 @@ nodeenv==1.10.0
     # via pre-commit
 numpy==2.5.3
     # via
+    #   contourpy
+    #   matplotlib
     #   pandas
     #   pandas-stubs
     #   pandera
@@ -240,6 +252,7 @@ packaging==26.3
     #   dagster-dbt
     #   dagster-shared
     #   dbt-core
+    #   matplotlib
     #   pandera
     #   pytest
 pandas==3.0.6
@@ -259,6 +272,8 @@ pathspec==1.0.4
     #   dbt-common
     #   dbt-core
     #   mypy
+pillow==12.3.0
+    # via matplotlib
 platformdirs==4.11.11
     # via
     #   dagster-shared
@@ -295,6 +310,8 @@ pygments==2.21.0
     # via
     #   pytest
     #   rich
+pyparsing==3.3.3
+    # via matplotlib
 pyreadline3==3.5.6 ; sys_platform == 'win32'
     # via humanfriendly
 pytest==9.1.1
@@ -307,6 +324,7 @@ python-dateutil==2.9.0.post0
     # via
     #   dbt-common
     #   graphene
+    #   matplotlib
     #   metricflow
     #   pandas
 python-discovery==1.6.1

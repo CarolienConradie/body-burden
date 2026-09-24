@@ -82,6 +82,9 @@
   a { color: var(--accent); }
   footer { margin-top: 32px; font-size: 13px; color: var(--muted); max-width: 80ch; }
   @media (max-width: 640px) { h1 { font-size: 22px; } section.panel { padding: 14px; } }
+  #findingsPanel .num { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+  #findingsPanel p { margin: .6rem 0; }
+  #findingsPanel .null { border-left: 3px solid var(--line); padding-left: .8rem; }
 </style>
 </head>
 <body>
@@ -109,6 +112,10 @@
       <div class="legend" id="legend"></div>
       <p>"Specific" means active below the chemical's cytotoxicity lower bound: at that concentration it isn't simply killing the cells. "Replicated" means active on at least two independent samples. Potency (AC50) is the concentration in micromolar that gives half the maximal response in the assay. It is <i>not</i> a concentration that occurs in people.</p>
       <p>Low-confidence matches (fuzzy or embedding) may name the wrong chemical: on a held-out test they were right 74% and 40% of the time. Chemicals ToxCast never tested show an empty strip. That means <i>not tested</i>, not <i>inactive</i>.</p>
+    </details>
+    <details class="explain" id="findingsPanel">
+      <summary>What happened when these chemicals were measured in people</summary>
+      <div id="findings">Loading…</div>
     </details>
   </main>
 
@@ -162,7 +169,37 @@ async function init() {
   }
   const n = (await conn.query("select count(*) n from products")).toArray()[0].n;
   $("status").textContent = `${Number(n).toLocaleString()} products loaded. Search above.`;
+  showFindings();
   route();
+}
+
+// The rest of this project measured the same chemicals in people. Those numbers live here so the
+// hazard evidence above is never the whole story a reader leaves with.
+async function showFindings() {
+  const target = $("findings");
+  try {
+    const f = await (await fetch(DATA + "findings.json")).json();
+    const num = (v) => `<span class="num">${Number(v).toLocaleString()}</span>`;
+    target.innerHTML = `
+      <p class="null">In NHANES, ${num(f.participants)} US adults had both their chemical
+      exposure and their sex hormones measured. Across ${num(f.estimates)} pre-registered
+      estimates, <b>${f.survive_correction === 0 ? "none" : num(f.survive_correction)}</b>
+      survived correction for multiple testing.
+      ${num(f.nominally_significant)} were nominally significant, against
+      ${num(f.expected_by_chance)} expected by chance alone; the smallest q-value was
+      ${num(f.smallest_q)}.</p>
+      <p>That null is a result, not a failure to find one, and it is not a clean bill of health
+      either: exposure and hormones were measured at the same visit, and one spot urine sample is
+      a poor measure of long-run exposure, which biases such a study toward finding nothing.
+      ${num(f.validation_checks)} known-answer checks on the survey pipeline passed
+      (${f.validation_failed} failed), so the null is not simply a broken analysis.</p>
+      <p>Exposure itself is real and uneven: urinary benzophenone-3, the sunscreen filter, had a
+      median of ${num(f.bp3_median_ng_ml)} ng/mL across ${num(f.bp3_n)} people aged 6 and over,
+      and ${num(f.bp3_p95_ng_ml)} ng/mL at the 95th percentile. Being measurable is not the same
+      as being harmful, and this study did not find a hormone signal to go with it.</p>`;
+  } catch {
+    target.textContent = "Findings file not available in this build.";
+  }
 }
 
 async function rows(sql, ...params) {

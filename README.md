@@ -60,6 +60,11 @@ than fudged.
 an evidence strip per endocrine family. Ingredients ToxCast never tested say so; nothing carries a
 score. Runs entirely in the browser on DuckDB-WASM over ~4.5 MB of parquet.
 
+It also carries the human half: a panel reporting that across 180 pre-registered estimates in
+3,179 adults, none survived correction — read from the same evidence file the reports quote, so
+the page cannot drift from the analysis. A hazard browser without that panel is the misuse
+[`docs/ethics.md`](docs/ethics.md) warns about.
+
 ![Product page in the explorer](docs/screenshots/explorer-product.png)
 
 **A chemical page** — octinoxate, a common UV filter: tested and inactive in most families, and

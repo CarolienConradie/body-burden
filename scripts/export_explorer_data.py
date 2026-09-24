@@ -41,6 +41,41 @@ EXPORTS = {
 }
 
 
+def human_findings() -> dict[str, object]:
+    """The other half of the project, in the numbers the evidence file already holds.
+
+    The explorer shows laboratory hazard. On its own that is exactly the thing docs/ethics.md
+    warns it could be misread as - a list of frightening products - so the page also carries what
+    happened when the same chemicals were measured in people, including the null.
+    """
+    phase5 = json.loads((ROOT / "docs" / "evidence" / "phase5.json").read_text())
+    m1 = phase5["m1_single_chemical"]
+    sunscreen = phase5["sunscreen_bp3"]
+    median = next(
+        row
+        for row in sunscreen["percentiles"]
+        if row["percentile"] == "P50" and row["measure"] == "BP-3 (ng/mL)"
+    )
+    p95 = next(
+        row
+        for row in sunscreen["percentiles"]
+        if row["percentile"] == "P95" and row["measure"] == "BP-3 (ng/mL)"
+    )
+    return {
+        "participants": phase5["samples"]["hormone_urinary_2013_16"],
+        "estimates": m1["primary_estimates"],
+        "survive_correction": m1["survive_bh"],
+        "nominally_significant": m1["nominally_significant"],
+        "expected_by_chance": m1["expected_by_chance"],
+        "smallest_q": m1["smallest_q"],
+        "validation_checks": phase5["validation"]["checks"],
+        "validation_failed": phase5["validation"]["failed"],
+        "bp3_median_ng_ml": median["estimate"],
+        "bp3_p95_ng_ml": p95["estimate"],
+        "bp3_n": sunscreen["n_measured"],
+    }
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(str(ROOT / "data" / "warehouse.duckdb"), read_only=True)
@@ -50,6 +85,7 @@ def main() -> None:
         con.execute(f"copy ({sql}) to '{path}' (format parquet, compression zstd)")
         rows = con.execute(f"select count(*) from '{path}'").fetchone()[0]  # type: ignore[index]
         manifest[name] = {"rows": rows, "bytes": path.stat().st_size}
+    (OUT / "findings.json").write_text(json.dumps(human_findings(), indent=2) + "\n")
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(json.dumps(manifest, indent=2))
 

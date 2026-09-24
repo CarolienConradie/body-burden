@@ -153,6 +153,7 @@ real-world dose. Documented rather than worked around.
 | [Ethics and limitations](docs/ethics.md) | How this could be misused and what stops it |
 | [Data engineering decisions](docs/data_engineering_decisions.md) | Why it is built this way and what each choice cost |
 | [Data model and lineage](docs/data_model.md) | Target schema |
+| [Mixture methods compared](docs/method_comparison.md) | qgcomp vs BKMR vs WQS on direction, magnitude and top-weighted chemicals |
 | Phase reports | [1 sources](docs/phase1_source_verification.md) · [2 ingestion](docs/phase2_report.md) · [3 entity resolution](docs/phase3_report.md) · [4 bioactivity](docs/phase4_report.md) · [5 epidemiology](docs/phase5_report.md) |
 
 ## What I would do differently

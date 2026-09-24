@@ -119,6 +119,17 @@ M3's serum mixture gives −11.9% per quartile step (p = 0.065), and M4 gives �
 stratum has 304 people, and the 2013–14 surplus-serum PFOA result in *men* points the other way.
 It is the most interesting thing in this analysis and it is still not a finding.
 
+### Do the mixture methods agree?
+
+The plan asks for them to be compared on direction, magnitude and top-weighted chemicals, with
+disagreement reported rather than resolved — the full table is in
+[`method_comparison.md`](method_comparison.md), generated from the result files.
+
+qgcomp and BKMR **agree on direction in 14 of 18 cells**. All four disagreements are in men, all
+four have a qgcomp estimate smaller than 5%, and three of the four sit on a BKMR fit already
+flagged as weak. Two methods straddling zero will disagree about which side of it they are on;
+that is what these four are, and no method is promoted to break the tie.
+
 ## Does the null hold up? Sensitivity analyses
 
 `data/results/sensitivity_summary.csv`. Each analysis changes one thing and re-fits all 180

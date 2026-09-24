@@ -1,16 +1,25 @@
 # Target data model
 
-**Built so far (Phases 2–4):**
+**Built (Phases 2–5):**
 - the raw layer and all staging models;
 - entity resolution (`int_ingredient_strings`, `int_ingredient_resolution`);
 - ToxCast endocrine evidence (`int_endocrine_endpoints`, `int_chemical_endpoint_activity`,
   `mart_chemical_endocrine_evidence`);
 - the identity bridges (`int_cosing_dtxsid`, NHANES parent identity);
 - the product marts (`dim_product`, `fct_product_ingredient`, `dim_chemical`,
-  `mart_product_endocrine_profile`).
+  `mart_product_endocrine_profile`);
+- the NHANES analytic tables, as **Python assets rather than dbt marts**: `derived/nhanes_analytic`
+  (2013–16) and `derived/nhanes_thyroid` (2011–12).
 
-Still design: the NHANES analytic tables (Phase 5). Differences from the design below: ER/AR
-model predictions await a CTX key, and bioactivity comes from ToxCast's PubChem export.
+Two differences from the design below, both deliberate:
+
+- **The NHANES tables are not dbt models.** They need molar sums fetched from PubChem at build
+  time, isomer sums, menopausal-status logic and drug-name matching - work that belongs in tested
+  Python, not in SQL - and the survey analysis reads them from CSV in R. They are still assets with
+  declared dependencies on every staging model they touch, so the lineage is unbroken; only the
+  engine differs. The design called this `mart_nhanes_analytic`.
+- **ER/AR model predictions are absent** (they need a CTX key), and bioactivity comes from
+  ToxCast's keyless PubChem export.
 
 Two halves meet at one table: **`dim_chemical`**, keyed on the EPA DSSTox substance ID (`dtxsid`).
 Products reach it through ingredient-string resolution. NHANES biomarkers reach it through a
@@ -57,10 +66,10 @@ flowchart LR
     m_chem[dim_chemical]
     m_prod[dim_product]
     m_pi[fct_product_ingredient]
-    m_card[mart_chemical_evidence_card]
+    m_card[mart_chemical_endocrine_evidence]
     m_prof[mart_product_endocrine_profile]
-    m_res[mart_resolution_metrics]
-    m_nh[mart_nhanes_analytic<br/>one row per SEQN]
+    m_res[resolution metrics<br/>docs/evidence/resolution_test.json]
+    m_nh[derived/nhanes_analytic + nhanes_thyroid<br/>one row per SEQN x cycle, Python asset]
   end
 
   OBF --> s_prod & s_ing
@@ -246,12 +255,12 @@ erDiagram
 
 | Join | Key | Known failure mode | Handling |
 |---|---|---|---|
-| Product → ingredient | `product_id` + position | 73% of OBF products have no ingredient text | Excluded from profiles; counted in `mart_resolution_metrics` |
-| Ingredient string → chemical | normalised text → `dtxsid` | INCI vs trade names, typos, languages, "parfum", botanicals, polymers | 4-stage matcher, each match stamped with stage and score; precision and recall per stage on the gold set |
+| Product → ingredient | `product_id` + position | 80% of products have no ingredient text (20,610 of 105,370 do) | Excluded from profiles; the share is reported in `docs/evidence/phase4.json` |
+| Ingredient string → chemical | normalised text → `dtxsid` | INCI vs trade names, typos, languages, "parfum", botanicals, polymers | 5-stage matcher (exact, synonym, fuzzy, embedding, PubChem - the last disabled in the frozen config), each match stamped with stage and score; precision and recall per stage on the sealed test split, in `docs/evidence/resolution_test.json` |
 | CosIng / CSCP → chemical | CAS → `dtxsid` via CTX | One CAS maps to several substances; CAS missing on some CSCP rows | CTX exact CAS search; one-to-many kept, flagged ambiguous |
 | Chemical → bioactivity | `dtxsid` | Many cosmetic ingredients never tested in ToxCast | "Not tested" shown explicitly, **never** read as "inactive" |
 | Biomarker → parent chemical | `nhanes_variable` → `parent_dtxsid` | Many metabolites per parent (DEHP → MEHP, MEHHP, MEOHP, MECPP); some metabolites come from several parents | Curated seed table (`seeds/nhanes_analyte_map.csv`) with a citation per row; many-to-one allowed |
-| Participant ↔ labs | `SEQN` within a cycle | Subsample membership differs by lab | Analytic subsample defined once in `mart_nhanes_analytic`, with an explicit weight column |
+| Participant ↔ labs | `SEQN` within a cycle | Subsample membership differs by lab, and a lab can move between files across cycles (2013–14 PFOA/PFOS live in SSPFAS, not PFAS) | Analytic subsample defined once in `derived/nhanes_analytic`, with explicit `wt_pooled` and `wt_cycle` columns and a column layout read off the raw files per cycle |
 
 ## 4. Profile design (no single score)
 

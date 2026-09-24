@@ -1,7 +1,8 @@
 # Phase 5: does measured exposure track with hormones?
 
-**Status:** the design-based and quantile g-computation analyses are complete; WQS and BKMR were
-still running when this was written and their sections say so. **Date:** 2026-09-23.
+**Status:** M1, M3, M4, the sensitivity analyses, the thyroid arm and the sunscreen deep-dive are
+complete. M2 (WQS) is re-running after a reporting defect was found in its first run and fixed
+(C18); its section says so. **Date:** 2026-09-24.
 **Evidence:** [`evidence/phase5.json`](evidence/phase5.json), written by
 `scripts/phase5_report.py` from the CSVs in `data/results/`. Every number below comes from it.
 
@@ -55,8 +56,8 @@ The detection rule ran **before** any outcome model, and its output is committed
   rather than quietly resolved.
 
 Everything decided after the plan was written is in
-[`analysis_plan_deviations.md`](analysis_plan_deviations.md): 10 deviations and 17 clarifications,
-each dated, with what was decided and what it costs.
+[`analysis_plan_deviations.md`](analysis_plan_deviations.md): 10 deviations (one amended) and 18
+clarifications, each dated, with what was decided and what it costs.
 
 ## The models
 
@@ -76,12 +77,44 @@ up one quartile together.
 - The one nominal result (postmenopausal estradiol, above) has a non-linearity test of p = 0.12,
   so a straight-line mixture term is not obviously wrong there.
 
-**M2, weighted quantile sum** — running at the time of writing (deviation 9: 20 repeated holdouts
-instead of 100, because the pre-registered specification measured out at ~43 hours).
+**M2, weighted quantile sum** — re-running at the time of writing. Deviation 9 and its amendment
+cut the repeated holdouts from 100 to 10 on measured runtime, and C18 records why the first run's
+results were discarded: `gWQS` reports no p-value for a repeated-holdout fit, and the reporting
+code was reading the interval's upper bound as one. The fix derives a clearly-named
+`p_value_holdout` from the across-holdout distribution instead.
 
-**M4, Bayesian kernel machine regression** — running at the time of writing (deviation 10:
-Gaussian predictive process with 50 knots and 10,000 iterations, because the full-rank fit
-measured out at ~21 hours *per model*).
+**M4, Bayesian kernel machine regression** (`data/results/m4_bkmr.csv`, 18 models; deviation 10:
+Gaussian predictive process with 50 knots, 10,000 iterations, 5,000 burn-in). The estimate is the
+change in the **standardised** ln outcome when every exposure moves together from its median to
+its 75th percentile, so it is in standard deviations, not per cent. BKMR takes no survey weights
+and no multiplicity correction, so an interval excluding zero here is weaker evidence than the
+same thing in M1.
+
+Two intervals exclude zero:
+
+| Mixture | Outcome | Stratum | Estimate (SD) | 95% interval | Top chemical | Convergence gap |
+|---|---|---|---|---|---|---|
+| Serum PFAS | estradiol | premenopausal | −0.302 | −0.493 to −0.112 | PFOA (PIP 0.95) | 0.81 SD |
+| Urinary | estradiol | postmenopausal | −0.107 | −0.204 to −0.010 | BPS (PIP 0.49) | 0.23 SD |
+
+Both need caveats stated in the same breath:
+
+- **The chain did not always settle.** The convergence diagnostic is the gap between the first and
+  second half of the post-burn-in chain, in units of the estimate's own posterior SD. For urinary
+  estradiol in men it is **1.70 SD**, which means that model's answer depends on which half of the
+  chain you read; 10,000 iterations was not enough there (deviation 10 predicted exactly this
+  cost). The two results above sit at 0.81 and 0.23.
+- **Posterior inclusion probabilities barely discriminate.** In the men / testosterone / urinary
+  model, **all 16** chemicals have PIP above 0.5 and the lowest is 0.83 — the model is not
+  selecting anything, it is keeping everything. PIPs are only informative in the models where
+  they spread out, and that is stated wherever they are quoted.
+
+**Where the methods agree.** The one place three methods point the same way is **PFAS and
+estradiol in premenopausal women**: M1 gives PFNA −13.1% per doubling (p = 0.014, **q = 0.215**),
+M3's serum mixture gives −11.9% per quartile step (p = 0.065), and M4 gives −0.302 SD with PIP
+0.95 on PFOA. None of it survives multiple-testing correction in the design-based analysis, the
+stratum has 304 people, and the 2013–14 surplus-serum PFOA result in *men* points the other way.
+It is the most interesting thing in this analysis and it is still not a finding.
 
 ## Does the null hold up? Sensitivity analyses
 

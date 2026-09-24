@@ -94,14 +94,21 @@ for (mixture_name in names(mixtures)) {
                           direction, conditionMessage(fit)))
           next
         }
+        # For a repeated-holdout fit, gWQS reports Estimate, Std. Error and the 2.5/97.5
+        # percentiles across holdouts - and NO p-value. Reading column 4 as one silently returns
+        # the upper bound instead, which is where the negative "p-values" in the first run came
+        # from. The p-value here is derived from the across-holdout distribution and named as
+        # such, so nobody mistakes it for a design-based test.
         estimate <- summary(fit)$coefficients["wqs", ]
-        # The repeated-holdout interval is the 2.5/97.5 percentile of the index across holdouts.
-        interval <- stats::quantile(fit$coefmat[, "wqs"], c(0.025, 0.975))
+        beta <- estimate[["Estimate"]]
+        se <- estimate[["Std. Error"]]
+        interval <- c(estimate[["2.5 %"]], estimate[["97.5 %"]])
+        p_holdout <- 2 * stats::pnorm(-abs(beta / se))
         row <- data.frame(
           mixture = mixture_name, outcome = outcome_name, stratum = stratum_name,
           direction = direction, n = nrow(data), n_exposures = length(exposures),
-          beta = estimate[[1]], se = estimate[[2]], p_value = estimate[[4]],
-          pct_difference = (exp(estimate[[1]]) - 1) * 100,
+          beta = beta, se = se, p_value_holdout = p_holdout,
+          pct_difference = (exp(beta) - 1) * 100,
           ci_low = (exp(interval[[1]]) - 1) * 100, ci_high = (exp(interval[[2]]) - 1) * 100,
           holdout_sd = stats::sd(fit$coefmat[, "wqs"]), holdouts = REPEATED_HOLDOUTS
         )
@@ -116,7 +123,7 @@ for (mixture_name in names(mixtures)) {
         weights_out[[length(weights_out) + 1]] <- weight_rows
         append_csv(PARTIAL_WEIGHTS, weight_rows)
         cat(sprintf("%-8s %-8s %-15s %-8s beta=%+.4f p=%.3f n=%d\n", mixture_name, outcome_name,
-                    stratum_name, direction, estimate[[1]], estimate[[4]], nrow(data)))
+                    stratum_name, direction, beta, p_holdout, nrow(data)))
       }
     }
   }
@@ -124,7 +131,7 @@ for (mixture_name in names(mixtures)) {
 
 # The finished file is whatever the checkpoint holds, including fits from earlier runs.
 m2 <- if (file.exists(PARTIAL)) read.csv(PARTIAL) else do.call(rbind, results)
-m2$q_value <- ave(m2$p_value, interaction(m2$outcome, m2$stratum, m2$direction),
+m2$q_value <- ave(m2$p_value_holdout, interaction(m2$outcome, m2$stratum, m2$direction),
                   FUN = function(p) p.adjust(p, method = "BH"))
 write.csv(m2, file.path(RESULTS, "m2_wqs.csv"), row.names = FALSE)
 weights_all <- if (file.exists(PARTIAL_WEIGHTS)) read.csv(PARTIAL_WEIGHTS) else {

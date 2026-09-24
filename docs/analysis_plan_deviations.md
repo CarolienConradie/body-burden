@@ -306,3 +306,31 @@ Two things make this less bad than it sounds, and one makes it worse:
 
 No WQS fit had been written when this was decided, so nothing was selected on the basis of a
 result.
+
+**C18. A defect in the WQS reporting code, found and fixed before publication.** 2026-09-24.
+
+The first WQS run wrote a **negative p-value** (−0.0499) into
+`data/results/m2_wqs_partial.csv`, which is impossible and was the tell.
+
+**Cause.** For a repeated-holdout fit, `gWQS`'s `summary()$coefficients` has the columns
+`Estimate | Std. Error | 2.5 % | 97.5 %` and **no p-value at all**. The reporting code took column
+4 as the p-value, so every "p" in that run was really the upper bound of the index's
+across-holdout interval.
+
+**Fix.** The estimate, standard error and interval are now read from those columns by name. The
+p-value is derived from the across-holdout distribution as `2 * pnorm(-|beta| / SE)` and stored in
+a column named `p_value_holdout`, so nobody can mistake it for a design-based test. Both the
+across-holdout SD and the holdout count travel with every estimate.
+
+**What was discarded.** All 7 completed fits from that run were thrown away and M2 restarted from
+scratch, rather than keeping the estimates and patching the p-values: the checkpoint file exists to
+make that cheap. The discarded file is kept at
+`data/results/logs/m2_wqs_partial.DISCARDED.csv` so the mistake stays visible.
+
+**Why it matters beyond this bug.** Nothing in the pipeline would have caught it: the unit checks
+in `r/test_helpers.R` cover the design-based helpers, not the mixture wrappers, and an impossible
+p-value in a results table is exactly the kind of thing a reader is entitled to assume has been
+checked. `tests/test_results_sanity.py` now checks every result file that exists: probabilities
+inside [0, 1], intervals that bracket their own estimate, q-values never below their p-values,
+positive sample sizes, and finite effect sizes. It was verified against the discarded file - it
+fails on it, and passes on the current results.

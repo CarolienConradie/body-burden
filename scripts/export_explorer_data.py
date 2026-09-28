@@ -88,6 +88,8 @@ def human_findings() -> dict[str, object]:
     warns it could be misread as - a list of frightening products - so the page also carries what
     happened when the same chemicals were measured in people, including the null.
     """
+    import pandas as pd
+
     phase5 = json.loads((ROOT / "docs" / "evidence" / "phase5.json").read_text())
     m1 = phase5["m1_single_chemical"]
     sunscreen = phase5["sunscreen_bp3"]
@@ -101,7 +103,38 @@ def human_findings() -> dict[str, object]:
         for row in sunscreen["percentiles"]
         if row["percentile"] == "P95" and row["measure"] == "BP-3 (ng/mL)"
     )
+    # The contraception comparison (exploratory, r/contraception.R) is what gives a reader a
+    # sense of scale for every other number on the page, so the page needs its figures too.
+    results = ROOT / "data" / "results"
+    extra: dict[str, object] = {}
+    contraception = results / "contraception.csv"
+    if contraception.exists():
+        rows = pd.read_csv(contraception).set_index("outcome")
+        flags = pd.read_csv(ROOT / "data" / "derived" / "contraception" / "contraception_flags.csv")
+        for key, outcome in (("e2", "ln_E2"), ("shbg", "ln_SHBG"), ("tt", "ln_TT")):
+            row = rows.loc[outcome]
+            extra[f"{key}_pct"] = round(float(row["pct_difference"]), 1)
+            extra[f"{key}_abs"] = round(abs(float(row["pct_difference"])), 1)
+            extra[f"{key}_lo"] = round(float(row["pct_ci_low"]), 1)
+            extra[f"{key}_hi"] = round(float(row["pct_ci_high"]), 1)
+            # The direction is read off the sign, never written into the prose.
+            extra[f"{key}_dir"] = "lower" if row["pct_difference"] < 0 else "higher"
+        extra["contraception_n_on"] = int(rows.loc["ln_E2", "n_on_medication"])
+        extra["contraception_n_women"] = int(
+            rows.loc["ln_E2", "n_on_medication"] + rows.loc["ln_E2", "n_not_on_medication"]
+        )
+        extra["contraception_flagged"] = len(flags)
+    m1_path = results / "m1_single.csv"
+    if m1_path.exists():
+        primary = pd.read_csv(m1_path)
+        primary = primary[primary["outcome"].isin(["ln_TT", "ln_E2", "ln_SHBG"])]
+        biggest = primary.loc[primary["pct_difference"].abs().idxmax()]
+        extra["biggest_analyte"] = str(biggest["analyte"])
+        extra["biggest_pct"] = round(float(biggest["pct_difference"]), 1)
+        extra["biggest_q"] = round(float(biggest["q_value"]), 2)
+
     return {
+        **extra,
         "participants": phase5["samples"]["hormone_urinary_2013_16"],
         "estimates": m1["primary_estimates"],
         "survive_correction": m1["survive_bh"],

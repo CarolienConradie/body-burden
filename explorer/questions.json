@@ -23,7 +23,10 @@
         {
           "heading": "It is absorbed — that part is true",
           "body": "Two FDA-run randomised trials applied sunscreen under maximal-use conditions and measured what reached the blood. Plasma concentrations exceeded 0.5 ng/mL, the level at which the FDA asks for further toxicology testing. That result is solid and it is why you keep seeing headlines about it.",
-          "citations": ["matta2019", "matta2020"]
+          "citations": [
+            "matta2019",
+            "matta2020"
+          ]
         },
         {
           "heading": "Why that threshold is not a safety limit",
@@ -41,12 +44,17 @@
         {
           "heading": "The other side of the ledger, which rarely gets reported",
           "body": "A randomised trial in Queensland assigned adults to daily sunscreen or not. Daily use reduced squamous cell carcinoma, and a ten-year follow-up of the same trial found reduced melanoma — the cancer people are most afraid of. Randomised trials with cancer endpoints are about as strong as evidence in this field gets, and nothing on the harm side of sunscreen comes close to that standard.",
-          "citations": ["green1999", "green2011"]
+          "citations": [
+            "green1999",
+            "green2011"
+          ]
         },
         {
           "heading": "And the vitamin D worry",
           "body": "A review of the evidence found that sunscreen used in real-world conditions does not cause vitamin D deficiency. In trials, people applying sunscreen still make vitamin D.",
-          "citations": ["neale2019"]
+          "citations": [
+            "neale2019"
+          ]
         },
         {
           "heading": "What nobody knows",
@@ -59,6 +67,66 @@
       ],
       "bottom_line": "Use sunscreen. If the absorption studies bother you, use a mineral one. The evidence that sunscreen prevents skin cancer is far stronger than any evidence that it harms you, and 'I read that it gets into your blood' is not a reason to accept a known cancer risk.",
       "not_advice": "This is a summary of published evidence, not medical advice, and it is not about anyone's individual situation — skin type, medication, and history all matter and none of them are in this data."
+    },
+    {
+      "id": "birth-control",
+      "question": "Does birth control mess with my hormones?",
+      "headline": "Yes — enormously, and on purpose. That is how it works.",
+      "verdict": "strong",
+      "verdict_of": "Hormonal contraception changing sex hormones",
+      "summary": "A hormonal contraceptive changes your hormones far more than anything this project measured in the environment, and it is supposed to. That comparison is the most useful thing on this site: it shows what a real hormonal effect looks like, so you can judge everything else against it.",
+      "sections": [
+        {
+          "heading": "What it does, measured in the same survey",
+          "body": "Among {contraception_n_women} women aged 20-49 in NHANES, {contraception_n_on} were taking an oestrogen or progestogen. Compared with those who were not, their estradiol was {e2_abs}% {e2_dir} (95% CI {e2_lo}% to {e2_hi}%) and their SHBG — the protein that binds sex hormones — was {shbg_abs}% {shbg_dir} ({shbg_lo}% to {shbg_hi}%). Total testosterone barely moved ({tt_pct}%, and the interval spans zero). That is the expected pharmacology of a combined contraceptive: it suppresses the hormones your ovaries would otherwise make and raises the protein that carries them."
+        },
+        {
+          "heading": "Now compare that to the environmental chemicals",
+          "body": "The largest association this project found anywhere in {estimates} pre-registered estimates was {biggest_analyte} against estradiol, at {biggest_pct}% per doubling of exposure — and it did not survive correction for multiple testing. A contraceptive moves estradiol by roughly {e2_abs}% and more than doubles SHBG. One is a drug designed to move hormones. The other is a chemical measured in urine at nanograms per millilitre, where the largest effect we could find was indistinguishable from chance."
+        },
+        {
+          "heading": "What this comparison is not",
+          "body": "It is descriptive, not causal, and it sits outside this project's pre-registered plan on purpose — those models exclude anyone on a sex-hormone medication. Nobody is randomised to contraception, so the two groups differ in more ways than the drug. NHANES also records the medication but never the reason it was prescribed, so some of these women are taking hormones for endometriosis, acne, heavy bleeding or menopause rather than contraception."
+        },
+        {
+          "heading": "This measurement says nothing about whether you should take it",
+          "body": "Changing your hormones is the mechanism, not a side effect, and 'it altered my hormones' is not by itself evidence of harm. The real questions — clotting, mood, cancer risk — are answered by studies designed for them, not by a cross-sectional survey. Those are below, in absolute numbers rather than relative ones, because a doubled risk of something rare is still rare and the relative figure is what makes headlines frightening."
+        },
+        {
+          "heading": "So what are the actual risks? Blood clots, in absolute numbers",
+          "body": "This is the best-established one. Combined oral contraceptives roughly double to triple the relative risk of venous thromboembolism — a clot — which sounds alarming until you see the absolute figure: about 6 extra cases per 10,000 women treated per year (95% CI 5 to 7) for the commonly prescribed levonorgestrel and norgestimate pills, and higher for desogestrel and drospirenone. Pregnancy and the weeks after birth carry a higher clot risk than the pill does, which matters, because for someone sexually active the realistic alternative to contraception is not 'no risk' — it is the possibility of pregnancy.",
+          "citations": [
+            "vinogradova2015"
+          ]
+        },
+        {
+          "heading": "Breast cancer: a small increase",
+          "body": "A Danish study following 1.8 million women found current and recent users had a relative risk of 1.20 (95% CI 1.14 to 1.26). In absolute terms that is 13 extra breast cancers per 100,000 person-years — roughly one extra case for every 7,690 women using hormonal contraception for a year. The risk declines after stopping.",
+          "citations": [
+            "morch2017"
+          ]
+        },
+        {
+          "heading": "Ovarian cancer: a substantial decrease",
+          "body": "Pooling 45 studies across 21 countries, ten years of oral contraceptive use was estimated to reduce ovarian cancer incidence before age 75 from 1.2 to 0.8 per 100 users, and deaths from 0.7 to 0.5 per 100. For every 5,000 woman-years of use, roughly two ovarian cancers and one death from it are prevented, and the protection persists for decades after stopping. Endometrial cancer risk falls too. This side of the ledger is rarely in the conversation, and it is larger and longer-lasting than the breast cancer increase.",
+          "citations": [
+            "ovarian2008"
+          ]
+        },
+        {
+          "heading": "Mood, which is the one people ask about most and the evidence is weakest on",
+          "body": "A Danish cohort found hormonal contraception associated with later antidepressant use, most strongly in adolescents. It is observational, so it cannot separate the drug from the reasons people start and stop one, and other studies disagree. If your own experience is that a contraceptive affected your mood, no population average overrides that — it is a reason to discuss switching, and different formulations differ.",
+          "citations": [
+            "skovlund2016"
+          ]
+        },
+        {
+          "heading": "Who the risks concentrate in",
+          "body": "Clot and arterial risk is not spread evenly. It rises sharply with smoking over 35, high blood pressure, migraine with aura, obesity, and a personal or family history of clots. That is precisely why a prescriber asks those questions, and why the answer to 'is it risky' depends on which person is asking."
+        }
+      ],
+      "bottom_line": "Hormonal contraception is the largest deliberate influence on your sex hormones by a wide margin — far larger than any environmental exposure measured here — and it carries real, quantified risks and real, quantified benefits, most of them small in absolute terms and concentrated in identifiable groups. That is an argument for having the conversation with a prescriber who knows your history, not for stopping something that is working for you.",
+      "not_advice": "This is a description of published evidence and of one survey, not medical advice. Do not start or stop a medication because of a website — that decision belongs with you and a clinician who knows your history."
     }
   ],
   "citations": {
@@ -81,6 +149,22 @@
     "neale2019": {
       "text": "Neale RE et al. The effect of sunscreen on vitamin D: a review. British Journal of Dermatology, 2019.",
       "pmid": "30945275"
+    },
+    "vinogradova2015": {
+      "text": "Vinogradova Y et al. Use of combined oral contraceptives and risk of venous thromboembolism: nested case-control studies using the QResearch and CPRD databases. BMJ, 2015.",
+      "pmid": "26013557"
+    },
+    "ovarian2008": {
+      "text": "Collaborative Group on Epidemiological Studies of Ovarian Cancer. Ovarian cancer and oral contraceptives: collaborative reanalysis of data from 45 epidemiological studies. The Lancet, 2008.",
+      "pmid": "18294997"
+    },
+    "morch2017": {
+      "text": "Mørch LS et al. Contemporary Hormonal Contraception and the Risk of Breast Cancer. New England Journal of Medicine, 2017.",
+      "pmid": "29211679"
+    },
+    "skovlund2016": {
+      "text": "Skovlund CW et al. Association of Hormonal Contraception With Depression. JAMA Psychiatry, 2016.",
+      "pmid": "27680324"
     }
   }
 }

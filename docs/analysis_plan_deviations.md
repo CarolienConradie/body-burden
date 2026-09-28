@@ -334,3 +334,35 @@ checked. `tests/test_results_sanity.py` now checks every result file that exists
 inside [0, 1], intervals that bracket their own estimate, q-values never below their p-values,
 positive sample sizes, and finite effect sizes. It was verified against the discarded file - it
 fails on it, and passes on the current results.
+
+**Exploratory addendum 1. The contraception comparison.** Added 2026-09-28, **outside the
+pre-registered plan and deliberately not part of its results.**
+
+The plan excludes anyone taking a sex-hormone medication from every model (exclusion 3). This
+addendum looks at exactly those people, in `r/contraception.R`, and it exists for one reason: a
+reader has no way to judge "no association with environmental chemicals" without knowing what a
+real hormonal difference looks like.
+
+**What it is.** Survey-weighted geometric means of testosterone, estradiol and SHBG in women aged
+20–49 with a subsample-B weight, not pregnant and not breastfeeding, comparing those taking an
+oestrogen or progestogen (n = 84–85 depending on the hormone) with those not (n = 744–801). The
+contrast comes from a `svyglm` on the same design rather than from `svycontrast` on `svyby`
+output, because the latter only exposes the diagonal of the covariance matrix and would treat the
+two groups as independent samples when they are subsets of one design.
+
+**What it found.** Estradiol 79.3% lower (95% CI −85.5% to −70.3%), SHBG 134.0% higher (106.6% to
+165.0%), total testosterone essentially unchanged (−1.5%, interval spanning zero). That is the
+textbook pharmacology of a combined contraceptive, and it is 6 to 10 times the size of the largest
+association anywhere in the 180 pre-registered estimates (PFNA against estradiol, −13.1% per
+doubling, q = 0.22).
+
+**What it is not.** Descriptive, not causal. Nobody is randomised to contraception, and the groups
+differ in every way that leads someone to take one. NHANES records the medication but never the
+indication, so some of these women are taking hormones for endometriosis, acne, heavy bleeding or
+menopause. Menopausal status is deliberately not used to define the group, because it is derived
+partly from periods, which a contraceptive changes.
+
+**Why it is recorded here rather than in the results.** It was specified after the outcome data
+had been examined, which is exactly what the pre-registration exists to prevent, so it must not be
+read as a pre-registered finding. Its purpose is calibration for a lay reader, and the explorer
+presents it that way.

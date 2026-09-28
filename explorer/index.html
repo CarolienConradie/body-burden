@@ -225,7 +225,7 @@ async function init() {
 async function showFindings() {
   const target = $("findings");
   try {
-    const f = await (await fetch(DATA + "findings.json")).json();
+    const f = await (await fetch(DATA + "findings.json", { cache: "no-store" })).json();
     const num = (v) => `<span class="num">${Number(v).toLocaleString()}</span>`;
     target.innerHTML = `
       <p class="null">In NHANES, ${num(f.participants)} US adults had both their chemical
@@ -438,12 +438,16 @@ let QUESTIONS;
 async function loadQuestions() {
   if (QUESTIONS !== undefined) return QUESTIONS;
   try {
-    const doc = await (await fetch(new URL("questions.json", location.href))).json();
-    const f = await (await fetch(DATA + "findings.json")).json();
+    const fresh = { cache: "no-store" };
+    const doc = await (await fetch(new URL("questions.json", location.href), fresh)).json();
+    const f = await (await fetch(DATA + "findings.json", fresh)).json();
     // A number that is missing or unformattable must stay visible as a broken placeholder -
     // never silently become "NaN" in a sentence a reader will take as a fact.
     const count = (v) => (Number.isFinite(Number(v)) ? Number(v).toLocaleString() : undefined);
+    // Anything the export writes is available to the prose; these are the ones that need
+    // formatting or a word rather than a number.
     const words = {
+      ...f,
       survive_correction_word: f.survive_correction === 0 ? "none" : count(f.survive_correction),
       participants: count(f.participants),
       estimates: count(f.estimates),
@@ -452,6 +456,8 @@ async function loadQuestions() {
       bp3_n: count(f.bp3_n),
       bp3_median: count(f.bp3_median_ng_ml),
       bp3_p95: count(f.bp3_p95_ng_ml),
+      contraception_n_women: count(f.contraception_n_women),
+      contraception_n_on: count(f.contraception_n_on),
     };
     const missing = Object.entries(words).filter(([, v]) => v === undefined).map(([k]) => k);
     if (missing.length) console.warn("questions: no value for", missing.join(", "));

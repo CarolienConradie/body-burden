@@ -85,6 +85,20 @@
   a { color: var(--accent); }
   footer { margin-top: 32px; font-size: 13px; color: var(--muted); max-width: 80ch; }
   @media (max-width: 640px) { h1 { font-size: 22px; } section.panel { padding: 14px; } }
+  .qcard .verdict { font-size: 15px; line-height: 1.35; }
+  .qcard .verdict[data-tone="good"] { color: #7fd1a8; }
+  .qcard .verdict[data-tone="ok"] { color: #e8c37a; }
+  .qcard .verdict[data-tone="weak"], .qcard .verdict[data-tone="none"] { color: var(--muted); }
+  #detail .headline { font-size: 19px; line-height: 1.35; margin: 0 0 2px; }
+  #detail .headline[data-tone="good"] { color: #7fd1a8; }
+  #detail .headline[data-tone="ok"] { color: #e8c37a; }
+  #detail .verdictline { font-size: 12.5px; color: var(--muted); margin: 0 0 14px; }
+  #detail .summary { font-size: 15px; max-width: 72ch; }
+  #detail h3 { font-size: 14.5px; margin: 18px 0 2px; }
+  #detail p { max-width: 72ch; line-height: 1.6; margin: 4px 0; }
+  #detail .cites { font-size: 12.5px; color: var(--muted); display: grid; gap: 3px; }
+  #detail .bottom { border-left: 3px solid var(--accent); padding: 8px 0 8px 12px; margin: 20px 0 6px; font-size: 15px; max-width: 72ch; }
+  #detail .back { all: unset; cursor: pointer; color: var(--accent); font-size: 13.5px; margin-top: 10px; }
   .reg { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 18px 0; background: var(--surface); }
   .reg h3 { font-size: 14px; margin: 0 0 8px; }
   .reg p { margin: 6px 0; font-size: 13.5px; }
@@ -414,6 +428,82 @@ async function showChemical(id) {
 }
 
 function go(kind, id) { location.hash = `${kind}/${encodeURIComponent(id)}`; }
+// --- plain-language answers -------------------------------------------------------------
+// The prose lives in questions.json and is written by a person. Every {placeholder} in it is
+// filled from this project's own numbers at render time, so an answer cannot quietly drift from
+// the analysis behind it.
+const VERDICT_TONE = { strong: "good", moderate: "ok", weak: "weak", none: "none", misread: "weak" };
+let QUESTIONS;
+
+async function loadQuestions() {
+  if (QUESTIONS !== undefined) return QUESTIONS;
+  try {
+    const doc = await (await fetch(new URL("questions.json", location.href))).json();
+    const f = await (await fetch(DATA + "findings.json")).json();
+    // A number that is missing or unformattable must stay visible as a broken placeholder -
+    // never silently become "NaN" in a sentence a reader will take as a fact.
+    const count = (v) => (Number.isFinite(Number(v)) ? Number(v).toLocaleString() : undefined);
+    const words = {
+      survive_correction_word: f.survive_correction === 0 ? "none" : count(f.survive_correction),
+      participants: count(f.participants),
+      estimates: count(f.estimates),
+      nominally_significant: count(f.nominally_significant),
+      expected_by_chance: count(f.expected_by_chance),
+      bp3_n: count(f.bp3_n),
+      bp3_median: count(f.bp3_median_ng_ml),
+      bp3_p95: count(f.bp3_p95_ng_ml),
+    };
+    const missing = Object.entries(words).filter(([, v]) => v === undefined).map(([k]) => k);
+    if (missing.length) console.warn("questions: no value for", missing.join(", "));
+    const fill = (s) => s.replace(/\{(\w+)\}/g, (m, k) => (words[k] ?? m));
+    for (const q of doc.questions) {
+      q.summary = fill(q.summary);
+      q.bottom_line = fill(q.bottom_line);
+      for (const s of q.sections) s.body = fill(s.body);
+    }
+    QUESTIONS = doc;
+  } catch {
+    QUESTIONS = null;
+  }
+  return QUESTIONS;
+}
+
+function questionCards(doc) {
+  return el("div", { class: "cards" }, ...doc.questions.map((q) =>
+    el("button", { class: "card qcard", onclick: () => go("question", q.id) },
+      el("span", { class: "name" }, q.question),
+      el("span", { class: "verdict", "data-tone": VERDICT_TONE[q.verdict] }, q.headline),
+      el("span", { class: "sub" }, "Read the evidence →"))));
+}
+
+async function showQuestion(id) {
+  const doc = await loadQuestions();
+  const q = doc?.questions.find((x) => x.id === id);
+  if (!q) { location.hash = ""; return; }
+  const cite = (keys) => !keys ? null : el("p", { class: "cites" }, ...keys.flatMap((k) => {
+    const c = doc.citations[k];
+    return c ? [el("a", { href: `https://pubmed.ncbi.nlm.nih.gov/${c.pmid}/`, target: "_blank", rel: "noopener" }, c.text), " "] : [];
+  }));
+  const d = $("detail");
+  d.hidden = false;
+  d.replaceChildren(
+    el("h2", {}, q.question),
+    el("p", { class: "headline", "data-tone": VERDICT_TONE[q.verdict] }, q.headline),
+    el("p", { class: "verdictline" }, `${q.verdict_of}: ${doc.verdict_key[q.verdict]}`),
+    el("p", { class: "summary" }, q.summary),
+    ...q.sections.flatMap((s) => [
+      el("h3", {}, s.heading),
+      el("p", {}, s.body),
+      s.evidence_link ? el("p", { class: "chem" }, s.evidence_link) : null,
+      cite(s.citations),
+    ].filter(Boolean)),
+    el("div", { class: "bottom" }, el("b", {}, "Bottom line. "), q.bottom_line),
+    el("p", { class: "chem" }, q.not_advice),
+    el("button", { class: "back", onclick: () => { location.hash = ""; } }, "← All questions"),
+  );
+  d.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+}
+
 // --- the landing view -------------------------------------------------------------------
 // Opening on an empty search box asks the reader to already know what they are looking for.
 // Everything below is queried from the parquet at load, so nothing here is a typed-in claim.
@@ -483,7 +573,12 @@ async function showDiscover() {
       style: `width: ${Math.max(0.4, (Number(r[key]) / widest) * 100)}%`,
       title: `${LADDER[i][1]}: ${num(r[key])} chemicals` })));
 
+  const questions = await loadQuestions();
   host.replaceChildren(
+    questions ? section("Questions people actually ask",
+      "Plain answers, with the evidence behind each one and what is still unknown. "
+      + "Evidence summaries, not medical advice.",
+      questionCards(questions)) : null,
     el("div", { class: "stats" },
       el("div", { class: "stat" }, el("b", {}, num(stat.products)), el("span", {}, "products with an ingredient list")),
       el("div", { class: "stat" }, el("b", {}, num(stat.chemicals)), el("span", {}, "chemicals their ingredients resolve to")),
@@ -556,7 +651,8 @@ async function surpriseMe() {
 function route() {
   if (!conn) return;
   const [kind, id] = location.hash.slice(1).split("/");
-  if (kind === "product" && id) { $("discover").hidden = true; showProduct(decodeURIComponent(id)); }
+  if (kind === "question" && id) { $("discover").hidden = true; showQuestion(decodeURIComponent(id)); }
+  else if (kind === "product" && id) { $("discover").hidden = true; showProduct(decodeURIComponent(id)); }
   else if (kind === "chemical" && id) { $("discover").hidden = true; showChemical(decodeURIComponent(id)); }
   else { $("detail").hidden = true; showDiscover(); }
 }

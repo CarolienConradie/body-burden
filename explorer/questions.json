@@ -1,0 +1,86 @@
+{
+  "note": "Plain-language answers to questions people actually ask. Prose is editorial and is reviewed by a human; every number in {braces} is substituted at render time from the project's own result files, and every study is cited with a PubMed ID that resolves. Verdicts describe the strength of evidence, never a recommendation about anyone's medical care.",
+  "verdict_key": {
+    "strong": "Strong evidence — randomised trials or repeated independent studies agree",
+    "moderate": "Moderate evidence — real studies, but limited design or mixed results",
+    "weak": "Weak evidence — a signal exists but would not survive careful testing",
+    "none": "No good evidence either way — the studies that would answer this have not been done",
+    "misread": "Commonly misread — the underlying fact is real, the conclusion drawn from it is not"
+  },
+  "questions": [
+    {
+      "id": "sunscreen",
+      "question": "Is sunscreen bad for me?",
+      "headline": "No — and the trade you would be making by skipping it is a bad one.",
+      "verdict": "strong",
+      "verdict_of": "Sunscreen preventing skin cancer",
+      "summary": "Chemical sunscreen filters do get absorbed into the blood, which is real and was measured properly. Absorption is not harm. Meanwhile sunscreen preventing skin cancer has been shown in randomised trials, which is the strongest kind of evidence there is. Avoiding sunscreen over the absorption finding trades a demonstrated benefit for an unproven risk.",
+      "sections": [
+        {
+          "heading": "What is actually in people",
+          "body": "Benzophenone-3 (oxybenzone) is measurable in most people. In this project's analysis of {bp3_n} NHANES participants aged 6 and over, the median was {bp3_median} ng/mL of urine and the top 5% were above {bp3_p95} ng/mL — a spread of roughly three orders of magnitude across the population. Being measurable is the expected result for a chemical applied to skin, not evidence of anything going wrong."
+        },
+        {
+          "heading": "It is absorbed — that part is true",
+          "body": "Two FDA-run randomised trials applied sunscreen under maximal-use conditions and measured what reached the blood. Plasma concentrations exceeded 0.5 ng/mL, the level at which the FDA asks for further toxicology testing. That result is solid and it is why you keep seeing headlines about it.",
+          "citations": ["matta2019", "matta2020"]
+        },
+        {
+          "heading": "Why that threshold is not a safety limit",
+          "body": "0.5 ng/mL is a trigger for more testing, not a line between safe and unsafe. Crossing it means 'someone should look into this properly', not 'this is harming you'. It is also a *plasma* number: this project measures *urine*, and there is no published human study that converts one to the other, so we do not pretend to make the comparison.",
+          "evidence_link": "The literature search for a conversion is documented in the project's deviations log, clarification C13."
+        },
+        {
+          "heading": "What this project looked for, and did not find",
+          "body": "Across {estimates} pre-registered estimates in {participants} US adults — including benzophenone-3 against testosterone, estradiol and SHBG — {survive_correction_word} survived correction for multiple testing. {nominally_significant} were nominally significant against {expected_by_chance} expected by chance alone. The analysis plan was locked before any outcome was examined, so this is not a result that was shopped for."
+        },
+        {
+          "heading": "What regulators have decided",
+          "body": "The EU regulates oxybenzone rather than banning it: it sits in Annex III of the cosmetics regulation, permitted up to a stated maximum concentration with conditions of use. That is a regulator concluding the substance is usable within limits, which is a different and more considered judgement than either 'safe' or 'toxic'."
+        },
+        {
+          "heading": "The other side of the ledger, which rarely gets reported",
+          "body": "A randomised trial in Queensland assigned adults to daily sunscreen or not. Daily use reduced squamous cell carcinoma, and a ten-year follow-up of the same trial found reduced melanoma — the cancer people are most afraid of. Randomised trials with cancer endpoints are about as strong as evidence in this field gets, and nothing on the harm side of sunscreen comes close to that standard.",
+          "citations": ["green1999", "green2011"]
+        },
+        {
+          "heading": "And the vitamin D worry",
+          "body": "A review of the evidence found that sunscreen used in real-world conditions does not cause vitamin D deficiency. In trials, people applying sunscreen still make vitamin D.",
+          "citations": ["neale2019"]
+        },
+        {
+          "heading": "What nobody knows",
+          "body": "Whether decades of low-level absorption of chemical filters does anything is genuinely unstudied — the trials measured absorption over days, not outcomes over years. This project's own analysis is cross-sectional with a single urine sample, which is a weak measure of long-term exposure and biases such a study toward finding nothing. Neither of those gaps is evidence of harm; they are reasons the question stays open."
+        },
+        {
+          "heading": "If you want to reduce absorption anyway",
+          "body": "Mineral filters — zinc oxide and titanium dioxide — sit on the skin and are barely absorbed. Choosing them is a perfectly reasonable preference. It is not a medical necessity, and the important part is that you use something."
+        }
+      ],
+      "bottom_line": "Use sunscreen. If the absorption studies bother you, use a mineral one. The evidence that sunscreen prevents skin cancer is far stronger than any evidence that it harms you, and 'I read that it gets into your blood' is not a reason to accept a known cancer risk.",
+      "not_advice": "This is a summary of published evidence, not medical advice, and it is not about anyone's individual situation — skin type, medication, and history all matter and none of them are in this data."
+    }
+  ],
+  "citations": {
+    "matta2019": {
+      "text": "Matta MK et al. Effect of Sunscreen Application Under Maximal Use Conditions on Plasma Concentration of Sunscreen Active Ingredients. JAMA, 2019.",
+      "pmid": "31058986"
+    },
+    "matta2020": {
+      "text": "Matta MK et al. Effect of Sunscreen Application on Plasma Concentration of Sunscreen Active Ingredients: A Randomized Clinical Trial. JAMA, 2020.",
+      "pmid": "31961417"
+    },
+    "green1999": {
+      "text": "Green A et al. Daily sunscreen application and betacarotene supplementation in prevention of basal-cell and squamous-cell carcinomas of the skin: a randomised controlled trial. The Lancet, 1999.",
+      "pmid": "10475183"
+    },
+    "green2011": {
+      "text": "Green AC et al. Reduced melanoma after regular sunscreen use: randomized trial follow-up. Journal of Clinical Oncology, 2011.",
+      "pmid": "21135266"
+    },
+    "neale2019": {
+      "text": "Neale RE et al. The effect of sunscreen on vitamin D: a review. British Journal of Dermatology, 2019.",
+      "pmid": "30945275"
+    }
+  }
+}

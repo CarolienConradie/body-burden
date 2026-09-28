@@ -103,6 +103,10 @@
   .reg h3 { font-size: 14px; margin: 0 0 8px; }
   .reg p { margin: 6px 0; font-size: 13.5px; }
   .reg .chem { color: var(--muted); font-size: 12.5px; }
+  #questions { margin: 4px 0 22px; }
+  .search { opacity: .82; }
+  .search:focus-within { opacity: 1; }
+  .searchnote { font-size: 12.5px; color: var(--muted); margin: 0 0 6px; }
   #discover section { margin: 0 0 30px; }
   #discover h2 { font-size: 15px; margin: 0 0 4px; letter-spacing: .01em; }
   #discover .note { font-size: 13px; color: var(--muted); margin: 0 0 12px; max-width: 78ch; }
@@ -139,6 +143,8 @@
     <h1>Body Burden Explorer</h1>
     <p class="lede">What ToxCast's endocrine assays found for the ingredients listed on 20,610 cosmetic, sunscreen and household products from Open Beauty Facts and Open Products Facts.</p>
     <div class="caveat"><b>Hazard is not risk.</b> An assay hit means a chemical <i>can</i> act on a hormone target at some concentration in a dish. It says nothing about how much reaches a person from a product. This page has no scores and labels nothing "toxic". Research and education only, not medical advice.</div>
+    <section id="questions"></section>
+    <p class="searchnote">Or look up a specific product or chemical:</p>
     <form class="search" id="searchForm" role="search">
       <select id="mode" aria-label="Search for">
         <option value="product">Products</option>
@@ -300,6 +306,7 @@ async function search() {
     return;
   }
   $("discover").hidden = true;
+  $("questions").hidden = true;
   const like = `%${q}%`;
   if (mode === "product") {
     const res = await rows(`select product_id, product_name, brands, catalogue from products
@@ -580,11 +587,13 @@ async function showDiscover() {
       title: `${LADDER[i][1]}: ${num(r[key])} chemicals` })));
 
   const questions = await loadQuestions();
-  host.replaceChildren(
-    questions ? section("Questions people actually ask",
+  if (questions) {
+    $("questions").replaceChildren(section("Questions people actually ask",
       "Plain answers, with the evidence behind each one and what is still unknown. "
       + "Evidence summaries, not medical advice.",
-      questionCards(questions)) : null,
+      questionCards(questions)));
+  }
+  host.replaceChildren(
     el("div", { class: "stats" },
       el("div", { class: "stat" }, el("b", {}, num(stat.products)), el("span", {}, "products with an ingredient list")),
       el("div", { class: "stat" }, el("b", {}, num(stat.chemicals)), el("span", {}, "chemicals their ingredients resolve to")),
@@ -657,6 +666,8 @@ async function surpriseMe() {
 function route() {
   if (!conn) return;
   const [kind, id] = location.hash.slice(1).split("/");
+  const detailView = ["question", "product", "chemical"].includes(kind) && id;
+  $("questions").hidden = Boolean(detailView);
   if (kind === "question" && id) { $("discover").hidden = true; showQuestion(decodeURIComponent(id)); }
   else if (kind === "product" && id) { $("discover").hidden = true; showProduct(decodeURIComponent(id)); }
   else if (kind === "chemical" && id) { $("discover").hidden = true; showChemical(decodeURIComponent(id)); }

@@ -127,6 +127,56 @@
       ],
       "bottom_line": "Hormonal contraception is the largest deliberate influence on your sex hormones by a wide margin — far larger than any environmental exposure measured here — and it carries real, quantified risks and real, quantified benefits, most of them small in absolute terms and concentrated in identifiable groups. That is an argument for having the conversation with a prescriber who knows your history, not for stopping something that is working for you.",
       "not_advice": "This is a description of published evidence and of one survey, not medical advice. Do not start or stop a medication because of a website — that decision belongs with you and a clinician who knows your history."
+    },
+    {
+      "id": "microplastics",
+      "question": "What about microplastics?",
+      "headline": "They are in us. Whether they are harming us is genuinely unknown — and this project cannot measure them at all.",
+      "verdict": "none",
+      "verdict_of": "Microplastics harming human health",
+      "summary": "Microplastics have been found in human blood, placenta and artery plaque, so the presence is established. What that does to health is not. One study has linked them to cardiovascular events, and it is a long way from settling the question. This site cannot help you directly: NHANES does not measure microplastics, so nothing in this project's data speaks to them.",
+      "sections": [
+        {
+          "heading": "First, what this project can and cannot say",
+          "body": "Nothing. NHANES — the survey behind every number on this site — does not biomonitor microplastics, so there is no measurement here to analyse. Everything below comes from other people's studies, and this page says so rather than implying the project has evidence it does not have."
+        },
+        {
+          "heading": "Phthalates are not microplastics, and the difference matters",
+          "body": "This project does measure phthalates and bisphenols, and they are constantly described as 'microplastics' in headlines. They are not. They are chemical additives and building blocks that leach out of plastics and are measured as dissolved chemicals in urine. Microplastics are solid particles. The null result on this site applies to the chemicals, not to the particles — and conflating them would let this project claim to have answered a question it never looked at."
+        },
+        {
+          "heading": "They are in human bodies — that part is established",
+          "body": "Plastic particles have been quantified in human blood, and identified in placenta. Both are detection studies: they establish presence, not effect. Presence is what you would expect for particles that are in food, water, air and dust; it is not by itself evidence of harm.",
+          "citations": [
+            "leslie2022",
+            "ragusa2021"
+          ]
+        },
+        {
+          "heading": "The one human study that looks like a health signal",
+          "body": "Patients undergoing surgery for carotid artery disease had their removed plaque analysed. Those with micro- and nanoplastics detected in the plaque had a higher rate of heart attack, stroke or death over follow-up — hazard ratio 4.53 (95% CI 2.00 to 10.27). That is a striking number and it deserves to be taken seriously. It is also a single observational study in people already sick enough to need carotid surgery, it cannot separate plastic exposure from everything that travels with it, and detecting particles in plaque is not the same as showing they caused the event.",
+          "citations": [
+            "marfella2024"
+          ]
+        },
+        {
+          "heading": "How much you are exposed to, where it has been counted",
+          "body": "Bottled water is the one source with a hard recent number: roughly 2.4 × 10^5 particles per litre, about 90% of them nanoplastics — orders of magnitude more than earlier methods could see. That is a measurement of exposure, not of harm, and better instruments finding more particles is not the same as exposure rising.",
+          "citations": [
+            "qian2024"
+          ]
+        },
+        {
+          "heading": "What nobody knows, which is most of it",
+          "body": "There is no agreed way to measure a person's microplastic exposure, no established dose-response, no knowledge of which particle sizes or polymers matter, and no study showing that reducing exposure changes any health outcome. Anyone telling you confidently that microplastics are ruining your health, or that they are harmless, is ahead of the evidence in one direction or the other."
+        },
+        {
+          "heading": "What you can reasonably do while the science catches up",
+          "body": "Filtered tap water instead of bottled, not heating food in plastic containers, and less single-use plastic around food are all cheap, have other justifications, and plausibly reduce exposure. None of them has been shown to change a health outcome, and that is the honest framing: low-cost precaution, not an intervention with evidence behind it."
+        }
+      ],
+      "bottom_line": "Microplastics are a real open question, not a settled harm and not a scare. The honest position today is that we can measure them in people, we cannot yet say what they do, and this project has no data on them at all.",
+      "not_advice": "This is a summary of published evidence, not medical advice."
     }
   ],
   "citations": {
@@ -165,6 +215,22 @@
     "skovlund2016": {
       "text": "Skovlund CW et al. Association of Hormonal Contraception With Depression. JAMA Psychiatry, 2016.",
       "pmid": "27680324"
+    },
+    "leslie2022": {
+      "text": "Leslie HA et al. Discovery and quantification of plastic particle pollution in human blood. Environment International, 2022.",
+      "pmid": "35367073"
+    },
+    "ragusa2021": {
+      "text": "Ragusa A et al. Plasticenta: First evidence of microplastics in human placenta. Environment International, 2021.",
+      "pmid": "33395930"
+    },
+    "marfella2024": {
+      "text": "Marfella R et al. Microplastics and Nanoplastics in Atheromas and Cardiovascular Events. New England Journal of Medicine, 2024.",
+      "pmid": "38446676"
+    },
+    "qian2024": {
+      "text": "Qian N et al. Rapid single-particle chemical imaging of nanoplastics by SRS microscopy. PNAS, 2024.",
+      "pmid": "38190543"
     }
   }
 }

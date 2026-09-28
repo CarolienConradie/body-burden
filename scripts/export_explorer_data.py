@@ -32,6 +32,46 @@ EXPORTS = {
         select c.* from marts.dim_chemical c
         where c.dtxsid in (select distinct dtxsid from marts.mart_product_endocrine_profile)
            or c.measured_in_nhanes""",
+    # What other people have already decided about these chemicals. This is the only honest
+    # answer to "how harmful is it": not a score of ours, but the EU cosmetic-regulation annexes
+    # and California's reporting programme, each citable and each with its own meaning.
+    # A chemical can appear under several CosIng entries, so the most restrictive annex wins:
+    # II (prohibited) > III (restricted) > V (preservatives) > VI (UV filters) > IV (colorants).
+    "regulation": """
+        with cosing as (
+            select ch.dtxsid,
+                   min(case c.annex_number when 'II' then 1 when 'III' then 2 when 'V' then 3
+                                           when 'VI' then 4 when 'IV' then 5 end) as rank,
+                   max(c.maximum_concentration) as max_concentration,
+                   max(c.wording_of_conditions) as conditions,
+                   max(c.other_restrictions) as other_restrictions,
+                   max(c.sccs_opinion) as sccs_opinion,
+                   max(c.url) as cosing_url,
+                   count(*) as cosing_entries
+            from marts.dim_chemical ch
+            join staging.stg_cosing_substances c on list_contains(c.casrn_list, ch.casrn)
+            where c.annex_number is not null
+            group by 1),
+        california as (
+            select ch.dtxsid,
+                   count(distinct r.cdph_id) as cscp_products,
+                   count(distinct r.company_name) as cscp_companies,
+                   min(r.chemical_name) as cscp_chemical_name
+            from marts.dim_chemical ch
+            join staging.stg_cscp_reports r on r.casrn = ch.casrn
+            group by 1)
+        select coalesce(g.dtxsid, ca.dtxsid) as dtxsid,
+               case g.rank when 1 then 'II' when 2 then 'III' when 3 then 'V'
+                           when 4 then 'VI' when 5 then 'IV' end as eu_annex,
+               g.max_concentration, g.conditions, g.other_restrictions, g.sccs_opinion,
+               g.cosing_url, g.cosing_entries,
+               ca.cscp_products, ca.cscp_companies, ca.cscp_chemical_name
+        from cosing g
+        full outer join california ca on ca.dtxsid = g.dtxsid
+        where coalesce(g.dtxsid, ca.dtxsid) in (
+            select dtxsid from marts.dim_chemical
+            where dtxsid in (select distinct dtxsid from marts.mart_product_endocrine_profile)
+               or measured_in_nhanes)""",
     "evidence": """
         select e.* from marts.mart_chemical_endocrine_evidence e
         where e.dtxsid in (

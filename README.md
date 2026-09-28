@@ -60,10 +60,23 @@ than fudged.
 an evidence strip per endocrine family. Ingredients ToxCast never tested say so; nothing carries a
 score. Runs entirely in the browser on DuckDB-WASM over ~4.5 MB of parquet.
 
+It opens on findings rather than an empty search box: how many chemicals are both on a label here
+and measured in people, what a stricter evidence standard does to the activity counts, what the
+most-listed chemicals are, and a random product to start from. Every number is queried from the
+parquet in the browser, so nothing on the page is a typed-in claim.
+
 It also carries the human half: a panel reporting that across 180 pre-registered estimates in
 3,179 adults, none survived correction — read from the same evidence file the reports quote, so
 the page cannot drift from the analysis. A hazard browser without that panel is the misuse
 [`docs/ethics.md`](docs/ethics.md) warns about.
+
+**And it answers "how harmful is it" the only honest way: by citing whoever already decided.**
+Each chemical page shows its EU cosmetic-annex status — prohibited, restricted with a maximum
+concentration, or permitted as a colorant, preservative or UV filter — plus how many products
+have been reported to California's Safe Cosmetics Program as containing it. Those are other
+bodies' determinations with links, not a score this project invented, and the page says plainly
+that a regulation is about a use and a dose while an assay hit is about a concentration in a
+dish.
 
 ![Product page in the explorer](docs/screenshots/explorer-product.png)
 

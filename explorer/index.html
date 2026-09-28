@@ -82,6 +82,35 @@
   a { color: var(--accent); }
   footer { margin-top: 32px; font-size: 13px; color: var(--muted); max-width: 80ch; }
   @media (max-width: 640px) { h1 { font-size: 22px; } section.panel { padding: 14px; } }
+  .reg { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 18px 0; background: var(--surface); }
+  .reg h3 { font-size: 14px; margin: 0 0 8px; }
+  .reg p { margin: 6px 0; font-size: 13.5px; }
+  .reg .chem { color: var(--muted); font-size: 12.5px; }
+  #discover section { margin: 0 0 30px; }
+  #discover h2 { font-size: 15px; margin: 0 0 4px; letter-spacing: .01em; }
+  #discover .note { font-size: 13px; color: var(--muted); margin: 0 0 12px; max-width: 78ch; }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
+  .stat { flex: 1 1 150px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .stat b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 12.5px; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .chips button { all: unset; cursor: pointer; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; }
+  .chips button:hover, .chips button:focus-visible { border-color: var(--accent); }
+  .cards { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .card { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .card:hover, .card:focus-visible { border-color: var(--accent); }
+  .card .name { font-size: 14px; }
+  .card .sub { font-size: 12.5px; color: var(--muted); }
+  .ladder { display: grid; gap: 5px; }
+  .ladder .row { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: center; font-size: 12.5px; }
+  .ladder .bars { display: grid; gap: 2px; }
+  .ladder .bar { height: 7px; border-radius: 3px; min-width: 2px; }
+  .ladder .bar[data-step="0"] { background: #2b4a6b; }
+  .ladder .bar[data-step="1"] { background: #3d7ab5; }
+  .ladder .bar[data-step="2"] { background: #6aa6dd; }
+  .ladder .bar[data-step="3"] { background: #b9dcff; }
+  .ladderkey { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .ladderkey i { display: inline-block; width: 18px; height: 7px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
   #findingsPanel .num { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
   #findingsPanel p { margin: .6rem 0; }
   #findingsPanel .null { border-left: 3px solid var(--line); padding-left: .8rem; }
@@ -104,6 +133,7 @@
   </header>
 
   <main>
+    <section id="discover" hidden></section>
     <ul class="results" id="results"></ul>
     <section class="panel" id="detail" hidden></section>
     <details class="explain">
@@ -160,11 +190,11 @@ async function init() {
   const db = new duckdb.AsyncDuckDB(new duckdb.ConsoleLogger(duckdb.LogLevel.WARNING), new Worker(workerUrl));
   await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
   URL.revokeObjectURL(workerUrl);
-  for (const t of ["products", "ingredients", "chemicals", "evidence"]) {
+  for (const t of ["products", "ingredients", "chemicals", "evidence", "regulation"]) {
     await db.registerFileURL(`${t}.parquet`, DATA + `${t}.parquet`, duckdb.DuckDBDataProtocol.HTTP, false);
   }
   conn = await db.connect();
-  for (const t of ["products", "ingredients", "chemicals", "evidence"]) {
+  for (const t of ["products", "ingredients", "chemicals", "evidence", "regulation"]) {
     await conn.query(`create table ${t} as select * from '${t}.parquet'`);
   }
   const n = (await conn.query("select count(*) n from products")).toArray()[0].n;
@@ -246,7 +276,13 @@ async function search() {
   const mode = $("mode").value;
   const list = $("results");
   list.replaceChildren();
-  if (!conn || q.length < 2) return;
+  if (!conn) return;
+  if (q.length < 2) {
+    if (!location.hash) { $("detail").hidden = true; showDiscover(); }
+    $("status").textContent = "";
+    return;
+  }
+  $("discover").hidden = true;
   const like = `%${q}%`;
   if (mode === "product") {
     const res = await rows(`select product_id, product_name, brands, catalogue from products
@@ -308,6 +344,39 @@ async function showProduct(pid) {
   d.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 }
 
+const ANNEX = {
+  II: ["Prohibited in cosmetics in the EU", "Annex II of Regulation (EC) 1223/2009 lists substances that must not be used in cosmetic products."],
+  III: ["Restricted in the EU", "Annex III allows the substance only within the listed limits and conditions."],
+  IV: ["Permitted colorant, with limits", "Annex IV lists the colorants cosmetics may contain."],
+  V: ["Permitted preservative, with limits", "Annex V lists the preservatives cosmetics may contain."],
+  VI: ["Permitted UV filter, with limits", "Annex VI lists the UV filters cosmetics may contain."],
+};
+
+function regulationBlock(reg) {
+  if (!reg || (!reg.eu_annex && reg.cscp_products == null)) return null;
+  const box = el("div", { class: "reg" }, el("h3", {}, "What regulators have already said"));
+  if (reg.eu_annex) {
+    const [headline, what] = ANNEX[reg.eu_annex] ?? ["Listed in an EU cosmetic annex", ""];
+    box.append(el("p", {}, el("b", {}, `EU: ${headline}`), " — ", what,
+      reg.cosing_url ? el("a", { href: reg.cosing_url, target: "_blank", rel: "noopener" }, " CosIng entry") : ""));
+    const clean = (s) => String(s).replace(/\r\n|\r/g, " ").replace(/\s+/g, " ").trim();
+    if (reg.max_concentration) box.append(el("p", { class: "chem" }, "Maximum concentration: " + clean(reg.max_concentration)));
+    if (reg.conditions) box.append(el("p", { class: "chem" }, "Conditions: " + clean(reg.conditions).slice(0, 320)));
+    if (reg.sccs_opinion) box.append(el("p", { class: "chem" }, "SCCS opinion: " + clean(reg.sccs_opinion).slice(0, 200)));
+  }
+  if (reg.cscp_products != null) {
+    box.append(el("p", {}, el("b", {}, "California: reported under the Safe Cosmetics Program"), " — ",
+      `${Number(reg.cscp_products).toLocaleString()} products from ${Number(reg.cscp_companies).toLocaleString()} companies have been reported to California as containing it. `,
+      "Manufacturers must report cosmetics containing chemicals an authoritative body has linked to cancer or reproductive harm; the report is a disclosure, not a finding about any particular product."));
+  }
+  box.append(el("p", { class: "chem" },
+    "These are other bodies' determinations, not this project's, and they answer a different "
+    + "question from the assay evidence above: a restriction is about a use and a dose, an assay "
+    + "hit is about a concentration in a dish. Matching a product's ingredient to a regulated "
+    + "substance is this project's matcher at work, not a regulatory judgement about that product."));
+  return box;
+}
+
 async function showChemical(id) {
   const [c] = await rows("select * from chemicals where dtxsid = ?", id);
   if (!c) return;
@@ -315,6 +384,7 @@ async function showChemical(id) {
   const prods = await rows(`select p.product_id, p.product_name, p.brands from products p
     where p.product_id in (select product_id from ingredients where list_contains(dtxsids, ?)) order by p.product_name limit 60`, id);
   const [{ n }] = await rows("select count(distinct product_id) n from ingredients where list_contains(dtxsids, ?)", id);
+  const [reg] = await rows("select * from regulation where dtxsid = ?", id);
   const d = $("detail");
   d.hidden = false;
   const grid = el("div", { class: "evidence-grid" });
@@ -334,17 +404,158 @@ async function showChemical(id) {
       c.cytotox_lower_bound_um != null ? el("span", {}, `Cytotoxicity lower bound: ${fmtUM(c.cytotox_lower_bound_um)}`) : ""),
     c.measured_in_nhanes ? el("div", { class: "caveat" }, el("b", {}, "Measured in people. "), `NHANES measures this chemical or its metabolites (${c.nhanes_biomarkers}, ${c.nhanes_matrix}). Real-world exposure comes in the project's Phase 5 analysis.`) : "",
     grid,
+    regulationBlock(reg),
     el("h2", {}, `In ${Number(n).toLocaleString()} products`), plist,
   );
   d.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 }
 
 function go(kind, id) { location.hash = `${kind}/${encodeURIComponent(id)}`; }
+// --- the landing view -------------------------------------------------------------------
+// Opening on an empty search box asks the reader to already know what they are looking for.
+// Everything below is queried from the parquet at load, so nothing here is a typed-in claim.
+const LADDER = [
+  ["n_tested", "tested"], ["n_active", "any active"],
+  ["n_specific", "below cytotoxicity"], ["n_replicated", "replicated"],
+];
+
+async function showDiscover() {
+  const host = $("discover");
+  if (host.dataset.built === "1") { host.hidden = false; return; }
+  host.hidden = false;
+  host.replaceChildren(el("p", { class: "note" }, "Loading…"));
+
+  const [stat] = await rows(`select
+      (select count(*) from products) as products,
+      (select count(*) from chemicals) as chemicals,
+      (select count(*) from chemicals where measured_in_nhanes) as in_people,
+      (select count(*) from ingredients) as mentions,
+      (select count(*) from ingredients where match_confidence = 'high') as high`);
+  const common = await rows(`select c.dtxsid, c.chemical_name, c.measured_in_nhanes,
+      count(distinct i.product_id) as n_products
+    from ingredients i, unnest(i.dtxsids) as t(d)
+    join chemicals c on c.dtxsid = t.d
+    where i.match_confidence = 'high'
+    group by 1, 2, 3 order by n_products desc limit 12`);
+  const inPeople = await rows(`select c.dtxsid, c.chemical_name, c.nhanes_matrix,
+      (select count(distinct i.product_id) from ingredients i
+        where list_contains(i.dtxsids, c.dtxsid) and i.match_confidence = 'high') as n_products
+    from chemicals c where c.measured_in_nhanes
+    order by n_products desc, c.chemical_name`);
+  const ladder = await rows(`select endpoint_family,
+      count(distinct dtxsid) as n_tested,
+      count(distinct case when n_endpoints_active > 0 then dtxsid end) as n_active,
+      count(distinct case when n_endpoints_active_below_cytotox > 0 then dtxsid end) as n_specific,
+      count(distinct case when n_endpoints_specific_multi_sample > 0 then dtxsid end) as n_replicated
+    from evidence group by 1 order by n_active desc`);
+
+  const onLabel = inPeople.filter((r) => Number(r.n_products) > 0);
+  const notOnLabel = inPeople.length - onLabel.length;
+  const [regStat] = await rows(`select
+      count(*) filter (where eu_annex is not null) as with_annex,
+      count(*) filter (where eu_annex = 'II') as prohibited,
+      count(*) filter (where eu_annex = 'III') as restricted,
+      count(*) filter (where eu_annex in ('IV', 'V', 'VI')) as permitted_with_limits,
+      count(*) filter (where cscp_products is not null) as california
+    from regulation`);
+  const regulated = await rows(`select c.dtxsid, c.chemical_name, r.eu_annex, r.cscp_products,
+      count(distinct i.product_id) as n_products
+    from regulation r
+    join chemicals c on c.dtxsid = r.dtxsid
+    join ingredients i on list_contains(i.dtxsids, c.dtxsid) and i.match_confidence = 'high'
+    where r.eu_annex in ('II', 'III')
+    group by 1, 2, 3, 4 order by n_products desc limit 8`);
+  const ev = await evidenceFor([...common, ...inPeople, ...regulated].map((r) => r.dtxsid));
+  const card = (r, sub) => el("button", { class: "card", onclick: () => go("chemical", r.dtxsid) },
+    el("span", { class: "name" }, r.chemical_name || r.dtxsid),
+    el("span", { class: "sub" }, sub),
+    strip(ev[r.dtxsid]));
+  const num = (v) => Number(v).toLocaleString();
+  const section = (title, note, ...body) => el("section", {}, el("h2", {}, title),
+    note && el("p", { class: "note" }, note), ...body);
+
+  const widest = Math.max(...ladder.map((r) => Number(r.n_tested)));
+  const bars = (r) => el("div", { class: "bars" }, ...LADDER.map(([key], i) =>
+    el("div", { class: "bar", "data-step": i,
+      style: `width: ${Math.max(0.4, (Number(r[key]) / widest) * 100)}%`,
+      title: `${LADDER[i][1]}: ${num(r[key])} chemicals` })));
+
+  host.replaceChildren(
+    el("div", { class: "stats" },
+      el("div", { class: "stat" }, el("b", {}, num(stat.products)), el("span", {}, "products with an ingredient list")),
+      el("div", { class: "stat" }, el("b", {}, num(stat.chemicals)), el("span", {}, "chemicals their ingredients resolve to")),
+      el("div", { class: "stat" }, el("b", {}, num(stat.in_people)), el("span", {}, "of those also measured in people (NHANES)")),
+      el("div", { class: "stat" }, el("b", {}, Math.round((Number(stat.high) / Number(stat.mentions)) * 100) + "%"),
+        el("span", {}, `of ${num(stat.mentions)} ingredient mentions matched with high confidence`))),
+
+    section("Start somewhere",
+      "Nothing here is a ranking of products, and none of these chemicals is being called harmful.",
+      el("div", { class: "chips" },
+        ...onLabel.slice(0, 6).map((r) => el("button", { onclick: () => go("chemical", r.dtxsid) }, r.chemical_name)),
+        el("button", { onclick: () => surpriseMe() }, "Surprise me →"))),
+
+    section("Both on a label and in a body",
+      "These are the chemicals this project can follow all the way through: listed on products here, "
+      + "and measured in NHANES participants. That overlap is the only place the two halves meet - "
+      + "no person in NHANES is linked to any product.",
+      el("div", { class: "cards" }, ...onLabel.map((r) =>
+        card(r, `${num(r.n_products)} products · measured in ${r.nhanes_matrix || "NHANES"}`))),
+      notOnLabel > 0 && el("p", { class: "note", style: "margin-top: 12px" },
+        `${notOnLabel} of the ${inPeople.length} chemicals measured in NHANES never turn up on an `
+        + "ingredient list here. Phthalates and bisphenols mostly reach people from packaging, "
+        + "food contact and dust rather than from a declared ingredient - which is the point: a "
+        + "label is not an exposure.")),
+
+    section("What a stricter standard does to the evidence",
+      "Per endocrine family: chemicals tested, then those with any activity, then only those active "
+      + "below the concentration that kills the cells, then only those that replicated. Most activity "
+      + "does not survive the walk from left to right.",
+      el("div", { class: "ladder" }, ...ladder.map((r) => el("div", { class: "row" },
+        el("span", {}, r.endpoint_family.replace(/_/g, " ")), bars(r)))),
+      el("div", { class: "ladderkey" }, ...LADDER.map(([, label], i) =>
+        el("span", {}, el("i", { "data-step": i, class: "bar",
+          style: "background: " + ["#2b4a6b", "#3d7ab5", "#6aa6dd", "#b9dcff"][i] }), label)))),
+
+    section("What regulators have already decided",
+      "This project does not score anything as harmful — but other bodies have already ruled on "
+      + "many of these substances, and those rulings are citable. Of the chemicals here, "
+      + `${num(regStat.with_annex)} appear in the EU cosmetic annexes: ${num(regStat.prohibited)} `
+      + `prohibited outright, ${num(regStat.restricted)} allowed only within stated limits, and `
+      + `${num(regStat.permitted_with_limits)} permitted as colorants, preservatives or UV filters `
+      + `with maximum concentrations. ${num(regStat.california)} have been reported to `
+      + "California's Safe Cosmetics Program, which covers chemicals an authoritative body has "
+      + "linked to cancer or reproductive harm. A regulation is about a use and a dose; an assay "
+      + "hit is about a concentration in a dish. They answer different questions, and neither is "
+      + "a verdict on a product.",
+      el("div", { class: "cards" }, ...regulated.map((r) => card(r,
+        `${num(r.n_products)} products · EU Annex ${r.eu_annex}`
+        + (r.eu_annex === "II" ? " (prohibited)" : " (restricted)")
+        + (r.cscp_products != null ? ` · ${num(r.cscp_products)} reported in California` : "")))),
+      el("p", { class: "note", style: "margin-top: 10px" },
+        "A prohibited substance appearing on an ingredient list here is more likely to be this "
+        + "project's matcher linking a name to the wrong substance, an older label, or a "
+        + "different permitted use, than a product breaking the law. Check the ingredient text on "
+        + "the product page before concluding anything.")),
+
+    section("Most common in these products",
+      "Ordered by how many products list them, which is a fact about labels - not about hazard.",
+      el("div", { class: "cards" }, ...common.map((r) =>
+        card(r, `${num(r.n_products)} products${r.measured_in_nhanes ? " · measured in people" : ""}`)))),
+  );
+  host.dataset.built = "1";
+}
+
+async function surpriseMe() {
+  const [r] = await rows("select product_id from products using sample 1 rows");
+  if (r) go("product", r.product_id);
+}
+
 function route() {
   if (!conn) return;
   const [kind, id] = location.hash.slice(1).split("/");
-  if (kind === "product" && id) showProduct(decodeURIComponent(id));
-  else if (kind === "chemical" && id) showChemical(decodeURIComponent(id));
+  if (kind === "product" && id) { $("discover").hidden = true; showProduct(decodeURIComponent(id)); }
+  else if (kind === "chemical" && id) { $("discover").hidden = true; showChemical(decodeURIComponent(id)); }
+  else { $("detail").hidden = true; showDiscover(); }
 }
 window.addEventListener("hashchange", route);
 $("mode").addEventListener("change", () => { $("q").placeholder = $("mode").value === "product" ? "Product name, brand or barcode" : "Chemical, INCI name, CAS or DTXSID"; search(); });

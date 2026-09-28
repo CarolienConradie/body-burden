@@ -14,7 +14,7 @@ its median to its 75th percentile and reports standard deviations of the ln outc
 comparable but not identical.
 
 **qgcomp and BKMR agree on direction in 14 of 18 cells.**
-WQS: 7 of 36 fits available (still running).
+WQS: 36 of 36 fits available.
 
 | Mixture | Outcome | Stratum | qgcomp | BKMR (SD) | BKMR as % | Direction | BKMR top | qgcomp top |
 |---|---|---|---|---|---|---|---|---|

@@ -1,8 +1,7 @@
 # Phase 5: does measured exposure track with hormones?
 
-**Status:** M1, M3, M4, the sensitivity analyses, the thyroid arm and the sunscreen deep-dive are
-complete. M2 (WQS) is re-running after a reporting defect was found in its first run and fixed
-(C18); its section says so. **Date:** 2026-09-24.
+**Status:** complete — M1, M2, M3, M4, the sensitivity analyses, the thyroid arm and the
+sunscreen deep-dive. **Date:** 2026-09-25.
 **Evidence:** [`evidence/phase5.json`](evidence/phase5.json), written by
 `scripts/phase5_report.py` from the CSVs in `data/results/`. Every number below comes from it.
 
@@ -29,7 +28,7 @@ Three things did stand out, and all three are qualified:
 
 | What | Estimate | Why it is not a headline |
 |---|---|---|
-| Urinary mixture vs estradiol, postmenopausal women (qgcomp) | −14.6% per quartile step (−26.0 to −1.4), p = 0.032, **q = 0.064** | Estradiol is below the detection limit for 23% of this stratum (C16); does not survive correction |
+| Urinary mixture vs estradiol, postmenopausal women — all three mixture methods agree | qgcomp −14.6% (−26.0 to −1.4), WQS −11.8% (−18.7 to −4.3), BKMR −0.107 SD | Estradiol is below the LOD for 23% of this stratum (C16); none of the three can use the survey design properly; M1 puts nothing in this cell near significance |
 | Propylparaben vs total T3, women, 2011-12 | −0.96% per doubling (−1.48 to −0.44), **q = 0.029** | Survives correction, but the effect is about 1% per doubling; 1 of 240 estimates; one cycle only |
 | PFOA vs estradiol in men, 2013-14 surplus serum (S8) | +4.1% per doubling (+1.5 to +6.8), **q = 0.008** | A sensitivity analysis on a different subsample; the primary 2015-16 PFOA estimate does not agree |
 
@@ -80,11 +79,37 @@ up one quartile together.
 - The one nominal result (postmenopausal estradiol, above) has a non-linearity test of p = 0.12,
   so a straight-line mixture term is not obviously wrong there.
 
-**M2, weighted quantile sum** — re-running at the time of writing. Deviation 9 and its amendment
-cut the repeated holdouts from 100 to 10 on measured runtime, and C18 records why the first run's
-results were discarded: `gWQS` reports no p-value for a repeated-holdout fit, and the reporting
-code was reading the interval's upper bound as one. The fix derives a clearly-named
-`p_value_holdout` from the across-holdout distribution instead.
+**M2, weighted quantile sum** (`data/results/m2_wqs.csv`, 36 fits: 2 mixtures × 3 outcomes × 3
+strata × 2 directions). Deviation 9 and its amendment cut the repeated holdouts from 100 to 10 on
+measured runtime; C18 records why the first run was discarded and why the p-value here is a
+clearly-named `p_value_holdout` derived from the across-holdout distribution rather than anything
+gWQS reports.
+
+Four fits have q < 0.05, and **three facts have to travel with that number**:
+
+- **The correction barely corrects.** Benjamini-Hochberg is applied within each (outcome,
+  stratum, direction) family, and every one of those families holds exactly **two** tests
+  (urinary and serum). A q-value from a family of two is close to its p-value. These are nominal
+  results wearing a q.
+- **Half the fits point the wrong way.** A WQS index is constrained to a direction when its
+  weights are built, but the reported model is then fitted on the held-out rows *without* that
+  constraint, so its estimate can come back with the opposite sign — which is evidence against the
+  constrained direction. That happened in **18 of 36 fits**, exactly half. A mixture with a real
+  and consistent direction does not behave like that.
+- **The intervals are not design-based.** They are percentiles of the index across 10 holdouts,
+  with no clustering or stratification. M1 carries the design-based inference.
+
+**Where M2 does converge with the others.** For the **urinary mixture against estradiol in
+postmenopausal women**, both directions come back negative (−11.8%, −18.7 to −4.3 for the
+negatively-constrained index; −6.8% for the positively-constrained one), M3 gives −14.6% and M4
+gives −0.107 SD. Three methods, one direction, and M2 and M4 both put **bisphenol S** at the top
+of the mixture (WQS weight 0.15, BKMR PIP 0.49) while M3 puts 2,4-dichlorophenol first.
+
+That is the strongest mixture signal in the analysis, and it still does not clear the bar. The
+design-based single-chemical models put nothing in that cell near significance after correction,
+estradiol is below the detection limit for **23% of that stratum** (C16), and the mixture methods
+that agree are the three that cannot use the survey design properly. It is a lead for a study
+built to answer it, not a finding from this one.
 
 **M4, Bayesian kernel machine regression** (`data/results/m4_bkmr.csv`, 18 models; deviation 10:
 Gaussian predictive process with 50 knots, 10,000 iterations, 5,000 burn-in). The estimate is the

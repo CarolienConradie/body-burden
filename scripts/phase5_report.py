@@ -195,8 +195,18 @@ def main() -> None:
             "fits": len(m2),
             "holdouts": int(m2["holdouts"].max()),
             "survive_bh": int((m2["q_value"] < 0.05).sum()),
+            # A WQS index is constrained to a direction when its weights are built, but the
+            # reported model is fitted on held-out rows without that constraint, so its estimate
+            # can come back with the opposite sign. That is evidence against the constrained
+            # direction, and it is counted rather than hidden.
+            "estimates_contradicting_their_direction": int(
+                (
+                    ((m2["direction"] == "negative") & (m2["pct_difference"] > 0))
+                    | ((m2["direction"] == "positive") & (m2["pct_difference"] < 0))
+                ).sum()
+            ),
             "estimates": records(
-                m2.sort_values("p_value"),
+                m2.sort_values("p_value_holdout"),
                 [
                     "mixture",
                     "outcome",
@@ -205,7 +215,7 @@ def main() -> None:
                     "pct_difference",
                     "ci_low",
                     "ci_high",
-                    "p_value",
+                    "p_value_holdout",
                     "q_value",
                     "holdout_sd",
                     "n",

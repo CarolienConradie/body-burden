@@ -1,7 +1,7 @@
 # Phase 4: chemical identity, bioactivity evidence, product profiles, explorer
 
-**Status:** built and tested locally; waiting on two decisions (hosting, and the missing ToxCast
-pieces). **Date:** 2026-09-22.
+**Status:** built and tested. Hosting is decided (private repo, release assets); the missing
+ToxCast pieces still need a free CTX API key. **Date:** 2026-09-22.
 **Evidence:** [`evidence/phase4.json`](evidence/phase4.json), written by
 `scripts/phase4_report.py`. Every figure below comes from it.
 
@@ -113,11 +113,18 @@ pieces). **Date:** 2026-09-22.
 - **Label position is not a dose.** Ingredient lists don't give concentrations, so no
   product exposure can be derived from them.
 
-## Decisions needed
+## Decisions
 
-1. **Hosting the explorer.** GitHub Pages needs a public repo on the free plan. Make the repo
-   public, or keep it private and use the release assets only?
-2. **The missing ToxCast pieces.** Get them from either:
+1. **Hosting the explorer: decided 2026-09-25 — the repository stays private.** GitHub Pages
+   needs a public repo on the free plan, so the explorer is not deployed. It is distributed
+   instead as the marts attached to a GitHub Release (`.github/workflows/publish.yml`, run by
+   hand), and it runs locally from a clone with `make explorer-data` and any static server —
+   `python -m http.server --directory explorer`. Nothing about the explorer depends on Pages:
+   it is a single HTML file reading parquet through DuckDB-WASM.
+
+## Still open
+
+1. **The missing ToxCast pieces.** Get them from either:
    - a free **CTX API key** (email `ccte_api@epa.gov`; only the ~850 relevant chemicals
      would be queried), or
    - the **7.5 GB summary zip**. Clowder can't serve parts of it, so it must be downloaded

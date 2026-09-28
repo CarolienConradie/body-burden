@@ -143,6 +143,10 @@ All public, all free, no API key required. Verified before any pipeline code was
 | PubChem | Public domain | Synonyms, registry IDs, molar masses |
 | CDC NHANES 2011–16 | Public domain | Biomonitoring, hormones, covariates, survey design |
 
+**The explorer is not deployed anywhere.** The repository is private, and GitHub Pages needs a
+public repo on the free plan. It runs from a clone — `make explorer-data`, then serve the
+`explorer/` directory — and the marts it reads are published as GitHub Release assets.
+
 **Known gap:** the EPA CTX API needs a key requested by email, so this project has no curve-fit
 caution flags, no ER/AR pathway-model scores, no CERAPP/CoMPARA predictions, and no
 administered-equivalent doses — the last being exactly what would place lab potency next to a

@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-09-24T12:20:55+00:00",
+  "generated_at": "2026-09-25T08:58:29+00:00",
   "note": "Plan section 9: methods are compared, not ranked. Disagreement is the finding.",
   "cells": 18,
   "m3_and_m4_agree_on_direction": "14 of 18",
-  "wqs_fits_available": 7,
+  "wqs_fits_available": 36,
   "wqs_fits_expected": 36,
   "comparison": [
     {
@@ -197,6 +197,17 @@
         "scale": "% per quartile step, index constrained to this direction",
         "top_weighted": "URXMZP (0.19)"
       },
+      "m2_wqs_negative": {
+        "pct_difference": -1.564,
+        "ci": [
+          -7.279,
+          4.504
+        ],
+        "p_value_holdout": 0.6056,
+        "holdout_sd": 0.0305,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "sumDEHP (0.23)"
+      },
       "direction_agreement": "disagree"
     },
     {
@@ -225,6 +236,28 @@
         "convergence_gap_sd": 0.111,
         "top_weighted": "URXBPH (0.30)",
         "pips_discriminate": true
+      },
+      "m2_wqs_positive": {
+        "pct_difference": 3.093,
+        "ci": [
+          -10.508,
+          18.762
+        ],
+        "p_value_holdout": 0.673,
+        "holdout_sd": 0.0722,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "URXBP3 (0.29)"
+      },
+      "m2_wqs_negative": {
+        "pct_difference": 4.631,
+        "ci": [
+          -5.667,
+          16.052
+        ],
+        "p_value_holdout": 0.3918,
+        "holdout_sd": 0.0529,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "URXBPS (0.14)"
       },
       "direction_agreement": "agree"
     },
@@ -255,6 +288,28 @@
         "top_weighted": "URXBPS (0.49)",
         "pips_discriminate": true
       },
+      "m2_wqs_positive": {
+        "pct_difference": -6.765,
+        "ci": [
+          -15.402,
+          2.753
+        ],
+        "p_value_holdout": 0.1578,
+        "holdout_sd": 0.0496,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "URXCNP (0.13)"
+      },
+      "m2_wqs_negative": {
+        "pct_difference": -11.772,
+        "ci": [
+          -18.701,
+          -4.252
+        ],
+        "p_value_holdout": 0.0027,
+        "holdout_sd": 0.0417,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "URXBPS (0.15)"
+      },
       "direction_agreement": "agree"
     },
     {
@@ -283,6 +338,28 @@
         "convergence_gap_sd": 0.173,
         "top_weighted": "URXDCB (0.10)",
         "pips_discriminate": true
+      },
+      "m2_wqs_positive": {
+        "pct_difference": 3.659,
+        "ci": [
+          -0.017,
+          7.471
+        ],
+        "p_value_holdout": 0.0511,
+        "holdout_sd": 0.0184,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "URXTRS (0.17)"
+      },
+      "m2_wqs_negative": {
+        "pct_difference": 1.736,
+        "ci": [
+          -1.45,
+          5.024
+        ],
+        "p_value_holdout": 0.2891,
+        "holdout_sd": 0.0162,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "URXCOP (0.18)"
       },
       "direction_agreement": "agree"
     },
@@ -313,6 +390,28 @@
         "top_weighted": "URXBP3 (0.16)",
         "pips_discriminate": true
       },
+      "m2_wqs_positive": {
+        "pct_difference": -2.445,
+        "ci": [
+          -10.191,
+          5.969
+        ],
+        "p_value_holdout": 0.5576,
+        "holdout_sd": 0.0422,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "URXMPB (0.14)"
+      },
+      "m2_wqs_negative": {
+        "pct_difference": 4.249,
+        "ci": [
+          -5.057,
+          14.467
+        ],
+        "p_value_holdout": 0.383,
+        "holdout_sd": 0.0477,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "URXMIB (0.10)"
+      },
       "direction_agreement": "agree"
     },
     {
@@ -341,6 +440,28 @@
         "convergence_gap_sd": 0.212,
         "top_weighted": "URXCOP (0.16)",
         "pips_discriminate": true
+      },
+      "m2_wqs_positive": {
+        "pct_difference": 5.187,
+        "ci": [
+          -1.501,
+          12.328
+        ],
+        "p_value_holdout": 0.1314,
+        "holdout_sd": 0.0335,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "URXBPS (0.24)"
+      },
+      "m2_wqs_negative": {
+        "pct_difference": 0.207,
+        "ci": [
+          -3.238,
+          3.776
+        ],
+        "p_value_holdout": 0.9076,
+        "holdout_sd": 0.0179,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "URXCOP (0.18)"
       },
       "direction_agreement": "agree"
     },
@@ -371,6 +492,28 @@
         "top_weighted": "PFOS (0.06)",
         "pips_discriminate": true
       },
+      "m2_wqs_positive": {
+        "pct_difference": 2.027,
+        "ci": [
+          -1.076,
+          5.227
+        ],
+        "p_value_holdout": 0.2028,
+        "holdout_sd": 0.0158,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "PFOS (0.56)"
+      },
+      "m2_wqs_negative": {
+        "pct_difference": 0.104,
+        "ci": [
+          -3.513,
+          3.856
+        ],
+        "p_value_holdout": 0.9558,
+        "holdout_sd": 0.0188,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "LBXPFNA (0.68)"
+      },
       "direction_agreement": "disagree"
     },
     {
@@ -399,6 +542,28 @@
         "convergence_gap_sd": 0.008,
         "top_weighted": "LBXPFHS (0.71)",
         "pips_discriminate": true
+      },
+      "m2_wqs_positive": {
+        "pct_difference": 4.796,
+        "ci": [
+          1.03,
+          8.702
+        ],
+        "p_value_holdout": 0.0121,
+        "holdout_sd": 0.0187,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "LBXPFHS (0.61)"
+      },
+      "m2_wqs_negative": {
+        "pct_difference": 4.458,
+        "ci": [
+          0.989,
+          8.046
+        ],
+        "p_value_holdout": 0.0114,
+        "holdout_sd": 0.0172,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "PFOA (0.40)"
       },
       "direction_agreement": "agree"
     },
@@ -429,6 +594,28 @@
         "top_weighted": "PFOA (0.56)",
         "pips_discriminate": true
       },
+      "m2_wqs_positive": {
+        "pct_difference": 3.156,
+        "ci": [
+          -2.896,
+          9.584
+        ],
+        "p_value_holdout": 0.3138,
+        "holdout_sd": 0.0308,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "PFOA (0.51)"
+      },
+      "m2_wqs_negative": {
+        "pct_difference": 2.258,
+        "ci": [
+          -3.774,
+          8.668
+        ],
+        "p_value_holdout": 0.4716,
+        "holdout_sd": 0.031,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "LBXPFNA (0.46)"
+      },
       "direction_agreement": "agree"
     },
     {
@@ -457,6 +644,28 @@
         "convergence_gap_sd": 0.053,
         "top_weighted": "LBXPFHS (0.60)",
         "pips_discriminate": false
+      },
+      "m2_wqs_positive": {
+        "pct_difference": -2.215,
+        "ci": [
+          -4.516,
+          0.141
+        ],
+        "p_value_holdout": 0.0652,
+        "holdout_sd": 0.0121,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "PFOS (0.42)"
+      },
+      "m2_wqs_negative": {
+        "pct_difference": -1.647,
+        "ci": [
+          -3.824,
+          0.579
+        ],
+        "p_value_holdout": 0.1458,
+        "holdout_sd": 0.0114,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "LBXPFHS (0.47)"
       },
       "direction_agreement": "disagree"
     },
@@ -487,6 +696,28 @@
         "top_weighted": "PFOA (0.95)",
         "pips_discriminate": true
       },
+      "m2_wqs_positive": {
+        "pct_difference": -7.411,
+        "ci": [
+          -16.17,
+          2.262
+        ],
+        "p_value_holdout": 0.1288,
+        "holdout_sd": 0.0507,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "LBXPFHS (0.57)"
+      },
+      "m2_wqs_negative": {
+        "pct_difference": -10.131,
+        "ci": [
+          -19.586,
+          0.436
+        ],
+        "p_value_holdout": 0.0597,
+        "holdout_sd": 0.0567,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "PFOA (0.52)"
+      },
       "direction_agreement": "agree"
     },
     {
@@ -515,6 +746,28 @@
         "convergence_gap_sd": 0.012,
         "top_weighted": "LBXPFNA (0.33)",
         "pips_discriminate": true
+      },
+      "m2_wqs_positive": {
+        "pct_difference": 1.719,
+        "ci": [
+          -5.734,
+          9.761
+        ],
+        "p_value_holdout": 0.6606,
+        "holdout_sd": 0.0388,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "LBXPFNA (0.43)"
+      },
+      "m2_wqs_negative": {
+        "pct_difference": 5.55,
+        "ci": [
+          -0.668,
+          12.157
+        ],
+        "p_value_holdout": 0.0812,
+        "holdout_sd": 0.031,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "LBXPFHS (0.36)"
       },
       "direction_agreement": "agree"
     },
@@ -545,6 +798,28 @@
         "top_weighted": "PFOS (0.58)",
         "pips_discriminate": false
       },
+      "m2_wqs_positive": {
+        "pct_difference": -0.813,
+        "ci": [
+          -4.699,
+          3.231
+        ],
+        "p_value_holdout": 0.6888,
+        "holdout_sd": 0.0204,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "PFOS (0.50)"
+      },
+      "m2_wqs_negative": {
+        "pct_difference": -0.872,
+        "ci": [
+          -4.613,
+          3.015
+        ],
+        "p_value_holdout": 0.6553,
+        "holdout_sd": 0.0196,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "LBXPFNA (0.41)"
+      },
       "direction_agreement": "agree"
     },
     {
@@ -574,6 +849,28 @@
         "top_weighted": "PFOS (0.26)",
         "pips_discriminate": true
       },
+      "m2_wqs_positive": {
+        "pct_difference": -0.585,
+        "ci": [
+          -7.221,
+          6.525
+        ],
+        "p_value_holdout": 0.8677,
+        "holdout_sd": 0.0352,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "LBXPFNA (0.43)"
+      },
+      "m2_wqs_negative": {
+        "pct_difference": -0.326,
+        "ci": [
+          -5.139,
+          4.732
+        ],
+        "p_value_holdout": 0.8972,
+        "holdout_sd": 0.0253,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "LBXPFHS (0.39)"
+      },
       "direction_agreement": "agree"
     },
     {
@@ -602,6 +899,28 @@
         "convergence_gap_sd": 0.018,
         "top_weighted": "LBXPFNA (0.15)",
         "pips_discriminate": true
+      },
+      "m2_wqs_positive": {
+        "pct_difference": -3.266,
+        "ci": [
+          -6.349,
+          -0.081
+        ],
+        "p_value_holdout": 0.0445,
+        "holdout_sd": 0.0165,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "PFOS (0.31)"
+      },
+      "m2_wqs_negative": {
+        "pct_difference": -1.415,
+        "ci": [
+          -6.48,
+          3.923
+        ],
+        "p_value_holdout": 0.5963,
+        "holdout_sd": 0.0269,
+        "scale": "% per quartile step, index constrained to this direction",
+        "top_weighted": "PFOA (0.48)"
       },
       "direction_agreement": "agree"
     }

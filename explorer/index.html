@@ -677,7 +677,19 @@ window.addEventListener("hashchange", route);
 $("mode").addEventListener("change", () => { $("q").placeholder = $("mode").value === "product" ? "Product name, brand or barcode" : "Chemical, INCI name, CAS or DTXSID"; search(); });
 let t; $("q").addEventListener("input", () => { clearTimeout(t); t = setTimeout(search, 200); });
 $("searchForm").addEventListener("submit", (e) => { e.preventDefault(); search(); });
-init().catch((e) => { $("status").textContent = "The database didn't load: " + e.message + ". Reload to try again."; console.error(e); });
+// The parquet this page reads is built by the pipeline and is deliberately not in the repository,
+// so a fresh clone lands here. Say which command fixes it rather than just reporting a failure.
+init().catch(async (e) => {
+  console.error(e);
+  const missing = await fetch(DATA + "manifest.json", { cache: "no-store" })
+    .then((r) => !r.ok)
+    .catch(() => true);
+  $("status").replaceChildren(missing
+    ? el("span", {}, "No data yet. This page reads parquet built by the pipeline, which is not "
+        + "checked into the repository. Run ", el("code", {}, "make explorer-data"),
+      " (after ", el("code", {}, "make all"), ") and reload.")
+    : el("span", {}, "The database didn't load: " + e.message + ". Reload to try again."));
+});
 </script>
 </body>
 </html>

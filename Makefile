@@ -126,6 +126,19 @@ analysis-slow:      ## M2 (hours) and M4 (hours); run them when you have the tim
 phase5-evidence:    ## collect every result into docs/evidence/phase5.json
 	$(PY) scripts/phase5_report.py
 
+figures:            ## report figures, drawn from the result files
+	$(PY) scripts/make_figures.py
+
+compare:            ## mixture methods side by side (plan section 9)
+	$(PY) scripts/compare_methods.py
+
+contraception:      ## exploratory: what a contraceptive does to hormones, as a yardstick
+	$(PY) scripts/contraception_flags.py
+	Rscript r/contraception.R
+
+explorer: explorer-data  ## build the explorer's data and serve it on :8765
+	$(PY) explorer/serve.py
+
 # One command from raw data to every artefact except the two multi-hour mixture models,
 # which have their own target (analysis-slow) because they take hours, not minutes.
 all: ingest dbt resolution marts evidence explorer-data nhanes-analytic detection

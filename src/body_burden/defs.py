@@ -70,11 +70,19 @@ def _open_facts_asset(name: str, source_key: str) -> dg.AssetsDefinition:
         url = sources()["product_catalogues"][source_key]["url"]
         with PoliteClient() as client:
             path = open_facts.download_dump(url, LANDING_DIR / name, client)
-        df = contracts.OpenFactsProducts.validate(open_facts.read_dump(path), lazy=True)
+        raw = open_facts.read_dump(path)
+        # Read before validation: pandera returns a frame without the reader's attrs.
+        rejected_lines = int(raw.attrs.get("rejected_lines", 0))
+        column_sources = dict(raw.attrs.get("column_sources", {}))
+        df = contracts.OpenFactsProducts.validate(raw, lazy=True)
         result = write_parquet(df, raw_path(name, "products", {"snapshot_date": snapshot}))
         return dg.MaterializeResult(
             metadata=_meta(
-                [result], with_ingredients=int(df["ingredients_text"].notna().sum()), url=url
+                [result],
+                with_ingredients=int(df["ingredients_text"].notna().sum()),
+                url=url,
+                rejected_lines=rejected_lines,
+                column_sources=dg.MetadataValue.json(column_sources),
             )
         )
 

@@ -29,7 +29,7 @@ babel==2.18.0
     # via agate
 backoff==2.2.1
     # via gql
-certifi==2026.7.22
+certifi==2026.10.23
     # via
     #   httpcore
     #   httpx
@@ -113,7 +113,7 @@ duckdb==1.5.5
     #   dbt-duckdb
 et-xmlfile==2.0.0
     # via openpyxl
-filelock==3.32.7
+filelock==4.2.12
     # via
     #   dagster
     #   python-discovery
@@ -124,7 +124,7 @@ fsspec==2026.9.0
     # via universal-pathlib
 gitdb==4.0.12
     # via gitpython
-gitpython==3.1.62
+gitpython==3.2.1
     # via dagster-dbt
 gql==4.0.0
     # via dagster-graphql
@@ -214,9 +214,9 @@ metricflow==0.213.0
     # via dbt-core
 more-itertools==10.8.0
     # via metricflow
-msgpack==1.2.2
+msgpack==1.2.4
     # via mashumaro
-multidict==6.9.0
+multidict==7.2.1
     # via yarl
 mypy==2.3.1
     # via body-burden (pyproject.toml)
@@ -239,7 +239,7 @@ numpy==2.5.3
     #   pandera
 openpyxl==3.1.5
     # via body-burden (pyproject.toml)
-opentelemetry-api==1.44.0
+opentelemetry-api==1.45.2
     # via
     #   dbt-common
     #   dbt-core
@@ -255,6 +255,7 @@ packaging==26.3
     #   matplotlib
     #   pandera
     #   pytest
+    #   virtualenv
 pandas==3.0.6
     # via
     #   body-burden (pyproject.toml)
@@ -272,7 +273,7 @@ pathspec==1.0.4
     #   dbt-common
     #   dbt-core
     #   mypy
-pillow==12.3.0
+pillow==13.0.0
     # via matplotlib
 platformdirs==4.11.11
     # via
@@ -476,7 +477,7 @@ uvicorn==0.53.0
     # via dagster-webserver
 uvloop==0.22.1 ; platform_python_implementation != 'PyPy' and sys_platform != 'cygwin' and sys_platform != 'win32'
     # via uvicorn
-virtualenv==21.9.0
+virtualenv==21.15.9
     # via pre-commit
 watchdog==6.0.0
     # via dagster

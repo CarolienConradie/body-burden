@@ -69,7 +69,39 @@ def top_weighted(weights: pd.DataFrame | None, keys: dict[str, str], column: str
     return f"{best['variable']} ({best[column]:.2f})"
 
 
-def write_markdown(payload: dict[str, Any]) -> Path:
+def wqs_signs(positive: float, negative: float) -> str:
+    """What a cell's two WQS fits say about direction.
+
+    WQS builds one index whose weights push the outcome up and one that pushes it down, then
+    refits each on held-out rows without that constraint, so either can come back with either
+    sign. Only when both come back with the same sign does WQS point anywhere.
+    """
+    if positive > 0 and negative > 0:
+        return "both positive"
+    if positive < 0 and negative < 0:
+        return "both negative"
+    if positive >= 0 >= negative:
+        return "split: each follows its constraint"
+    return "split: both against their constraint"
+
+
+def wqs_summary(cells: list[dict[str, Any]]) -> dict[str, str]:
+    """How often WQS has a direction at all, and how often that direction matches qgcomp."""
+    fitted = [c for c in cells if "wqs_signs" in c]
+    directed = [c for c in fitted if c["wqs_signs"].startswith("both")]
+    matching = [
+        c
+        for c in directed
+        if np.sign(c["m2_wqs_positive"]["pct_difference"])
+        == np.sign(c["m3_qgcomp"]["pct_difference"])
+    ]
+    return {
+        "wqs_both_directions_same_sign": f"{len(directed)} of {len(fitted)}",
+        "wqs_same_sign_agrees_with_qgcomp": f"{len(matching)} of {len(directed)}",
+    }
+
+
+def render_markdown(payload: dict[str, Any]) -> str:
     """The same comparison a person can read, next to the JSON a script can."""
     lines = [
         "# Mixture methods compared",
@@ -146,6 +178,43 @@ def write_markdown(payload: dict[str, Any]) -> Path:
             " that the mixture effect is too small for these data to sign.",
         ]
 
+    fitted = [c for c in payload["comparison"] if "wqs_signs" in c]
+    if fitted:
+        lines += [
+            "",
+            "## WQS, fitted in both directions",
+            "",
+            "WQS fits two indices per cell: one whose weights are chosen to push the outcome up",
+            "(the positive index) and one chosen to push it down (the negative index). Each is",
+            "then refitted on held-out rows without that constraint, so either estimate can come",
+            "back with either sign. A cell where both come back with the same sign is evidence for",
+            "that direction; a cell where each follows its own constraint carries no direction at",
+            "all. That is why WQS has no vote in the qgcomp and BKMR agreement above: one WQS fit",
+            "is not a direction, two that agree are, and they are counted here instead",
+            "(clarification C19).",
+            "",
+            "**Both WQS indices share a sign in "
+            f"{payload['wqs_both_directions_same_sign']} cells**; where they do, that sign"
+            f" matches qgcomp in {payload['wqs_same_sign_agrees_with_qgcomp']}.",
+            "",
+            "| Mixture | Outcome | Stratum | WQS positive index | WQS negative index "
+            "| WQS direction | qgcomp | Top weight, positive | Top weight, negative |",
+            "|---|---|---|---|---|---|---|---|---|",
+        ]
+        for cell in fitted:
+            plus, minus = cell["m2_wqs_positive"], cell["m2_wqs_negative"]
+            lines.append(
+                f"| {cell['mixture']} | {cell['outcome']} | {cell['stratum']} "
+                f"| {plus['pct_difference']:+.1f}% | {minus['pct_difference']:+.1f}% "
+                f"| {cell['wqs_signs']} | {cell['m3_qgcomp']['pct_difference']:+.1f}% "
+                f"| {plus['top_weighted'] or '-'} | {minus['top_weighted'] or '-'} |"
+            )
+        lines += [
+            "",
+            "WQS intervals are percentiles across 10 held-out splits (deviation 9), with no",
+            "clustering or stratification: the least design-aware of the three methods.",
+        ]
+
     lines += [
         "",
         "⚠ marks a BKMR model whose chain did not settle (first and second halves of the",
@@ -158,8 +227,12 @@ def write_markdown(payload: dict[str, Any]) -> Path:
         "design-based single-chemical models (M1) carry the inference.",
         "",
     ]
+    return "\n".join(lines)
+
+
+def write_markdown(payload: dict[str, Any]) -> Path:
     path = ROOT / "docs" / "method_comparison.md"
-    path.write_text("\n".join(lines))
+    path.write_text(render_markdown(payload))
     return path
 
 
@@ -232,8 +305,15 @@ def main() -> None:
                     ),
                 }
 
-        # Direction agreement across the methods that ran, on their own scales. A WQS index is
-        # constrained to a direction by construction, so it cannot vote.
+        if {"m2_wqs_positive", "m2_wqs_negative"} <= cell.keys():
+            cell["wqs_signs"] = wqs_signs(
+                cell["m2_wqs_positive"]["pct_difference"],
+                cell["m2_wqs_negative"]["pct_difference"],
+            )
+
+        # Direction agreement between qgcomp and BKMR, on their own scales. WQS does not vote
+        # here: each of its two fits has its weights chosen to point one way, so a single fit's
+        # sign is not a direction. Whether its two fits agree is reported separately (C19).
         directions = [
             np.sign(cell["m3_qgcomp"]["pct_difference"]),
             *([np.sign(cell["m4_bkmr"]["estimate_sd"])] if "m4_bkmr" in cell else []),
@@ -254,6 +334,7 @@ def main() -> None:
         "m3_and_m4_agree_on_direction": f"{agree} of {comparable}",
         "wqs_fits_available": 0 if m2 is None else len(m2),
         "wqs_fits_expected": 36,
+        **wqs_summary(cells),
         "comparison": cells,
     }
     out = ROOT / "docs" / "evidence" / "method_comparison.json"

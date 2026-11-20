@@ -46,6 +46,43 @@ WQS: 36 of 36 fits available.
 
 No method is promoted to break the tie. Where they disagree, the honest summary is that the mixture effect is too small for these data to sign.
 
+## WQS, fitted in both directions
+
+WQS fits two indices per cell: one whose weights are chosen to push the outcome up
+(the positive index) and one chosen to push it down (the negative index). Each is
+then refitted on held-out rows without that constraint, so either estimate can come
+back with either sign. A cell where both come back with the same sign is evidence for
+that direction; a cell where each follows its own constraint carries no direction at
+all. That is why WQS has no vote in the qgcomp and BKMR agreement above: one WQS fit
+is not a direction, two that agree are, and they are counted here instead
+(clarification C19).
+
+**Both WQS indices share a sign in 14 of 18 cells**; where they do, that sign matches qgcomp in 11 of 14.
+
+| Mixture | Outcome | Stratum | WQS positive index | WQS negative index | WQS direction | qgcomp | Top weight, positive | Top weight, negative |
+|---|---|---|---|---|---|---|---|---|
+| urinary | ln_TT | men | -0.8% | +2.5% | split: both against their constraint | -0.4% | URXCNP (0.12) | URXMIB (0.13) |
+| urinary | ln_TT | premenopausal | +6.6% | -1.5% | split: each follows its constraint | +10.7% | URXTRS (0.16) | URXCOP (0.16) |
+| urinary | ln_TT | postmenopausal | -3.4% | -16.7% | both negative | -10.8% | URXBPS (0.19) | URXMIB (0.24) |
+| urinary | ln_E2 | men | +0.5% | -1.6% | split: each follows its constraint | -2.0% | URXMZP (0.19) | sumDEHP (0.23) |
+| urinary | ln_E2 | premenopausal | +3.1% | +4.6% | both positive | +8.5% | URXBP3 (0.29) | URXBPS (0.14) |
+| urinary | ln_E2 | postmenopausal | -6.8% | -11.8% | both negative | -14.6% | URXCNP (0.13) | URXBPS (0.15) |
+| urinary | ln_SHBG | men | +3.7% | +1.7% | both positive | +3.2% | URXTRS (0.17) | URXCOP (0.18) |
+| urinary | ln_SHBG | premenopausal | -2.4% | +4.2% | split: both against their constraint | +3.1% | URXMPB (0.14) | URXMIB (0.10) |
+| urinary | ln_SHBG | postmenopausal | +5.2% | +0.2% | both positive | -7.5% | URXBPS (0.24) | URXCOP (0.18) |
+| serum | ln_TT | men | +2.0% | +0.1% | both positive | +1.6% | PFOS (0.56) | LBXPFNA (0.68) |
+| serum | ln_TT | premenopausal | +4.8% | +4.5% | both positive | +4.5% | LBXPFHS (0.61) | PFOA (0.40) |
+| serum | ln_TT | postmenopausal | +3.2% | +2.3% | both positive | +4.0% | PFOA (0.51) | LBXPFNA (0.46) |
+| serum | ln_E2 | men | -2.2% | -1.6% | both negative | -0.7% | PFOS (0.42) | LBXPFHS (0.47) |
+| serum | ln_E2 | premenopausal | -7.4% | -10.1% | both negative | -11.9% | LBXPFHS (0.57) | PFOA (0.52) |
+| serum | ln_E2 | postmenopausal | +1.7% | +5.5% | both positive | +2.2% | LBXPFNA (0.43) | LBXPFHS (0.36) |
+| serum | ln_SHBG | men | -0.8% | -0.9% | both negative | +0.4% | PFOS (0.50) | LBXPFNA (0.41) |
+| serum | ln_SHBG | premenopausal | -0.6% | -0.3% | both negative | +5.8% | LBXPFNA (0.43) | LBXPFHS (0.39) |
+| serum | ln_SHBG | postmenopausal | -3.3% | -1.4% | both negative | -2.4% | PFOS (0.31) | PFOA (0.48) |
+
+WQS intervals are percentiles across 10 held-out splits (deviation 9), with no
+clustering or stratification: the least design-aware of the three methods.
+
 ⚠ marks a BKMR model whose chain did not settle (first and second halves of the
 post-burn-in chain differ by more than half a posterior SD) or whose posterior inclusion
 probabilities put every chemical above 0.5, which means the selection is not selecting.

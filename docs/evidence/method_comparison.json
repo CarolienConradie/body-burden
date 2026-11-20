@@ -1,10 +1,12 @@
 {
-  "generated_at": "2026-09-25T08:58:29+00:00",
+  "generated_at": "2026-11-20T13:24:58+00:00",
   "note": "Plan section 9: methods are compared, not ranked. Disagreement is the finding.",
   "cells": 18,
   "m3_and_m4_agree_on_direction": "14 of 18",
   "wqs_fits_available": 36,
   "wqs_fits_expected": 36,
+  "wqs_both_directions_same_sign": "14 of 18",
+  "wqs_same_sign_agrees_with_qgcomp": "11 of 14",
   "comparison": [
     {
       "mixture": "urinary",
@@ -55,6 +57,7 @@
         "scale": "% per quartile step, index constrained to this direction",
         "top_weighted": "URXMIB (0.13)"
       },
+      "wqs_signs": "split: both against their constraint",
       "direction_agreement": "disagree"
     },
     {
@@ -106,6 +109,7 @@
         "scale": "% per quartile step, index constrained to this direction",
         "top_weighted": "URXCOP (0.16)"
       },
+      "wqs_signs": "split: each follows its constraint",
       "direction_agreement": "agree"
     },
     {
@@ -157,6 +161,7 @@
         "scale": "% per quartile step, index constrained to this direction",
         "top_weighted": "URXMIB (0.24)"
       },
+      "wqs_signs": "both negative",
       "direction_agreement": "agree"
     },
     {
@@ -208,6 +213,7 @@
         "scale": "% per quartile step, index constrained to this direction",
         "top_weighted": "sumDEHP (0.23)"
       },
+      "wqs_signs": "split: each follows its constraint",
       "direction_agreement": "disagree"
     },
     {
@@ -259,6 +265,7 @@
         "scale": "% per quartile step, index constrained to this direction",
         "top_weighted": "URXBPS (0.14)"
       },
+      "wqs_signs": "both positive",
       "direction_agreement": "agree"
     },
     {
@@ -310,6 +317,7 @@
         "scale": "% per quartile step, index constrained to this direction",
         "top_weighted": "URXBPS (0.15)"
       },
+      "wqs_signs": "both negative",
       "direction_agreement": "agree"
     },
     {
@@ -361,6 +369,7 @@
         "scale": "% per quartile step, index constrained to this direction",
         "top_weighted": "URXCOP (0.18)"
       },
+      "wqs_signs": "both positive",
       "direction_agreement": "agree"
     },
     {
@@ -412,6 +421,7 @@
         "scale": "% per quartile step, index constrained to this direction",
         "top_weighted": "URXMIB (0.10)"
       },
+      "wqs_signs": "split: both against their constraint",
       "direction_agreement": "agree"
     },
     {
@@ -463,6 +473,7 @@
         "scale": "% per quartile step, index constrained to this direction",
         "top_weighted": "URXCOP (0.18)"
       },
+      "wqs_signs": "both positive",
       "direction_agreement": "agree"
     },
     {
@@ -514,6 +525,7 @@
         "scale": "% per quartile step, index constrained to this direction",
         "top_weighted": "LBXPFNA (0.68)"
       },
+      "wqs_signs": "both positive",
       "direction_agreement": "disagree"
     },
     {
@@ -565,6 +577,7 @@
         "scale": "% per quartile step, index constrained to this direction",
         "top_weighted": "PFOA (0.40)"
       },
+      "wqs_signs": "both positive",
       "direction_agreement": "agree"
     },
     {
@@ -616,6 +629,7 @@
         "scale": "% per quartile step, index constrained to this direction",
         "top_weighted": "LBXPFNA (0.46)"
       },
+      "wqs_signs": "both positive",
       "direction_agreement": "agree"
     },
     {
@@ -667,6 +681,7 @@
         "scale": "% per quartile step, index constrained to this direction",
         "top_weighted": "LBXPFHS (0.47)"
       },
+      "wqs_signs": "both negative",
       "direction_agreement": "disagree"
     },
     {
@@ -718,6 +733,7 @@
         "scale": "% per quartile step, index constrained to this direction",
         "top_weighted": "PFOA (0.52)"
       },
+      "wqs_signs": "both negative",
       "direction_agreement": "agree"
     },
     {
@@ -769,6 +785,7 @@
         "scale": "% per quartile step, index constrained to this direction",
         "top_weighted": "LBXPFHS (0.36)"
       },
+      "wqs_signs": "both positive",
       "direction_agreement": "agree"
     },
     {
@@ -820,6 +837,7 @@
         "scale": "% per quartile step, index constrained to this direction",
         "top_weighted": "LBXPFNA (0.41)"
       },
+      "wqs_signs": "both negative",
       "direction_agreement": "agree"
     },
     {
@@ -871,6 +889,7 @@
         "scale": "% per quartile step, index constrained to this direction",
         "top_weighted": "LBXPFHS (0.39)"
       },
+      "wqs_signs": "both negative",
       "direction_agreement": "agree"
     },
     {
@@ -922,6 +941,7 @@
         "scale": "% per quartile step, index constrained to this direction",
         "top_weighted": "PFOA (0.48)"
       },
+      "wqs_signs": "both negative",
       "direction_agreement": "agree"
     }
   ]

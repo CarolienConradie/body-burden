@@ -335,6 +335,33 @@ inside [0, 1], intervals that bracket their own estimate, q-values never below t
 positive sample sizes, and finite effect sizes. It was verified against the discarded file - it
 fails on it, and passes on the current results.
 
+**C19. How WQS enters the mixture-method comparison (§9), and its multiplicity family.**
+2026-11-20. Decided after every result was known. It changes how results are presented, not any
+estimate, interval or q-value.
+
+**What the plan said.** §9: "M2–M4 are compared on direction, magnitude and top-weighted
+chemicals." The comparison first published (`docs/method_comparison.md`, 2026-09-24) showed
+qgcomp and BKMR only. The WQS figures were computed into `method_comparison.json` but never
+rendered, while the README described the comparison as covering all three methods. An audit on
+2026-11-20 found the gap.
+
+**What is decided.**
+
+- WQS now appears in the comparison with both of its fits per cell: magnitude (% per quartile
+  step), the top-weighted chemical of each index, and whether the two fits share a sign.
+- **WQS does not vote in the qgcomp–BKMR direction count.** Each WQS index has its weights chosen
+  to point one way, and the reported estimate is refitted on held-out rows without that
+  constraint, so a single fit's sign is not a direction. Two fits that share a sign are, and that
+  is counted separately: 14 of 18 cells, and where they do, the sign matches qgcomp in 11 of 14
+  (`docs/evidence/method_comparison.json`). The code previously said WQS "cannot vote" because it
+  is "constrained to a direction by construction". That was inaccurate — 18 of 36 fits come back
+  against their constraint — and the comment now gives the reason above.
+- **Multiplicity.** The plan's multiplicity rule is written for M1. M2's q-values were computed
+  within each (outcome, stratum, direction) family, and every such family holds exactly two tests
+  (urinary and serum), so a WQS q-value is at most twice its p-value. This is the choice in the
+  analysis that most flatters a result, which is why it is recorded here. `phase5_report.md`
+  already says so, and the four WQS fits with q < 0.05 are to be read as nominal.
+
 **Exploratory addendum 1. The contraception comparison.** Added 2026-09-28, **outside the
 pre-registered plan and deliberately not part of its results.**
 

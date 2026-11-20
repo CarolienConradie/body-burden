@@ -139,7 +139,7 @@ before anyone looks at outcomes.
 | dagster 1.13.23 + dagster-dbt 0.29.23 | ✅ PyPI | Apache-2 | |
 | pandera 0.33.1 | ✅ PyPI | MIT | Chosen over Great Expectations: lighter, typed, pytest-friendly |
 | samplics 0.6.1 | ✅ PyPI | MIT | Python survey-weighted estimation |
-| gWQS 3.0.5, qgcomp 2.19.5, bkmr 0.2.2, survey 4.5 | ✅ CRAN | GPL | No maintained Python ports. **R is not installed on this Mac** |
+| gWQS 3.0.5, qgcomp 2.19.5, bkmr 0.2.2, survey 4.5 | ✅ CRAN | GPL | No maintained Python ports. **R is not installed on this Mac** (as of this report; R 4.6.1 was installed for Phase 5) |
 | rpy2 3.6.8 | ✅ PyPI | GPL-2 | Bridge to R |
 | Hosting | GitHub Releases (parquet), GitHub Pages (dbt docs + DuckDB-WASM explorer) | free | Cloudflare R2 appears to need a payment method on file (community reports from 2026), so we **won't use R2** under the free-only rule |
 

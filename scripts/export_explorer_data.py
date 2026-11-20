@@ -1,8 +1,8 @@
 """Export the explorer's data: small parquet files built from the marts.
 
 Evidence stays at chemical level (joined in the browser), so nothing is repeated per
-product. Output goes to explorer/data/, which is git-ignored and published as a release
-asset instead.
+product. Output goes to explorer/data/, which is git-ignored; publish.yml can attach it to a
+GitHub Release.
 
     BODY_BURDEN_DATA=$PWD/data .venv/bin/python scripts/export_explorer_data.py
 """

@@ -2,9 +2,21 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any
 
-from scripts.compare_methods import render_markdown, wqs_signs, wqs_summary
+import pandas as pd
+import pytest
+from scripts.compare_methods import (
+    build_payload,
+    render_markdown,
+    top_weighted,
+    wqs_signs,
+    wqs_summary,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def wqs(pct: float, top: str) -> dict[str, Any]:
@@ -93,3 +105,45 @@ def test_rendered_comparison_still_shows_qgcomp_and_bkmr() -> None:
     md = render_markdown(payload())
     assert "qgcomp and BKMR agree on direction in 3 of 3 cells" in md
     assert "PFOA (0.56)" in md
+
+
+# --- top_weighted and the published file -------------------------------------------------------
+
+
+def weights() -> pd.DataFrame:
+    return pd.DataFrame(
+        [
+            {"mixture": "serum", "stratum": "men", "variable": "PFOS", "weight": 0.30},
+            {"mixture": "serum", "stratum": "men", "variable": "PFOA", "weight": 0.45},
+            {"mixture": "serum", "stratum": "men", "variable": "PFNA", "weight": 0.45},
+            {"mixture": "serum", "stratum": "women", "variable": "PFHxS", "weight": 0.90},
+            {"mixture": "serum", "stratum": "men", "variable": "PFDA", "weight": float("nan")},
+        ]
+    )
+
+
+def test_top_weight_is_taken_within_the_cell() -> None:
+    # PFHxS has the largest weight overall, but in another stratum.
+    assert (
+        top_weighted(weights(), {"mixture": "serum", "stratum": "men"}, "weight") == "PFOA (0.45)"
+    )
+
+
+def test_top_weight_tie_goes_to_the_first_row_and_nan_is_ignored() -> None:
+    assert top_weighted(weights(), {"stratum": "men"}, "weight") == "PFOA (0.45)"
+
+
+def test_no_weights_means_no_top_chemical() -> None:
+    assert top_weighted(None, {"stratum": "men"}, "weight") is None
+    assert top_weighted(weights(), {"stratum": "nobody"}, "weight") is None
+
+
+def test_rebuilding_from_the_real_results_reproduces_the_published_file() -> None:
+    """Local only: the results it reads are git-ignored. In CI this skips."""
+    if not (ROOT / "data" / "results" / "m3_qgcomp.csv").exists():
+        pytest.skip("no results here: run `make analysis`")
+    published = json.loads((ROOT / "docs" / "evidence" / "method_comparison.json").read_text())
+    rebuilt = json.loads(json.dumps(build_payload()))
+    published.pop("generated_at")
+    rebuilt.pop("generated_at")
+    assert json.dumps(rebuilt, sort_keys=True) == json.dumps(published, sort_keys=True)

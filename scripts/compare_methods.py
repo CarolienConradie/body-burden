@@ -63,9 +63,10 @@ def top_weighted(weights: pd.DataFrame | None, keys: dict[str, str], column: str
     for key, value in keys.items():
         if key in rows:
             rows = rows[rows[key] == value]
-    if rows.empty:
+    values = rows[column].to_numpy(dtype=float)
+    if rows.empty or np.isnan(values).all():
         return None
-    best = rows.loc[rows[column].idxmax()]
+    best = rows.iloc[int(np.nanargmax(values))]  # first maximum, NaN ignored, as idxmax does
     return f"{best['variable']} ({best[column]:.2f})"
 
 
@@ -236,7 +237,8 @@ def write_markdown(payload: dict[str, Any]) -> Path:
     return path
 
 
-def main() -> None:
+def build_payload() -> dict[str, Any]:
+    """The whole comparison, from the result files. Writes nothing."""
     m3 = read("m3_qgcomp.csv")
     m4 = read("m4_bkmr.csv")
     if m3 is None or m4 is None:
@@ -337,11 +339,17 @@ def main() -> None:
         **wqs_summary(cells),
         "comparison": cells,
     }
+    return payload
+
+
+def main() -> None:
+    payload = build_payload()
     out = ROOT / "docs" / "evidence" / "method_comparison.json"
     out.write_text(json.dumps(payload, indent=2) + "\n")
     write_markdown(payload)
     print(
-        f"wrote {out.relative_to(ROOT)}: {agree} of {comparable} cells agree on direction, "
+        f"wrote {out.relative_to(ROOT)}: {payload['m3_and_m4_agree_on_direction']} cells agree"
+        " on direction, "
         f"{payload['wqs_fits_available']} of 36 WQS fits available"
     )
 

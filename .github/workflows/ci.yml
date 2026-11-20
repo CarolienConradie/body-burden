@@ -1,10 +1,14 @@
-# Quality gate on every push and PR; the full rebuild from raw data runs on main.
+# Quality gate on every push and PR; the full rebuild from raw data runs on main when a push
+# touches the pipeline, and on demand.
 name: ci
 
 on:
   push:
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -14,9 +18,14 @@ jobs:
   quality:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ hashFiles('requirements.lock', 'Makefile') }}
+          restore-keys: uv-${{ runner.os }}-
       - name: Install pinned environment
         run: |
           python -m venv .venv
@@ -35,8 +44,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
       - run: python -m pip install -q uv
       - run: uv tool run pip-audit@2.10.1 -r requirements.lock --disable-pip --no-deps
@@ -47,23 +56,55 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: r-lib/actions/setup-r@v2
         with: {r-version: "4.6.1"}
       - uses: r-lib/actions/setup-renv@v2
         with: {working-directory: r}
       - run: make r-test
 
+  changes:
+    # The rebuild takes 35-58 minutes. A push that touches only docs, tests, the explorer page
+    # or the gold labels cannot change what it builds, so it skips the rebuild. Anything that
+    # isn't a plain push to an existing commit (a new branch, a force-push, a manual run)
+    # rebuilds.
+    runs-on: ubuntu-latest
+    outputs:
+      pipeline: ${{ steps.diff.outputs.pipeline }}
+    steps:
+      - uses: actions/checkout@v7
+        with: {fetch-depth: 0}
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" != "push" ] || [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "pipeline=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$BEFORE" "$AFTER" | grep -qE '^(src/|dbt/|config/|scripts/|r/|Makefile$|requirements\.lock$|pyproject\.toml$|\.github/workflows/ci\.yml$)'; then
+            echo "pipeline=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "pipeline=false" >> "$GITHUB_OUTPUT"
+          fi
+
   rebuild:
     # Rebuild everything from public raw data: download -> contracts -> dbt build + tests.
-    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
-    needs: quality
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.ref == 'refs/heads/main' && needs.changes.outputs.pipeline == 'true')
+    needs: [quality, changes]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ hashFiles('requirements.lock', 'Makefile') }}
+          restore-keys: uv-${{ runner.os }}-
       - name: Install pinned environment
         run: |
           python -m venv .venv
@@ -80,7 +121,7 @@ jobs:
       - uses: r-lib/actions/setup-renv@v2
         with: {working-directory: r}
       - run: make validate
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: evidence-and-dbt-docs
           path: |

@@ -13,7 +13,8 @@ $(DAGSTER_HOME):
 	mkdir -p $@
 
 .PHONY: setup embedding lock dbt-manifest lint typecheck test check ingest ingest-nhanes ingest-static ingest-snapshots dbt evidence all docs clean \
-	resolution marts explorer-data parser-check gold-verify resolve-dev freeze-matcher resolve-test
+	resolution marts explorer-data parser-check gold-verify resolve-dev freeze-matcher resolve-test \
+	r-test validate
 
 setup:
 	python3.12 -m venv .venv
@@ -106,6 +107,9 @@ nhanes-analytic: $(MANIFEST) | $(DAGSTER_HOME)   ## build the analytic tables (p
 
 detection: nhanes-analytic   ## detection rates -> modelling tiers, fixed BEFORE any outcome model
 	$(PY) scripts/exposure_detection.py
+
+r-test:             ## unit checks on the R helpers every model uses (needs no data)
+	Rscript r/test_helpers.R
 
 validate:           ## known-answer checks on the survey pipeline
 	Rscript r/validate.R

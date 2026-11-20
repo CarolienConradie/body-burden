@@ -19,7 +19,7 @@ from typing import Any
 import dagster as dg
 import pandas as pd
 
-from body_burden.ingest.pubchem import PubChem
+from body_burden.ingest.pubchem_properties import PubChemProperties
 from body_burden.nhanes import analytic
 from body_burden.resolution.assets import derived_path, read_warehouse
 from body_burden.storage import write_parquet
@@ -96,7 +96,7 @@ def merge(frames: list[pd.DataFrame]) -> pd.DataFrame:
 
 def dehp_molar_masses() -> dict[str, dict[str, Any]]:
     """Molar masses come from PubChem, not from constants typed into this file."""
-    pubchem = PubChem()
+    pubchem = PubChemProperties()
     names = {
         "URXMHP": "mono(2-ethylhexyl) phthalate",
         "URXMHH": "mono(2-ethyl-5-hydroxyhexyl) phthalate",

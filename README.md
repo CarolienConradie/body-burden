@@ -31,7 +31,10 @@ active below cytotoxicity, and replicated](docs/figures/evidence-shrinkage.png)
 **2. Measured exposure does not track with sex hormones.** Across **180 pre-registered estimates**
 (3 hormones × 3 strata × 20 exposures) in 3,179 adults, **none survives correction for multiple
 testing**. Ten are nominally significant against **nine expected by chance**; the smallest
-q-value is 0.22. Quantile g-computation agrees: 0 of 18 mixture models survive.
+q-value is 0.22. Quantile g-computation agrees: 0 of 18 mixture models survive. Weighted quantile
+sums put 4 of 36 fits under q = 0.05, but each of those corrections covers only two tests, so they
+are nominal results, and half of all WQS fits come back pointing against the direction they were
+built for ([why that matters](docs/phase5_report.md#the-models)).
 
 ![180 pre-registered estimates with confidence intervals, nearly all crossing zero](docs/figures/m1-intervals.png)
 

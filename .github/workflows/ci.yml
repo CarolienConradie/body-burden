@@ -29,6 +29,18 @@ jobs:
       - name: dbt project parses
         run: cd dbt && ../.venv/bin/dbt parse --profiles-dir .
 
+  audit:
+    # Known advisories in the pinned Python dependencies. A separate job, so a newly
+    # published advisory flags the run without blocking the rebuild.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python -m pip install -q uv
+      - run: uv tool run pip-audit@2.10.1 -r requirements.lock --disable-pip --no-deps
+
   r-checks:
     # The helpers every model depends on, run against the pinned R library. Needs no data, so
     # it runs on every push; the known-answer checks need the rebuilt data and run in rebuild.

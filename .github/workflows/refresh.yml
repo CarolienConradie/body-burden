@@ -1,6 +1,7 @@
 # Weekly refresh of the snapshot sources (Open Beauty/Products Facts, CosIng).
 # Mondays 04:00 UTC: weekly is enough for slowly changing catalogues and keeps load on
-# volunteer-run servers low. Publishing marts to GitHub Releases is added once marts exist.
+# volunteer-run servers low. It is also the canary: the November 2026 dump format change was
+# caught here. Publishing is a separate, manual workflow (publish.yml).
 name: refresh
 
 on:
@@ -8,23 +9,39 @@ on:
     - cron: "0 4 * * 1"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
 jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ hashFiles('requirements.lock', 'Makefile') }}
+          restore-keys: uv-${{ runner.os }}-
       - name: Install pinned environment
         run: |
           python -m venv .venv
           .venv/bin/pip install -q uv
           .venv/bin/uv pip sync requirements.lock --python .venv/bin/python
           .venv/bin/uv pip install -e . --no-deps --python .venv/bin/python
+      # Without this the matcher runs with no embedding stage, unlike the frozen configuration
+      # the published numbers came from, and only Dagster's run metadata would say so.
+      - name: Embedding stage (CPU-only PyTorch)
+        run: make embedding
       - name: Rebuild from raw
         run: make all
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: refresh-evidence-${{ github.run_id }}
           path: docs/evidence/

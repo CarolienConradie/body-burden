@@ -139,6 +139,14 @@ make this exact but serves them through an interactive viewer with no stable dat
 - **M2 and M4 were cut for compute** (deviations 9 and 10): WQS to 10 repeated holdouts, BKMR to a
   50-knot predictive process and 10,000 iterations. Both cuts push toward finding nothing, so
   their nulls are the weakest evidence here.
+- **Three BKMR chains did not settle.** The diagnostic is the gap between the first and second
+  halves of the post-burn-in chain, in posterior SDs; above 0.5 the estimate depends on which half
+  you read. Urinary mixture vs estradiol in men: **1.70 SD**. Serum PFAS vs estradiol in
+  premenopausal women: 0.81 SD, and this is one of BKMR's two intervals that exclude zero.
+  Urinary mixture vs testosterone in postmenopausal women: 0.71 SD. In a fourth model (urinary,
+  testosterone, men) every chemical has PIP above 0.5, so its variable selection is not
+  selecting. BKMR also has no multiplicity correction. 10,000 iterations was not enough for these
+  models, which deviation 10 predicted.
 - **Estradiol is below the detection limit for 23% of postmenopausal women** (C16), which makes
   ln-scale estimates in that stratum fragile; sensitivity S2 re-fits with multiple imputation.
 
@@ -146,7 +154,9 @@ make this exact but serves them through an interactive viewer with no stable dat
 
 Across 180 pre-registered primary estimates, **none survives multiple-testing correction**; 10 are
 nominally significant against 9 expected by chance, and the smallest q-value is 0.22. Quantile
-g-computation agrees (0 of 18). The null is stable across nine of ten sensitivity analyses — the
+g-computation agrees (0 of 18). WQS puts 4 of 36 fits under q = 0.05, but each correction family
+holds two tests and 18 of 36 fits point against the direction they were built for, so those are
+nominal results (C19). The null is stable across nine of ten sensitivity analyses — the
 exception being that **dropping the survey weights manufactures findings**, which is a lesson
 about method, not a discovery about chemicals.
 

@@ -37,13 +37,17 @@ jobs:
           mkdir -p release
           cp explorer/data/*.parquet explorer/data/manifest.json release/
           cp docs/evidence/phase4.json docs/evidence/resolution_test.json release/
+          # The terms the data carries travel with it (ODbL requires the notice).
+          cp DATA_LICENSE.md LICENSE release/
       - name: Create release with the marts attached
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${{ inputs.tag }}" release/* \
             --title "Data ${{ inputs.tag }}" \
-            --notes "Marts built from public raw data by commit ${{ github.sha }}. Hazard evidence, not risk; research and education, not medical advice."
+            --notes "Marts built from public raw data by commit ${{ github.sha }}. Hazard evidence, not risk; research and education, not medical advice.
+
+          Licences: products.parquet and ingredients.parquet are derived from Open Beauty Facts and Open Products Facts and are made available under the Open Database License (ODbL 1.0); their contents are under DbCL 1.0. CosIng data: (c) European Union, CC BY 4.0. ToxCast invitrodb v4.3: CC0. PubChem and NHANES: US Government works. California Safe Cosmetics Program data: no licence stated, attributed to the California Department of Public Health. Full terms per file: DATA_LICENSE.md. Code: MIT (LICENSE)."
       - uses: actions/upload-pages-artifact@v3
         if: ${{ !github.event.repository.private }}
         with: {path: explorer}

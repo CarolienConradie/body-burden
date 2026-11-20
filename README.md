@@ -188,6 +188,12 @@ real-world dose. Documented rather than worked around.
 | [Mixture methods compared](docs/method_comparison.md) | qgcomp vs BKMR vs WQS on direction, magnitude and top-weighted chemicals |
 | Phase reports | [1 sources](docs/phase1_source_verification.md) · [2 ingestion](docs/phase2_report.md) · [3 entity resolution](docs/phase3_report.md) · [4 bioactivity](docs/phase4_report.md) · [5 epidemiology](docs/phase5_report.md) |
 
+## Licence
+
+Code: MIT ([`LICENSE`](LICENSE)). Data built from the sources above keeps their terms: the
+product-derived files are ODbL 1.0, CosIng requires attribution under CC BY 4.0, and CSCP states
+no licence. [`DATA_LICENSE.md`](DATA_LICENSE.md) lists each file and what it carries.
+
 ## What I would do differently
 
 - **Cost a model before pre-registering it.** BKMR at the pre-registered 20,000 iterations

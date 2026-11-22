@@ -125,7 +125,12 @@ make all     # public raw data -> contracts -> dbt -> resolution -> marts -> det
 make check   # ruff, mypy --strict, pytest
 ```
 
-The survey analysis needs R (see [`r/install.R`](r/install.R) for the pinned environment):
+The survey analysis needs R 4.6.1 and the library pinned in `r/renv.lock` (restore it with
+`renv::restore()` from `r/`; [`r/install.R`](r/install.R) shows how it was built). On Linux, renv
+builds some packages from source and needs their system libraries first (Ubuntu:
+`sudo apt-get install libfontconfig-dev libfreetype-dev libharfbuzz-dev libfribidi-dev libpng-dev
+libxml2-dev libuv1-dev zlib1g-dev`), exactly as CI does in
+[`.github/actions/setup-r-env`](.github/actions/setup-r-env/action.yml):
 
 ```bash
 make r-test          # checks on the R helpers every model uses (no data needed)

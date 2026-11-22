@@ -57,10 +57,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      - uses: r-lib/actions/setup-r@v2
-        with: {r-version: "4.6.1"}
-      - uses: r-lib/actions/setup-renv@v2
-        with: {working-directory: r}
+      - uses: ./.github/actions/setup-r-env
       - run: make r-test
 
   changes:
@@ -82,7 +79,7 @@ jobs:
         run: |
           if [ "$EVENT" != "push" ] || [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
             echo "pipeline=true" >> "$GITHUB_OUTPUT"
-          elif git diff --name-only "$BEFORE" "$AFTER" | grep -qE '^(src/|dbt/|config/|scripts/|r/|Makefile$|requirements\.lock$|pyproject\.toml$|\.github/workflows/ci\.yml$)'; then
+          elif git diff --name-only "$BEFORE" "$AFTER" | grep -qE '^(src/|dbt/|config/|scripts/|r/|Makefile$|requirements\.lock$|pyproject\.toml$|\.github/workflows/ci\.yml$|\.github/actions/)'; then
             echo "pipeline=true" >> "$GITHUB_OUTPUT"
           else
             echo "pipeline=false" >> "$GITHUB_OUTPUT"
@@ -116,10 +113,7 @@ jobs:
       - run: make all
       - run: make docs
       # Known-answer checks on the survey pipeline, against the data this job just rebuilt.
-      - uses: r-lib/actions/setup-r@v2
-        with: {r-version: "4.6.1"}
-      - uses: r-lib/actions/setup-renv@v2
-        with: {working-directory: r}
+      - uses: ./.github/actions/setup-r-env
       - run: make validate
       - uses: actions/upload-artifact@v7
         with:

@@ -393,3 +393,47 @@ partly from periods, which a contraceptive changes.
 had been examined, which is exactly what the pre-registration exists to prevent, so it must not be
 read as a pre-registered finding. Its purpose is calibration for a lay reader, and the explorer
 presents it that way.
+
+## Addendum: what this study could have detected (post-hoc, 2026-11-23)
+
+**This is a post-hoc analysis, labelled as plan §13 requires. It is not part of the
+pre-registered results, and it changes none of them.**
+
+The plan says a null is reported as a finding with the same prominence as a non-null one (§2,
+§13). It does not say how a reader should size that null, and without a number the honest answer
+to "so there is no effect?" is "we could not tell you either way". This addendum supplies the
+number.
+
+**What it is.** For every primary estimate, the smallest effect that model would have rejected
+80% of the time — computed in `r/mde.R` from the standard error and design degrees of freedom the
+models already wrote, at two thresholds: the nominal α = 0.05 a single test faces, and the
+Benjamini–Hochberg rung α = q/k an estimate has to clear when it is the only signal in its family
+of k. It fits nothing and reads no estimate, so it cannot disagree with the results it annotates.
+
+**What it is deliberately not.** Post-hoc ("observed") power, which is a function of the observed
+effect and adds nothing to the p-value already reported. The minimum detectable effect is a
+property of the design, computed before looking at β.
+
+**What it found.** Across the 180 pre-registered primary estimates, the median detectable effect
+is **6.9% per doubling** at the corrected threshold (4.6% nominal). It is not evenly spread:
+
+| Arm | Median detectable effect | What its null means |
+|---|---|---|
+| Urinary, men (n ≈ 1,500) | **3.2%** | Effects above ~3% per doubling are ruled out |
+| Urinary, post- and premenopausal women | 6.8–7.9% | Moderate effects ruled out |
+| Serum PFAS, men | 7.5% | Moderate effects ruled out |
+| Serum PFAS, women (n ≈ 300–360) | **18.3–18.9%** | Rules out almost nothing |
+
+**None of the 180 estimates was large enough that its own model would have found it 80% of the
+time.** The largest, PFNA against estradiol in premenopausal women (−13.1%, q = 0.22) — described
+in the Phase 5 report as the most interesting thing in the analysis — sits below even the bare
+significance threshold for that cell (20.1%), and that model had **17% power** to detect an effect
+of the size it reported.
+
+**What it costs to say.** The thresholds inherit deviation 8: they use the design degrees of
+freedom, like every p-value and interval in this project, which is anti-conservative. The true
+detectable effects are therefore a little **larger** than the ones reported here, which flatters
+the study. Said plainly rather than buried: this addendum is, if anything, generous to the null.
+
+**Why it is recorded here rather than in the plan.** It was specified after the outcome data had
+been examined. It makes no new claim about any chemical; it bounds the claims already made.

@@ -74,6 +74,53 @@ null_result <- percent_difference(null_fit, "log2(URXBP3)")
 check("a beta near zero gives an interval spanning zero and a large p",
       null_result$ci_low < 0 && null_result$ci_high > 0 && null_result$p_value > 0.5)
 
+# --- what this study could have detected -----------------------------------------------------
+# The round-trip check: feed the computed MDE back into the power function it was solved from.
+# If the arithmetic is right, a true effect of exactly that size is rejected with exactly the
+# requested probability.
+power_at <- function(beta, se, df, alpha = 0.05) {
+  crit <- qt(1 - alpha / 2, df)
+  ncp <- beta / se
+  pt(-crit, df, ncp) + pt(crit, df, ncp, lower.tail = FALSE)
+}
+
+for (case in list(list(se = 0.01, df = 30), list(se = 0.05, df = 15), list(se = 0.2, df = 6))) {
+  mde <- minimum_detectable_effect(case$se, case$df)
+  check(sprintf("an effect of exactly the MDE is found 80%% of the time (se=%g, df=%d)",
+                case$se, case$df),
+        abs(power_at(mde, case$se, case$df, 0.05) - 0.80) < 1e-6)
+}
+check("90% power needs a larger effect than 80%",
+      minimum_detectable_effect(0.01, 30, power = 0.90) >
+        minimum_detectable_effect(0.01, 30, power = 0.80))
+check("a stricter alpha needs a larger effect",
+      minimum_detectable_effect(0.01, 30, alpha = 0.0025) >
+        minimum_detectable_effect(0.01, 30, alpha = 0.05))
+check("the detectable effect scales with the standard error",
+      abs(minimum_detectable_effect(0.02, 30) - 2 * minimum_detectable_effect(0.01, 30)) < 1e-9)
+check("fewer degrees of freedom need a larger effect",
+      minimum_detectable_effect(0.01, 6) > minimum_detectable_effect(0.01, 30))
+
+# The usual (t_alpha + t_power) * se approximation should be close, and optimistic (smaller).
+approximation <- (qt(0.975, 6) + qt(0.80, 6)) * 0.05
+exact <- minimum_detectable_effect(0.05, 6)
+check("the exact solve is a little larger than the textbook approximation at low df",
+      exact > approximation && (exact - approximation) / exact < 0.10)
+
+check("the helper is vectorised over estimates and their degrees of freedom",
+      identical(length(minimum_detectable_effect(c(0.01, 0.02, 0.03), c(30, 30, 15))), 3L))
+check("an unusable standard error or degrees of freedom gives NA, not a number",
+      all(is.na(minimum_detectable_effect(c(NA, 0.01, 0.01), c(30, NA, 0)))))
+
+check("the percent scale is the same transform the estimates use",
+      abs(mde_percent(0.01, 30) - ((exp(minimum_detectable_effect(0.01, 30)) - 1) * 100)) < 1e-12)
+
+# The BH rung an estimate must clear when nothing else in its family is significant.
+check("BH at q=0.05 in a family of 20 demands p <= 0.0025",
+      abs(bh_threshold(0.05, 20) - 0.0025) < 1e-12)
+check("a family of one is just the nominal level",
+      abs(bh_threshold(0.05, 1) - 0.05) < 1e-12)
+
 # --- detection tiers -------------------------------------------------------------------------
 urinary <- exposures_for("urinary_2013_16")
 check("the exposure list is read from the committed detection file",

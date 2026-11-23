@@ -240,6 +240,13 @@ async function showFindings() {
   try {
     const f = await (await fetch(DATA + "findings.json", { cache: "no-store" })).json();
     const num = (v) => `<span class="num">${Number(v).toLocaleString()}</span>`;
+    // One decimal is enough for prose; the result files keep the precision.
+    const round1 = (v) => Math.round(Number(v) * 10) / 10;
+    // Strata are stored as "men" / "premenopausal" / "postmenopausal"; only the first reads as
+    // a group of people on its own.
+    const group = (matrix, stratum) =>
+      `${matrix === "urine" ? "urinary" : "serum"} chemicals, ` +
+      `${stratum === "men" ? "men" : stratum + " women"}`;
     target.innerHTML = `
       <p class="null">In NHANES, ${num(f.participants)} US adults had both their chemical
       exposure and their sex hormones measured. Across ${num(f.estimates)} pre-registered
@@ -253,6 +260,18 @@ async function showFindings() {
       a poor measure of long-run exposure, which biases such a study toward finding nothing.
       ${num(f.validation_checks)} known-answer checks on the survey pipeline passed
       (${f.validation_failed} failed), so the null is not simply a broken analysis.</p>
+      ${f.mde_best_pct === undefined ? "" : `<p class="null"><b>How big a null?</b> A null only
+      rules something out if the study could have seen it. In the best-powered group
+      (${group(f.mde_best_matrix, f.mde_best_stratum)}) these models could have detected a
+      ${num(round1(f.mde_best_pct))}% difference per doubling of exposure and did not, so larger
+      effects are ruled out there. In the weakest
+      (${group(f.mde_worst_matrix, f.mde_worst_stratum)}) the figure is
+      ${num(round1(f.mde_worst_pct))}%, which rules out very little: those estimates are
+      consistent with a real effect and with none.
+      ${f.mde_powered === 0
+        ? `None of the ${num(f.mde_estimates)} estimates was`
+        : `${num(f.mde_powered)} of the ${num(f.mde_estimates)} ${f.mde_powered === 1 ? "was" : "were"}`}
+      large enough for its own model to have found it 80% of the time.</p>`}
       <p>Exposure itself is real and uneven: urinary benzophenone-3, the sunscreen filter, had a
       median of ${num(f.bp3_median_ng_ml)} ng/mL across ${num(f.bp3_n)} people aged 6 and over,
       and ${num(f.bp3_p95_ng_ml)} ng/mL at the 95th percentile. Being measurable is not the same

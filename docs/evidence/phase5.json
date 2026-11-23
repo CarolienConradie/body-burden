@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-09-25T08:58:28+00:00",
+  "generated_at": "2026-11-23T10:39:36+00:00",
   "samples": {
     "hormone_urinary_2013_16": 3179,
     "hormone_serum_2015_16": 1537,
@@ -427,6 +427,141 @@
         "p_value": 0.8994,
         "q_value": 0.8994,
         "nonlinearity_p": 0.911
+      }
+    ]
+  },
+  "minimum_detectable_effect": {
+    "power": 0.8,
+    "estimates": 660,
+    "note": "Minimum detectable effect per doubling of exposure, at 80% power. Computed from each model's standard error and design degrees of freedom, not from its estimate: this is a property of the design, not post-hoc power. The corrected threshold is BH q/k, the rung an estimate must clear when it is the only signal in its family of k.",
+    "median_nominal_pct": 2.15,
+    "median_corrected_pct": 3.29,
+    "hormone_arm_median_corrected_pct": 6.95,
+    "powered_for_observed_effect": 1,
+    "powered_for_observed_effect_by_arm": {
+      "hormones": 0,
+      "thyroid": 1
+    },
+    "hormone_arm_estimates": 180,
+    "best_powered_cell": {
+      "arm": "thyroid",
+      "matrix": "urine",
+      "stratum": "men",
+      "median_corrected_pct": 2.52
+    },
+    "worst_powered_cell": {
+      "arm": "hormones",
+      "matrix": "serum",
+      "stratum": "premenopausal",
+      "median_corrected_pct": 18.87
+    },
+    "by_cell": [
+      {
+        "arm": "thyroid",
+        "matrix": "urine",
+        "stratum": "men",
+        "median_corrected_pct": 2.52
+      },
+      {
+        "arm": "thyroid",
+        "matrix": "urine",
+        "stratum": "women",
+        "median_corrected_pct": 2.6
+      },
+      {
+        "arm": "hormones",
+        "matrix": "urine",
+        "stratum": "men",
+        "median_corrected_pct": 3.19
+      },
+      {
+        "arm": "thyroid",
+        "matrix": "serum",
+        "stratum": "men",
+        "median_corrected_pct": 3.66
+      },
+      {
+        "arm": "thyroid",
+        "matrix": "serum",
+        "stratum": "women",
+        "median_corrected_pct": 3.79
+      },
+      {
+        "arm": "hormones",
+        "matrix": "urine",
+        "stratum": "postmenopausal",
+        "median_corrected_pct": 6.78
+      },
+      {
+        "arm": "hormones",
+        "matrix": "serum",
+        "stratum": "men",
+        "median_corrected_pct": 7.5
+      },
+      {
+        "arm": "hormones",
+        "matrix": "urine",
+        "stratum": "premenopausal",
+        "median_corrected_pct": 7.9
+      },
+      {
+        "arm": "hormones",
+        "matrix": "serum",
+        "stratum": "postmenopausal",
+        "median_corrected_pct": 18.27
+      },
+      {
+        "arm": "hormones",
+        "matrix": "serum",
+        "stratum": "premenopausal",
+        "median_corrected_pct": 18.87
+      }
+    ],
+    "largest_observed": [
+      {
+        "outcome": "ln_E2",
+        "stratum": "premenopausal",
+        "analyte": "PFNA",
+        "observed_abs_pct": 13.0955,
+        "detection_floor_pct": 20.0558,
+        "mde_corrected_pct": 25.9162,
+        "powered_for_observed": false
+      },
+      {
+        "outcome": "ln_E2",
+        "stratum": "premenopausal",
+        "analyte": "BPA",
+        "observed_abs_pct": 10.7476,
+        "detection_floor_pct": 14.9,
+        "mde_corrected_pct": 19.2679,
+        "powered_for_observed": false
+      },
+      {
+        "outcome": "ln_E2",
+        "stratum": "premenopausal",
+        "analyte": "PFOA (n + Sb)",
+        "observed_abs_pct": 7.8426,
+        "detection_floor_pct": 37.6858,
+        "mde_corrected_pct": 49.6592,
+        "powered_for_observed": false
+      },
+      {
+        "outcome": "ln_TT",
+        "stratum": "postmenopausal",
+        "analyte": "PFOA (n + Sb)",
+        "observed_abs_pct": 7.6499,
+        "detection_floor_pct": 10.3235,
+        "mde_corrected_pct": 13.1862,
+        "powered_for_observed": false
+      },
+      {
+        "outcome": "ln_SHBG",
+        "stratum": "premenopausal",
+        "analyte": "PFOA (n + Sb)",
+        "observed_abs_pct": 6.5618,
+        "detection_floor_pct": 18.1334,
+        "mde_corrected_pct": 23.3796,
+        "powered_for_observed": false
       }
     ]
   },

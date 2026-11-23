@@ -206,3 +206,48 @@ apply_dilution <- function(df, method) {
   }
   df
 }
+
+# --- what this study could have detected -----------------------------------------------------
+# A null result is only informative if the study could have found the effect it is ruling out.
+# These helpers answer "how large would the effect have had to be for this model to find it",
+# which is a property of the standard error and the degrees of freedom -- NOT of the estimate.
+#
+# This is deliberately not post-hoc ("observed") power. Observed power is a function of the
+# observed effect and adds nothing to the p-value. The minimum detectable effect is computed from
+# the SE alone, before looking at beta, and answers a different and answerable question.
+#
+# Both use the DESIGN degrees of freedom, like every p-value and interval in this project
+# (deviation 8). That convention is anti-conservative, so these thresholds are if anything
+# optimistic: the true detectable effect is a little larger than reported here.
+
+# The two-sided alpha an estimate has to clear to survive Benjamini-Hochberg at level q, when it
+# is the ONLY signal in a family of k tests. BH rejects p(i) <= i*q/k, so the smallest rung
+# (i = 1) is q/k. That is the relevant rung for a null result: nothing else in the family is
+# holding the threshold up.
+bh_threshold <- function(q, k) q / k
+
+# The smallest |beta| a two-sided t-test with this SE and df would reject at `alpha` with
+# probability `power`. Solved exactly against the noncentral t rather than using the usual
+# (t_alpha + t_power) * se approximation, which is a few per cent optimistic at low df -- and df
+# is low here by construction.
+minimum_detectable_effect <- function(se, df, alpha = 0.05, power = 0.80) {
+  vapply(seq_along(se), function(i) {
+    s <- se[[i]]
+    d <- if (length(df) == 1L) df else df[[i]]
+    if (is.na(s) || is.na(d) || s <= 0 || d <= 0) return(NA_real_)
+    crit <- qt(1 - alpha / 2, d)
+    # Power of a two-sided test when the true standardised effect is ncp.
+    achieved <- function(ncp) pt(-crit, d, ncp) + pt(crit, d, ncp, lower.tail = FALSE)
+    # The approximation brackets the answer from below; widen until it brackets from above too.
+    upper <- (crit + qt(power, d)) / 1  # in SE units
+    while (achieved(upper) < power && upper < 1e4) upper <- upper * 2
+    if (achieved(upper) < power) return(NA_real_)
+    ncp <- uniroot(function(x) achieved(x) - power, c(0, upper), tol = 1e-10)$root
+    ncp * s
+  }, numeric(1))
+}
+
+# The same thing on the reporting scale: % difference per doubling of exposure.
+mde_percent <- function(se, df, alpha = 0.05, power = 0.80) {
+  (exp(minimum_detectable_effect(se, df, alpha, power)) - 1) * 100
+}

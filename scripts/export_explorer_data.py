@@ -148,6 +148,23 @@ def human_findings(
         extra["biggest_pct"] = round(float(biggest["pct_difference"]), 1)
         extra["biggest_q"] = round(float(biggest["q_value"]), 2)
 
+    # What the null rules out. Without this the panel says "none survived" and a reader cannot
+    # tell whether that means "no effect" or "this study could not have seen one".
+    mde = phase5.get("minimum_detectable_effect")
+    if mde is not None:
+        hormone_cells = [c for c in mde["by_cell"] if c["arm"] == "hormones"]
+        best, worst = hormone_cells[0], hormone_cells[-1]
+        extra["mde_best_pct"] = best["median_corrected_pct"]
+        extra["mde_best_stratum"] = best["stratum"]
+        extra["mde_best_matrix"] = best["matrix"]
+        extra["mde_worst_pct"] = worst["median_corrected_pct"]
+        extra["mde_worst_stratum"] = worst["stratum"]
+        extra["mde_worst_matrix"] = worst["matrix"]
+        # The hormone arm's own count. The overall total includes the thyroid arm, whose one
+        # powered estimate has nothing to do with the sex hormones this panel is about.
+        extra["mde_powered"] = mde["powered_for_observed_effect_by_arm"].get("hormones", 0)
+        extra["mde_estimates"] = mde["hormone_arm_estimates"]
+
     return {
         **extra,
         "participants": phase5["samples"]["hormone_urinary_2013_16"],

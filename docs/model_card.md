@@ -149,11 +149,20 @@ make this exact but serves them through an interactive viewer with no stable dat
   models, which deviation 10 predicted.
 - **Estradiol is below the detection limit for 23% of postmenopausal women** (C16), which makes
   ln-scale estimates in that stratum fragile; sensitivity S2 re-fits with multiple imputation.
+- **Half the grid is underpowered, and the halves are not interchangeable.** The smallest effect
+  each model could detect 80% of the time, at its own correction threshold, ranges from **3.2% per
+  doubling** (urinary, men, n ≈ 1,500) to **18.9%** (serum PFAS, premenopausal women, n ≈ 295).
+  A null from the first is an upper bound; a null from the second rules out almost nothing. No
+  estimate in either arm was large enough that its own model was powered to find it. Quoting the
+  overall "0 of 180" without this split overstates what the serum arm established — see the
+  [post-hoc addendum](analysis_plan_deviations.md#addendum-what-this-study-could-have-detected-post-hoc-2026-11-23).
 
 ## Results, stated at the right strength
 
 Across 180 pre-registered primary estimates, **none survives multiple-testing correction**; 10 are
-nominally significant against 9 expected by chance, and the smallest q-value is 0.22. Quantile
+nominally significant against 9 expected by chance, and the smallest q-value is 0.22. None of the
+180 was large enough that its own model would have detected it 80% of the time, so the nominal
+hits are what chance looks like rather than signals that narrowly missed. Quantile
 g-computation agrees (0 of 18). WQS puts 4 of 36 fits under q = 0.05, but each correction family
 holds two tests and 18 of 36 fits point against the direction they were built for, so those are
 nominal results (C19). The null is stable across nine of ten sensitivity analyses — the

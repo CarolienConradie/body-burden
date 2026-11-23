@@ -24,6 +24,12 @@ That is the finding, not a failure to find one. It was pre-registered as a possi
 (`docs/analysis_plan.md` §13), and the pipeline that produced it passes eight known-answer checks
 that would have caught a broken survey design.
 
+**How big a null?** In men's urinary models this analysis could have detected a **3.2% difference
+per doubling** of exposure and did not, so effects above that are ruled out. In the serum PFAS
+arm in women the detectable effect is about **19%**, so those estimates rule out very little. The
+[detectable-effect analysis](#what-could-this-study-have-found) gives the bound for every cell;
+it is what separates an informative null from an uninformative one.
+
 Three things did stand out, and all three are qualified:
 
 | What | Estimate | Why it is not a headline |
@@ -142,7 +148,10 @@ estradiol in premenopausal women**: M1 gives PFNA −13.1% per doubling (p = 0.0
 M3's serum mixture gives −11.9% per quartile step (p = 0.065), and M4 gives −0.302 SD with PIP
 0.95 on PFOA. None of it survives multiple-testing correction in the design-based analysis, the
 stratum has 304 people, and the 2013–14 surplus-serum PFOA result in *men* points the other way.
-It is the most interesting thing in this analysis and it is still not a finding.
+It is the most interesting thing in this analysis and it is still not a finding — and the
+[detectable-effect analysis](#what-could-this-study-have-found) is blunter than that: at 304
+people this cell could only have detected about a 19% difference per doubling, so it was never
+in a position to answer the question either way.
 
 ### Do the mixture methods agree?
 
@@ -154,6 +163,59 @@ qgcomp and BKMR **agree on direction in 14 of 18 cells**. All four disagreements
 four have a qgcomp estimate smaller than 5%, and three of the four sit on a BKMR fit already
 flagged as weak. Two methods straddling zero will disagree about which side of it they are on;
 that is what these four are, and no method is promoted to break the tie.
+
+## What could this study have found?
+
+**Post-hoc addendum, not a pre-registered result**
+([why](analysis_plan_deviations.md#addendum-what-this-study-could-have-detected-post-hoc-2026-11-23)).
+`data/results/mde.csv`, written by `r/mde.R` from the standard errors the models already
+reported. It fits nothing.
+
+A null only means something if the study could have found the effect it is ruling out. For every
+primary estimate this is the smallest effect that model would have rejected 80% of the time, at
+the Benjamini-Hochberg rung an estimate faces when nothing else in its family of 20 is
+significant (α = 0.0025).
+
+![Observed effects against the effect each model could have detected, and the median detectable
+effect per stratum](figures/detectable-effects.png)
+
+| Arm | n | Median detectable effect, per doubling | What the null says |
+|---|---|---|---|
+| Urinary, men | ~1,500 | **3.2%** | Effects above about 3% per doubling are ruled out |
+| Urinary, postmenopausal | ~730 | 6.8% | Moderate effects ruled out |
+| Serum PFAS, men | ~734 | 7.5% | Moderate effects ruled out |
+| Urinary, premenopausal | ~615 | 7.9% | Moderate effects ruled out |
+| Serum PFAS, postmenopausal | ~357 | 18.3% | Rules out almost nothing |
+| Serum PFAS, premenopausal | ~295 | **18.9%** | Rules out almost nothing |
+
+Two things follow, and they point in opposite directions.
+
+**The urinary null is a real result.** In men, with 1,500 people and sixteen continuously
+modelled chemicals, this analysis could have detected a 3% difference per doubling of exposure and
+did not. For phthalates and testosterone — the hypothesis with the most prior literature behind it
+(H1) — that is a meaningful upper bound, not an absence of information.
+
+**The serum PFAS null in women is not a result at all.** At 295-357 people the detectable effect
+is about 19% per doubling, which is larger than most effects anyone has reported for these
+chemicals. Those 60 estimates are consistent with a substantial effect and with no effect alike.
+The report has been calling PFAS and estradiol in premenopausal women "the most interesting thing
+in this analysis"; the honest version is that it is the cell least able to answer the question.
+
+**No estimate was ever in range.** Not one of the 180 was large enough that its own model would
+have found it 80% of the time. The largest, PFNA against estradiol in premenopausal women
+(-13.1%), sits below even that cell's bare significance threshold of 20.1%: the model had **17%
+power** to detect an effect of the size it reported. Nominal significance in these cells would
+have been luck, which is consistent with 10 nominal hits against 9 expected by chance.
+
+**The one real survivor checks out.** Across both arms, 660 estimates, exactly one is large enough
+that its model was powered to find it: propylparaben against total T3 in women, antibody-positive
+participants kept (0.80% per doubling against a 0.73% threshold, q = 0.002). It is also the only
+association that survived correction. The analysis that says what could be detected and the
+analysis that says what was detected agree on the same single row, which is a check on both.
+
+**What this costs.** These thresholds use the design degrees of freedom, like every p-value and
+interval here (deviation 8), which is anti-conservative — so the true detectable effects are
+slightly larger than the table says. The addendum is generous to the null, not harsh on it.
 
 ## Does the null hold up? Sensitivity analyses
 

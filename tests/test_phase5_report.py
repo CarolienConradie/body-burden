@@ -130,7 +130,11 @@ def test_failed_known_answer_checks_are_counted(dirs: tuple[Path, Path]) -> None
 
 
 def test_missing_slow_models_are_named_not_hidden(dirs: tuple[Path, Path]) -> None:
-    assert build_payload(*dirs)["incomplete"] == ["M2 (WQS)", "M4 (BKMR)"]
+    assert build_payload(*dirs)["incomplete"] == [
+        "M2 (WQS)",
+        "M4 (BKMR)",
+        "minimum detectable effect",
+    ]
 
 
 def test_wqs_fits_against_their_direction_are_counted(dirs: tuple[Path, Path]) -> None:
@@ -174,3 +178,140 @@ def test_rebuilding_from_the_real_results_reproduces_the_published_file() -> Non
     published.pop("generated_at")
     rebuilt.pop("generated_at")
     assert json.dumps(rebuilt, sort_keys=True) == json.dumps(published, sort_keys=True)
+
+
+MDE_COLUMNS = [
+    "arm",
+    "outcome",
+    "analyte",
+    "matrix",
+    "stratum",
+    "primary",
+    "se",
+    "design_df",
+    "pct_difference",
+    "mde_nominal_pct",
+    "mde_corrected_pct",
+    "detection_floor_pct",
+    "observed_abs_pct",
+    "powered_for_observed",
+]
+
+
+def mde_row(
+    *,
+    arm: str = "hormones",
+    stratum: str = "men",
+    matrix: str = "urine",
+    primary: bool = True,
+    observed: float = 1.0,
+    mde: float | None = 5.0,
+    analyte: str = "BPA",
+) -> dict[str, Any]:
+    return {
+        "arm": arm,
+        "outcome": "ln_TT",
+        "analyte": analyte,
+        "matrix": matrix,
+        "stratum": stratum,
+        "primary": primary,
+        "se": 0.01,
+        "design_df": 30,
+        "pct_difference": observed,
+        "mde_nominal_pct": None if mde is None else mde * 0.7,
+        "mde_corrected_pct": mde,
+        "detection_floor_pct": None if mde is None else mde * 0.8,
+        "observed_abs_pct": abs(observed),
+        "powered_for_observed": None if mde is None else abs(observed) >= mde,
+    }
+
+
+def write_mde(results: Path, rows: list[dict[str, Any]]) -> None:
+    pd.DataFrame(rows, columns=MDE_COLUMNS).to_csv(results / "mde.csv", index=False)
+
+
+def test_mde_is_named_as_incomplete_until_it_has_been_computed(
+    dirs: tuple[Path, Path],
+) -> None:
+    assert "minimum detectable effect" in build_payload(*dirs)["incomplete"]
+
+
+def test_secondary_outcomes_and_unusable_models_stay_out_of_the_mde_summary(
+    dirs: tuple[Path, Path],
+) -> None:
+    results, _ = dirs
+    write_mde(
+        results,
+        [
+            mde_row(mde=4.0),
+            mde_row(mde=6.0),
+            mde_row(primary=False, mde=None),  # secondary outcome: no correction applies
+            mde_row(mde=None),  # a model whose SE could not support a threshold
+        ],
+    )
+    block = build_payload(*dirs)["minimum_detectable_effect"]
+    assert block["estimates"] == 2
+    assert block["median_corrected_pct"] == pytest.approx(5.0)
+
+
+def test_the_corrected_threshold_is_the_one_summarised(dirs: tuple[Path, Path]) -> None:
+    results, _ = dirs
+    write_mde(results, [mde_row(mde=10.0)])
+    block = build_payload(*dirs)["minimum_detectable_effect"]
+    # The nominal threshold is deliberately the smaller, flattering number. Reporting it as the
+    # headline would overstate what the study ruled out.
+    assert block["median_corrected_pct"] == pytest.approx(10.0)
+    assert block["median_nominal_pct"] == pytest.approx(7.0)
+    assert block["median_nominal_pct"] < block["median_corrected_pct"]
+
+
+def test_an_estimate_is_only_powered_when_it_reaches_its_own_threshold(
+    dirs: tuple[Path, Path],
+) -> None:
+    results, _ = dirs
+    write_mde(
+        results,
+        [
+            mde_row(observed=12.0, mde=10.0, analyte="over"),
+            mde_row(observed=10.0, mde=10.0, analyte="exactly"),
+            mde_row(observed=9.9, mde=10.0, analyte="under"),
+        ],
+    )
+    assert build_payload(*dirs)["minimum_detectable_effect"]["powered_for_observed_effect"] == 2
+
+
+def test_cells_are_ranked_so_the_weakest_stratum_cannot_hide(dirs: tuple[Path, Path]) -> None:
+    results, _ = dirs
+    write_mde(
+        results,
+        [
+            mde_row(stratum="men", mde=3.0),
+            mde_row(stratum="premenopausal", matrix="serum", mde=19.0),
+            mde_row(stratum="postmenopausal", mde=7.0),
+        ],
+    )
+    block = build_payload(*dirs)["minimum_detectable_effect"]
+    assert block["best_powered_cell"]["stratum"] == "men"
+    assert block["worst_powered_cell"]["stratum"] == "premenopausal"
+    assert block["worst_powered_cell"]["median_corrected_pct"] == pytest.approx(19.0)
+    assert [c["median_corrected_pct"] for c in block["by_cell"]] == [3.0, 7.0, 19.0]
+
+
+def test_the_powered_count_is_reported_per_arm_not_only_as_a_total(
+    dirs: tuple[Path, Path],
+) -> None:
+    """The explorer quotes this in a sentence about sex hormones. A single total would let the
+    thyroid arm's survivor answer a question it was not asked."""
+    results, _ = dirs
+    write_mde(
+        results,
+        [
+            mde_row(arm="hormones", observed=1.0, mde=10.0),
+            mde_row(arm="hormones", observed=2.0, mde=10.0),
+            mde_row(arm="thyroid", observed=12.0, mde=10.0, analyte="PrP"),
+        ],
+    )
+    block = build_payload(*dirs)["minimum_detectable_effect"]
+    assert block["powered_for_observed_effect"] == 1
+    assert block["powered_for_observed_effect_by_arm"] == {"hormones": 0, "thyroid": 1}
+    assert block["hormone_arm_estimates"] == 2

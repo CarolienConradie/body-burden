@@ -14,7 +14,7 @@ $(DAGSTER_HOME):
 
 .PHONY: setup embedding lock dbt-manifest lint typecheck test check ingest ingest-nhanes ingest-static ingest-snapshots dbt evidence all docs clean \
 	resolution marts explorer-data parser-check gold-verify resolve-dev freeze-matcher resolve-test \
-	r-test validate
+	r-test validate mde
 
 setup:
 	python3.12 -m venv .venv
@@ -114,6 +114,9 @@ r-test:             ## unit checks on the R helpers every model uses (needs no d
 validate:           ## known-answer checks on the survey pipeline
 	Rscript r/validate.R
 
+mde:                ## what each model could have detected (reads the result files; seconds)
+	Rscript r/mde.R
+
 analysis: detection ## M1, M3, sensitivities, thyroid arm and the sunscreen deep-dive
 	Rscript r/test_helpers.R
 	Rscript r/validate.R
@@ -122,6 +125,7 @@ analysis: detection ## M1, M3, sensitivities, thyroid arm and the sunscreen deep
 	Rscript r/sensitivity.R
 	Rscript r/thyroid.R
 	Rscript r/sunscreen.R
+	Rscript r/mde.R
 
 analysis-slow:      ## M2 (hours) and M4 (hours); run them when you have the time
 	Rscript r/m2_wqs.R

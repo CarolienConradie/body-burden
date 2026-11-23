@@ -64,6 +64,62 @@ def m1_block(m1: pd.DataFrame) -> dict[str, Any]:
     }
 
 
+def mde_block(mde: pd.DataFrame) -> dict[str, Any]:
+    """What each model could have found, so the null can be read as a bound rather than a shrug.
+
+    `mde_corrected_pct` is the effect a model would detect 80% of the time at the Benjamini-
+    Hochberg rung an estimate faces when nothing else in its family is significant. It is
+    computed from the standard error, never from the estimate, so it is not post-hoc power.
+    """
+    primary = mde[mde["primary"] & mde["mde_corrected_pct"].notna()]
+    by_cell = (
+        primary.groupby(["arm", "matrix", "stratum"])["mde_corrected_pct"]
+        .median()
+        .round(2)
+        .reset_index()
+        .sort_values("mde_corrected_pct")
+        .rename(columns={"mde_corrected_pct": "median_corrected_pct"})
+    )
+    cells = records(by_cell, ["arm", "matrix", "stratum", "median_corrected_pct"])
+    hormones = primary[primary["arm"] == "hormones"]
+    return {
+        "power": 0.80,
+        "estimates": len(primary),
+        "note": (
+            "Minimum detectable effect per doubling of exposure, at 80% power. Computed from each"
+            " model's standard error and design degrees of freedom, not from its estimate: this is"
+            " a property of the design, not post-hoc power. The corrected threshold is BH q/k,"
+            " the rung an estimate must clear when it is the only signal in its family of k."
+        ),
+        "median_nominal_pct": round(float(primary["mde_nominal_pct"].median()), 2),
+        "median_corrected_pct": round(float(primary["mde_corrected_pct"].median()), 2),
+        "hormone_arm_median_corrected_pct": round(float(hormones["mde_corrected_pct"].median()), 2),
+        "powered_for_observed_effect": int(primary["powered_for_observed"].sum()),
+        # Per arm as well as overall: the thyroid arm's one powered estimate must not be
+        # quoted in a sentence about sex hormones, which is exactly what a single total invites.
+        "powered_for_observed_effect_by_arm": {
+            str(arm): int(count)
+            for arm, count in primary.groupby("arm")["powered_for_observed"].sum().items()
+        },
+        "hormone_arm_estimates": len(hormones),
+        "best_powered_cell": cells[0],
+        "worst_powered_cell": cells[-1],
+        "by_cell": cells,
+        "largest_observed": records(
+            hormones.nlargest(5, "observed_abs_pct"),
+            [
+                "outcome",
+                "stratum",
+                "analyte",
+                "observed_abs_pct",
+                "detection_floor_pct",
+                "mde_corrected_pct",
+                "powered_for_observed",
+            ],
+        ),
+    }
+
+
 def mixture_block(m3: pd.DataFrame) -> dict[str, Any]:
     return {
         "models": len(m3),
@@ -109,6 +165,10 @@ def build_payload(results: Path = RESULTS, evidence: Path = EVIDENCE) -> dict[st
         "m1_single_chemical": m1_block(m1),
         "m3_qgcomp": mixture_block(m3),
     }
+
+    mde = read(results, "mde.csv")
+    if mde is not None:
+        payload["minimum_detectable_effect"] = mde_block(mde)
 
     validation = json.loads((results / "validation.json").read_text())
     payload["validation"] = {
@@ -253,7 +313,11 @@ def build_payload(results: Path = RESULTS, evidence: Path = EVIDENCE) -> dict[st
 
     missing = [
         name
-        for name, key in (("M2 (WQS)", "m2_wqs"), ("M4 (BKMR)", "m4_bkmr"))
+        for name, key in (
+            ("M2 (WQS)", "m2_wqs"),
+            ("M4 (BKMR)", "m4_bkmr"),
+            ("minimum detectable effect", "minimum_detectable_effect"),
+        )
         if key not in payload
     ]
     payload["incomplete"] = missing

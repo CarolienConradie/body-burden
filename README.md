@@ -41,16 +41,32 @@ built for ([why that matters](docs/phase5_report.md#the-models)).
 That null is the finding. It was pre-registered as a possible answer, and the pipeline that
 produced it passes eight known-answer checks that would catch a broken survey design.
 
-**3. Two leads, reported at their real strength.** Propylparaben vs total T3 in women survives
+**3. How big a null, exactly.** A null is only a result if the study could have found the effect
+it rules out, so every primary estimate carries the smallest effect it could have detected 80% of
+the time, at its own correction threshold. In men's urinary models that is **3.2% per doubling** of
+exposure — effects above that are ruled out. In the serum PFAS arm in women it is **19%**, which
+rules out almost nothing: those 60 estimates are consistent with a real effect and with none. Not
+one of the 180 estimates was large enough that its own model would have found it 80% of the time.
+
+![Observed effects against what each model could detect, and the median detectable effect per
+stratum](docs/figures/detectable-effects.png)
+
+The largest association in the whole grid — PFNA against estradiol in premenopausal women, −13.1%
+per doubling — sits below even that cell's bare significance threshold of 20.1%. That model had
+**17% power** to find an effect of the size it reported. Across both arms, 660 estimates, exactly
+one was large enough for its model to be powered to find it, and it is the same single row that
+survived correction ([post-hoc addendum](docs/analysis_plan_deviations.md#addendum-what-this-study-could-have-detected-post-hoc-2026-11-23)).
+
+**4. Two leads, reported at their real strength.** Propylparaben vs total T3 in women survives
 correction (q = 0.029) at about **1% per doubling** of exposure — 1 of 240 estimates, one survey
 cycle. And in a sensitivity analysis only, 2013–14 surplus-serum PFOA vs estradiol in men
 (q = 0.008), while the 2015–16 primary estimate disagrees.
 
-**4. Dropping the survey weights manufactures findings.** The unweighted sensitivity analysis is
+**5. Dropping the survey weights manufactures findings.** The unweighted sensitivity analysis is
 the *only* variant of ten that produces anything surviving correction. That is a lesson about
 method, not a discovery about chemicals.
 
-**5. The sunscreen question cannot be answered the way people ask it.** Urinary benzophenone-3
+**6. The sunscreen question cannot be answered the way people ask it.** Urinary benzophenone-3
 spans three orders of magnitude (median 18.3 ng/mL, P95 1,120). The FDA's widely quoted 0.5 ng/mL
 figure is a *plasma* concentration under maximal-use dosing; NHANES measures *total* BP-3 in spot
 urine under ordinary use. A literature search for a conversion is
@@ -111,7 +127,7 @@ overview that leads with what the evidence can and cannot support.
 | Analytics engineering | [`dbt/`](dbt/) — staging → intermediate → marts on DuckDB: 37 models, 3 seeds and 163 generic, singular and known-answer tests over 29 sources |
 | Data contracts | [`src/body_burden/ingest/`](src/body_burden/ingest/) — pandera models at the raw layer |
 | Hard entity resolution, honestly evaluated | [`src/body_burden/resolution/`](src/body_burden/resolution/), [model card](docs/model_card.md) — 5-stage matcher, 500-string gold set sampled before the matcher existed, 300 sealed until the matcher was frozen by file hash, evaluated once |
-| Survey statistics | [`r/`](r/) — `survey` design-based models, WQS, quantile g-computation, BKMR, 11 sensitivity analyses |
+| Survey statistics | [`r/`](r/) — `survey` design-based models, WQS, quantile g-computation, BKMR, 11 sensitivity analyses, and a minimum-detectable-effect analysis that says what each null rules out |
 | Pre-registration and research integrity | [analysis plan](docs/analysis_plan.md) (SHA-256 locked, enforced by hook and CI) and its [deviations log](docs/analysis_plan_deviations.md) — 10 deviations, 19 clarifications, each dated with its cost |
 | Reproducibility | `make all` from raw downloads; `requirements.lock` + `r/renv.lock`; raw data never committed |
 | Engineering quality | ruff; mypy `--strict` on `src/` and the scripts that write published numbers; 151 pytest tests, including data invariants and checks on the published evidence; R helper and known-answer checks; pre-commit; GitHub Actions |
@@ -134,7 +150,7 @@ libxml2-dev libuv1-dev zlib1g-dev`), exactly as CI does in
 
 ```bash
 make r-test          # checks on the R helpers every model uses (no data needed)
-make analysis        # M1, M3, sensitivities, thyroid arm, sunscreen deep-dive (minutes)
+make analysis        # M1, M3, sensitivities, thyroid arm, sunscreen, detectable effects (minutes)
 make analysis-slow   # M2 WQS and M4 BKMR (hours; both checkpoint or parallelise)
 ```
 
@@ -191,6 +207,8 @@ real-world dose. Documented rather than worked around.
 | [Data engineering decisions](docs/data_engineering_decisions.md) | Why it is built this way and what each choice cost |
 | [Data model and lineage](docs/data_model.md) | Target schema |
 | [Mixture methods compared](docs/method_comparison.md) | qgcomp vs BKMR vs WQS on direction, magnitude and top-weighted chemicals |
+| [What the null rules out](docs/phase5_report.md#what-could-this-study-have-found) | The smallest effect each model could have detected, and which nulls are therefore informative |
+| [What a next study would need](docs/next_study.md) | Sample sizes, exposure contrast and the three design mistakes not to repeat |
 | Phase reports | [1 sources](docs/phase1_source_verification.md) · [2 ingestion](docs/phase2_report.md) · [3 entity resolution](docs/phase3_report.md) · [4 bioactivity](docs/phase4_report.md) · [5 epidemiology](docs/phase5_report.md) |
 
 ## Licence

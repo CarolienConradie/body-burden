@@ -112,3 +112,37 @@ def test_every_placeholder_in_the_question_pages_has_a_value() -> None:
     ]
     placeholders = {name for text in filled for name in re.findall(r"\{(\w+)\}", text)}
     assert placeholders - found - derived_in_page == set()
+
+
+def test_the_detectable_effect_bounds_come_from_the_committed_evidence(tmp_path: Path) -> None:
+    found = human_findings(EVIDENCE, tmp_path / "no-results", tmp_path / "no-derived")
+    mde = json.loads((EVIDENCE / "phase5.json").read_text())["minimum_detectable_effect"]
+    hormone_cells = [c for c in mde["by_cell"] if c["arm"] == "hormones"]
+    assert found["mde_best_pct"] == hormone_cells[0]["median_corrected_pct"]
+    assert found["mde_worst_pct"] == hormone_cells[-1]["median_corrected_pct"]
+    # The panel talks about sex hormones, so it must take the hormone arm's own count. The
+    # overall total includes the thyroid arm's one powered estimate, which would make the
+    # sentence read "1 estimate was large enough" about a grid where none was.
+    assert found["mde_powered"] == mde["powered_for_observed_effect_by_arm"]["hormones"]
+    assert found["mde_powered"] == 0
+    assert mde["powered_for_observed_effect"] == 1
+    assert found["mde_estimates"] == mde["hormone_arm_estimates"]
+    # The panel's prose says the first is the best-powered group and the last the weakest, so
+    # the order the evidence file hands over has to be the order the sentence assumes.
+    assert found["mde_best_pct"] < found["mde_worst_pct"]
+    # The thyroid arm has its own, much smaller thresholds; mixing them into a sentence about
+    # sex hormones would understate what the hormone arm actually ruled out.
+    assert all(c["arm"] == "hormones" for c in hormone_cells)
+
+
+def test_the_panel_drops_the_bound_rather_than_inventing_one(tmp_path: Path) -> None:
+    """An older evidence file has no MDE block. The panel must omit the claim, not guess it."""
+    evidence = tmp_path / "evidence"
+    evidence.mkdir()
+    phase5 = json.loads((EVIDENCE / "phase5.json").read_text())
+    del phase5["minimum_detectable_effect"]
+    (evidence / "phase5.json").write_text(json.dumps(phase5))
+    found = human_findings(evidence, tmp_path / "no-results", tmp_path / "no-derived")
+    assert "mde_best_pct" not in found
+    assert "mde_powered" not in found
+    assert found["estimates"] == phase5["m1_single_chemical"]["primary_estimates"]

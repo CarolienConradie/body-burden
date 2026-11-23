@@ -169,6 +169,82 @@ def single_chemical_intervals() -> Path:
     return path
 
 
+def detectable_effects() -> Path:
+    """What each model could have found, against what it did find.
+
+    Every point below the diagonal is an estimate this study was not powered to detect at the
+    threshold its own correction imposes. That is the difference between "no effect" and "no
+    evidence either way", and it is the whole reason this figure exists.
+    """
+    mde = pd.read_csv(RESULTS / "mde.csv")
+    primary = mde[
+        (mde["arm"] == "hormones") & mde["primary"] & mde["mde_corrected_pct"].notna()
+    ].copy()
+
+    fig, (left, right) = plt.subplots(1, 2, figsize=(9.6, 4.3), width_ratios=[1.15, 1])
+
+    # Left: observed effect against the effect the model could have detected.
+    limit = max(primary["mde_corrected_pct"].max(), primary["observed_abs_pct"].max()) * 1.15
+    left.fill_between([0.3, limit], [0.3, limit], limit, color=GRID, alpha=0.35, zorder=1)
+    left.plot([0.3, limit], [0.3, limit], color=INK_SOFT, linewidth=1.0, zorder=3)
+    for stratum, colour in STRATUM_COLOUR.items():
+        rows = primary[primary["stratum"] == stratum]
+        left.scatter(
+            rows["mde_corrected_pct"],
+            rows["observed_abs_pct"],
+            s=13,
+            color=colour,
+            label=stratum,
+            zorder=4,
+            linewidths=0,
+            alpha=0.85,
+        )
+    left.set_xscale("log")
+    left.set_yscale("log")
+    left.set_xlim(0.3, limit)
+    left.set_ylim(0.3, limit)
+    left.set_xlabel("smallest effect the model could detect (%, 80% power)")
+    left.set_ylabel("effect actually observed (%)")
+    left.set_title("Every estimate sits below what it could detect", loc="left", color=INK)
+    left.legend(frameon=False, loc="lower right", fontsize=8, labelcolor=INK_SOFT)
+    left.annotate(
+        "above the line: large enough to be\n"
+        "found 80% of the time\n\n"
+        f"all {len(primary)} estimates fall below it",
+        xy=(0.04, 0.95),
+        xycoords="axes fraction",
+        ha="left",
+        va="top",
+        fontsize=7.5,
+        color=INK_SOFT,
+    )
+
+    # Right: which nulls are informative and which rule out nothing.
+    cells = primary.groupby(["matrix", "stratum"])["mde_corrected_pct"].median().sort_values()
+    labels = [f"{matrix} · {stratum}" for matrix, stratum in cells.index]
+    positions = range(len(cells))
+    right.barh(
+        list(positions),
+        cells.to_numpy(),
+        color=[STRATUM_COLOUR[stratum] for _, stratum in cells.index],
+        height=0.62,
+        zorder=2,
+    )
+    for y, value in zip(positions, cells.to_numpy(), strict=True):
+        right.text(value + 0.35, y, f"{value:.1f}%", va="center", fontsize=8, color=INK_SOFT)
+    right.set_yticks(list(positions), labels, fontsize=8)
+    right.set_xlim(0, cells.max() * 1.22)
+    right.set_xlabel("median detectable effect (%, 80% power)")
+    right.set_title("Which nulls mean something", loc="left", color=INK)
+    recede(right, axis="x")
+
+    fig.tight_layout()
+    path = FIGURES / "detectable-effects.png"
+    fig.savefig(path, bbox_inches="tight")
+    plt.close(fig)
+    return path
+
+
 def sunscreen_distribution() -> Path:
     """Urinary BP-3 across the population, on a log scale because it spans three decades."""
     sunscreen = pd.read_csv(RESULTS / "sunscreen_bp3.csv")
@@ -236,7 +312,12 @@ def sunscreen_distribution() -> Path:
 def main() -> None:
     FIGURES.mkdir(parents=True, exist_ok=True)
     style()
-    for build in (evidence_shrinkage, single_chemical_intervals, sunscreen_distribution):
+    for build in (
+        evidence_shrinkage,
+        single_chemical_intervals,
+        detectable_effects,
+        sunscreen_distribution,
+    ):
         path = build()
         print(f"wrote {path.relative_to(ROOT)}")
 

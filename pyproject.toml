@@ -64,7 +64,13 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PTH", "N"]
 python_version = "3.12"
 strict = true
 ignore_missing_imports = true
-files = ["src"]
+# The scripts that write published numbers are held to the same standard as src.
+files = [
+  "src",
+  "scripts/phase5_report.py",
+  "scripts/compare_methods.py",
+  "scripts/export_explorer_data.py",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

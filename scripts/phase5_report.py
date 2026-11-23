@@ -22,8 +22,8 @@ EVIDENCE = ROOT / "docs" / "evidence"
 PRIMARY = ["ln_TT", "ln_E2", "ln_SHBG"]
 
 
-def read(name: str) -> pd.DataFrame | None:
-    path = RESULTS / name
+def read(results: Path, name: str) -> pd.DataFrame | None:
+    path = results / name
     return pd.read_csv(path) if path.exists() else None
 
 
@@ -31,7 +31,7 @@ def records(df: pd.DataFrame, columns: list[str], limit: int | None = None) -> l
     out = df[columns].round(4)
     if limit is not None:
         out = out.head(limit)
-    return out.to_dict(orient="records")
+    return [{str(k): v for k, v in row.items()} for row in out.to_dict(orient="records")]
 
 
 def m1_block(m1: pd.DataFrame) -> dict[str, Any]:
@@ -88,10 +88,11 @@ def mixture_block(m3: pd.DataFrame) -> dict[str, Any]:
     }
 
 
-def main() -> None:
-    detection = json.loads((EVIDENCE / "exposure_detection.json").read_text())
-    m1 = read("m1_single.csv")
-    m3 = read("m3_qgcomp.csv")
+def build_payload(results: Path = RESULTS, evidence: Path = EVIDENCE) -> dict[str, Any]:
+    """Everything phase5.json holds, from the result files in `results`. Writes nothing."""
+    detection = json.loads((evidence / "exposure_detection.json").read_text())
+    m1 = read(results, "m1_single.csv")
+    m3 = read(results, "m3_qgcomp.csv")
     if m1 is None or m3 is None:
         raise SystemExit("run r/m1_single.R and r/m3_qgcomp.R first")
 
@@ -109,14 +110,14 @@ def main() -> None:
         "m3_qgcomp": mixture_block(m3),
     }
 
-    validation = json.loads((RESULTS / "validation.json").read_text())
+    validation = json.loads((results / "validation.json").read_text())
     payload["validation"] = {
         "checks": len(validation["checks"]),
         "failed": sum(1 for c in validation["checks"] if not c["passed"]),
         "detail": validation["checks"],
     }
 
-    sensitivity = read("sensitivity_summary.csv")
+    sensitivity = read(results, "sensitivity_summary.csv")
     if sensitivity is not None:
         payload["sensitivity"] = records(
             sensitivity,
@@ -131,7 +132,7 @@ def main() -> None:
                 "q_under_05",
             ],
         )
-        all_sensitivity = read("sensitivity.csv")
+        all_sensitivity = read(results, "sensitivity.csv")
         if all_sensitivity is not None:
             flagged = all_sensitivity[all_sensitivity["q_value"] < 0.05]
             payload["sensitivity_survivors"] = records(
@@ -150,7 +151,7 @@ def main() -> None:
                 ],
             )
 
-    thyroid = read("thyroid.csv")
+    thyroid = read(results, "thyroid.csv")
     if thyroid is not None:
         survivors = thyroid[thyroid["q_value"] < 0.05]
         payload["thyroid"] = {
@@ -174,7 +175,7 @@ def main() -> None:
             ),
         }
 
-    sunscreen = read("sunscreen_bp3.csv")
+    sunscreen = read(results, "sunscreen_bp3.csv")
     if sunscreen is not None:
         overall = sunscreen[(sunscreen["group"] == "overall")]
         by_sex = sunscreen[(sunscreen["group"] == "sex") & (sunscreen["percentile"] == "P50")]
@@ -189,7 +190,7 @@ def main() -> None:
             "fda_threshold_comparison": "not made: see docs/analysis_plan_deviations.md C13",
         }
 
-    m2 = read("m2_wqs.csv")
+    m2 = read(results, "m2_wqs.csv")
     if m2 is not None:
         payload["m2_wqs"] = {
             "fits": len(m2),
@@ -223,7 +224,7 @@ def main() -> None:
             ),
         }
 
-    m4 = read("m4_bkmr.csv")
+    m4 = read(results, "m4_bkmr.csv")
     if m4 is not None:
         payload["m4_bkmr"] = {
             "models": len(m4),
@@ -256,7 +257,12 @@ def main() -> None:
         if key not in payload
     ]
     payload["incomplete"] = missing
+    return payload
 
+
+def main() -> None:
+    payload = build_payload()
+    missing = payload["incomplete"]
     EVIDENCE.mkdir(parents=True, exist_ok=True)
     (EVIDENCE / "phase5.json").write_text(json.dumps(payload, indent=2) + "\n")
     print(

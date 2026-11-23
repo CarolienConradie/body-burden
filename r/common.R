@@ -17,12 +17,13 @@ suppressPackageStartupMessages({
 
 # Scripts are run from the project root (`Rscript r/m1_single.R`, or `make analysis`).
 ROOT <- normalizePath(getwd())
-if (!dir.exists(file.path(ROOT, "data", "derived"))) {
-  stop("run the R scripts from the project root: no data/derived under ", ROOT)
+if (!file.exists(file.path(ROOT, "r", "common.R"))) {
+  stop("run the R scripts from the project root, not from ", ROOT)
 }
+# The data check lives in read_analytic(), not here, so the helper checks in test_helpers.R
+# can run where no data has been built (CI's quality job).
 DERIVED <- file.path(ROOT, "data", "derived")
 RESULTS <- file.path(ROOT, "data", "results")
-dir.create(RESULTS, showWarnings = FALSE, recursive = TRUE)
 
 options(survey.lonely.psu = "adjust")
 
@@ -39,6 +40,10 @@ OUTCOMES <- list(
 PRIMARY_OUTCOMES <- c("ln_TT", "ln_E2", "ln_SHBG")
 
 read_analytic <- function(name = "nhanes_analytic") {
+  if (!dir.exists(DERIVED)) {
+    stop("no data/derived under ", ROOT, ": run `make all` (or `make nhanes-analytic`) first")
+  }
+  dir.create(RESULTS, showWarnings = FALSE, recursive = TRUE)
   df <- read.csv(file.path(DERIVED, name, paste0(name, ".csv")), stringsAsFactors = FALSE)
   # pandas writes booleans as True/False/empty; restore them as logicals.
   boolean <- vapply(df, function(x) is.character(x) && all(x %in% c("True", "False", "", NA)),

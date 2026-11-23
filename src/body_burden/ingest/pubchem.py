@@ -74,16 +74,6 @@ class PubChem:
         props = data.get("PropertyTable", {}).get("Properties", []) if data else []
         return str(props[0]["Title"]) if props and "Title" in props[0] else None
 
-    def molar_mass(self, name: str) -> dict[str, Any]:
-        """{cid, name, molar_mass} for a compound name, from PubChem's MolecularWeight."""
-        cids = self.cids_by_name(name)
-        if not cids:
-            return {"cid": None, "name": name, "molar_mass": None}
-        data = self._get(f"compound/cid/{cids[0]}/property/MolecularWeight/JSON")
-        props = data.get("PropertyTable", {}).get("Properties", []) if data else []
-        mw = float(props[0]["MolecularWeight"]) if props and "MolecularWeight" in props[0] else None
-        return {"cid": cids[0], "name": name, "molar_mass": mw}
-
     def identity(self, name: str, with_title: bool = False) -> dict[str, Any]:
         """First CID for a name, with its DTXSIDs and CAS numbers taken from its synonyms.
         The title costs an extra request, so it is fetched only on demand."""

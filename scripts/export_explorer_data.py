@@ -1,8 +1,8 @@
 """Export the explorer's data: small parquet files built from the marts.
 
 Evidence stays at chemical level (joined in the browser), so nothing is repeated per
-product. Output goes to explorer/data/, which is git-ignored and published as a release
-asset instead.
+product. Output goes to explorer/data/, which is git-ignored; publish.yml can attach it to a
+GitHub Release.
 
     BODY_BURDEN_DATA=$PWD/data .venv/bin/python scripts/export_explorer_data.py
 """
@@ -13,9 +13,12 @@ import json
 from pathlib import Path
 
 import duckdb
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "explorer" / "data"
+# The three pre-registered outcomes, named the way the question pages name them.
+PRIMARY_OUTCOMES = {"ln_TT": "testosterone", "ln_E2": "estradiol", "ln_SHBG": "SHBG"}
 
 EXPORTS = {
     "products": """
@@ -81,7 +84,11 @@ EXPORTS = {
 }
 
 
-def human_findings() -> dict[str, object]:
+def human_findings(
+    evidence: Path = ROOT / "docs" / "evidence",
+    results: Path = ROOT / "data" / "results",
+    derived: Path = ROOT / "data" / "derived",
+) -> dict[str, object]:
     """The other half of the project, in the numbers the evidence file already holds.
 
     The explorer shows laboratory hazard. On its own that is exactly the thing docs/ethics.md
@@ -90,7 +97,7 @@ def human_findings() -> dict[str, object]:
     """
     import pandas as pd
 
-    phase5 = json.loads((ROOT / "docs" / "evidence" / "phase5.json").read_text())
+    phase5 = json.loads((evidence / "phase5.json").read_text())
     m1 = phase5["m1_single_chemical"]
     sunscreen = phase5["sunscreen_bp3"]
     median = next(
@@ -105,31 +112,39 @@ def human_findings() -> dict[str, object]:
     )
     # The contraception comparison (exploratory, r/contraception.R) is what gives a reader a
     # sense of scale for every other number on the page, so the page needs its figures too.
-    results = ROOT / "data" / "results"
     extra: dict[str, object] = {}
     contraception = results / "contraception.csv"
     if contraception.exists():
-        rows = pd.read_csv(contraception).set_index("outcome")
-        flags = pd.read_csv(ROOT / "data" / "derived" / "contraception" / "contraception_flags.csv")
+        by_outcome = {
+            str(row["outcome"]): row for row in pd.read_csv(contraception).to_dict("records")
+        }
+        flags = pd.read_csv(derived / "contraception" / "contraception_flags.csv")
         for key, outcome in (("e2", "ln_E2"), ("shbg", "ln_SHBG"), ("tt", "ln_TT")):
-            row = rows.loc[outcome]
-            extra[f"{key}_pct"] = round(float(row["pct_difference"]), 1)
-            extra[f"{key}_abs"] = round(abs(float(row["pct_difference"])), 1)
+            row = by_outcome[outcome]
+            pct = float(row["pct_difference"])
+            extra[f"{key}_pct"] = round(pct, 1)
+            extra[f"{key}_abs"] = round(abs(pct), 1)
             extra[f"{key}_lo"] = round(float(row["pct_ci_low"]), 1)
             extra[f"{key}_hi"] = round(float(row["pct_ci_high"]), 1)
             # The direction is read off the sign, never written into the prose.
-            extra[f"{key}_dir"] = "lower" if row["pct_difference"] < 0 else "higher"
-        extra["contraception_n_on"] = int(rows.loc["ln_E2", "n_on_medication"])
-        extra["contraception_n_women"] = int(
-            rows.loc["ln_E2", "n_on_medication"] + rows.loc["ln_E2", "n_not_on_medication"]
-        )
+            extra[f"{key}_dir"] = "lower" if pct < 0 else "higher"
+        e2 = by_outcome["ln_E2"]
+        extra["contraception_n_on"] = int(e2["n_on_medication"])
+        extra["contraception_n_women"] = int(e2["n_on_medication"] + e2["n_not_on_medication"])
         extra["contraception_flagged"] = len(flags)
     m1_path = results / "m1_single.csv"
     if m1_path.exists():
-        primary = pd.read_csv(m1_path)
-        primary = primary[primary["outcome"].isin(["ln_TT", "ln_E2", "ln_SHBG"])]
-        biggest = primary.loc[primary["pct_difference"].abs().idxmax()]
+        m1_rows = pd.read_csv(m1_path)
+        # The page reads "{biggest_analyte} against {biggest_outcome}, at {biggest_pct}% per
+        # doubling", so only primary outcomes on the per-doubling (continuous) scale qualify.
+        # A detected-vs-not estimate is on another scale and may not be the largest here.
+        eligible = m1_rows[
+            m1_rows["outcome"].isin(list(PRIMARY_OUTCOMES)) & (m1_rows["tier"] == "continuous")
+        ]
+        largest = int(np.nanargmax(eligible["pct_difference"].abs().to_numpy(dtype=float)))
+        biggest = eligible.iloc[largest].to_dict()
         extra["biggest_analyte"] = str(biggest["analyte"])
+        extra["biggest_outcome"] = PRIMARY_OUTCOMES[str(biggest["outcome"])]
         extra["biggest_pct"] = round(float(biggest["pct_difference"]), 1)
         extra["biggest_q"] = round(float(biggest["q_value"]), 2)
 

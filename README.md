@@ -31,7 +31,10 @@ active below cytotoxicity, and replicated](docs/figures/evidence-shrinkage.png)
 **2. Measured exposure does not track with sex hormones.** Across **180 pre-registered estimates**
 (3 hormones × 3 strata × 20 exposures) in 3,179 adults, **none survives correction for multiple
 testing**. Ten are nominally significant against **nine expected by chance**; the smallest
-q-value is 0.22. Quantile g-computation agrees: 0 of 18 mixture models survive.
+q-value is 0.22. Quantile g-computation agrees: 0 of 18 mixture models survive. Weighted quantile
+sums put 4 of 36 fits under q = 0.05, but each of those corrections covers only two tests, so they
+are nominal results, and half of all WQS fits come back pointing against the direction they were
+built for ([why that matters](docs/phase5_report.md#the-models)).
 
 ![180 pre-registered estimates with confidence intervals, nearly all crossing zero](docs/figures/m1-intervals.png)
 
@@ -62,8 +65,10 @@ score. Runs entirely in the browser on DuckDB-WASM over ~4.5 MB of parquet.
 
 It opens on findings rather than an empty search box: how many chemicals are both on a label here
 and measured in people, what a stricter evidence standard does to the activity counts, what the
-most-listed chemicals are, and a random product to start from. Every number is queried from the
-parquet in the browser, so nothing on the page is a typed-in claim.
+most-listed chemicals are, and a random product to start from. Every number in that view is
+queried from the parquet in the browser, so none of them is typed in. The plain-language question
+pages also quote published studies; those figures are typed, and each is cited with a PubMed ID
+that resolves.
 
 It also carries the human half: a panel reporting that across 180 pre-registered estimates in
 3,179 adults, none survived correction — read from the same evidence file the reports quote, so
@@ -103,13 +108,13 @@ overview that leads with what the evidence can and cannot support.
 | Skill | Where to look |
 |---|---|
 | Orchestration with software-defined assets | [`src/body_burden/defs.py`](src/body_burden/defs.py) — Dagster multi-assets, daily snapshot partitions, static cycle partitions, dbt integration |
-| Analytics engineering | [`dbt/`](dbt/) — staging → intermediate → marts on DuckDB, 169 nodes, generic + singular + known-answer tests |
+| Analytics engineering | [`dbt/`](dbt/) — staging → intermediate → marts on DuckDB: 37 models, 3 seeds and 163 generic, singular and known-answer tests over 29 sources |
 | Data contracts | [`src/body_burden/ingest/`](src/body_burden/ingest/) — pandera models at the raw layer |
 | Hard entity resolution, honestly evaluated | [`src/body_burden/resolution/`](src/body_burden/resolution/), [model card](docs/model_card.md) — 5-stage matcher, 500-string gold set sampled before the matcher existed, 300 sealed until the matcher was frozen by file hash, evaluated once |
 | Survey statistics | [`r/`](r/) — `survey` design-based models, WQS, quantile g-computation, BKMR, 11 sensitivity analyses |
 | Pre-registration and research integrity | [analysis plan](docs/analysis_plan.md) (SHA-256 locked, enforced by hook and CI) and its [deviations log](docs/analysis_plan_deviations.md) — 10 deviations, 18 clarifications, each dated with its cost |
 | Reproducibility | `make all` from raw downloads; `requirements.lock` + `r/renv.lock`; raw data never committed |
-| Engineering quality | ruff, mypy `--strict`, 95 pytest tests including data-invariant tests, pre-commit, GitHub Actions |
+| Engineering quality | ruff; mypy `--strict` on `src/` and the scripts that write published numbers; 151 pytest tests, including data invariants and checks on the published evidence; R helper and known-answer checks; pre-commit; GitHub Actions |
 | Knowing what the data cannot say | [`docs/ethics.md`](docs/ethics.md), [`docs/model_card.md`](docs/model_card.md) |
 
 ## Quick start
@@ -120,9 +125,15 @@ make all     # public raw data -> contracts -> dbt -> resolution -> marts -> det
 make check   # ruff, mypy --strict, pytest
 ```
 
-The survey analysis needs R (see [`r/install.R`](r/install.R) for the pinned environment):
+The survey analysis needs R 4.6.1 and the library pinned in `r/renv.lock` (restore it with
+`renv::restore()` from `r/`; [`r/install.R`](r/install.R) shows how it was built). On Linux, renv
+builds some packages from source and needs their system libraries first (Ubuntu:
+`sudo apt-get install libfontconfig-dev libfreetype-dev libharfbuzz-dev libfribidi-dev libpng-dev
+libxml2-dev libuv1-dev zlib1g-dev`), exactly as CI does in
+[`.github/actions/setup-r-env`](.github/actions/setup-r-env/action.yml):
 
 ```bash
+make r-test          # checks on the R helpers every model uses (no data needed)
 make analysis        # M1, M3, sensitivities, thyroid arm, sunscreen deep-dive (minutes)
 make analysis-slow   # M2 WQS and M4 BKMR (hours; both checkpoint or parallelise)
 ```
@@ -130,13 +141,13 @@ make analysis-slow   # M2 WQS and M4 BKMR (hours; both checkpoint or parallelise
 ## How it fits together
 
 ```
-Open Beauty Facts ─┐
-Open Food Facts   ─┼─> products ─> ingredient mentions ─> [matcher] ─> chemicals ─┐
-CSCP              ─┘                                                              │
-EU CosIng ─────────> chemical identity (CAS/DTXSID) ──────────────────────────────┤
-ToxCast v4.3 ──────> endocrine endpoints ─> chemical activity ────────────────────┴─> product
-                                                                                      profiles
-NHANES 2011–16 ────> analytic tables ─> detection tiers ─> M1/M2/M3/M4 ─> findings      + explorer
+Open Beauty Facts   ─┐
+Open Products Facts ─┼─> products ─> ingredient mentions ─> [matcher] ─> chemicals ─┐
+CSCP                ─┘                                                              │
+EU CosIng ───────────> chemical identity (CAS/DTXSID) ──────────────────────────────┤
+ToxCast v4.3 ────────> endocrine endpoints ─> chemical activity ────────────────────┴─> product
+                                                                                        profiles
+NHANES 2011–16 ──────> analytic tables ─> detection tiers ─> M1/M2/M3/M4 ─> findings      + explorer
 ```
 
 The two halves meet **at the chemical, never at the person**: nobody in NHANES is linked to any
@@ -144,22 +155,25 @@ product here.
 
 ## Data sources
 
-All public, all free, no API key required. Verified before any pipeline code was written —
+All public and free, and no private API key is needed (CosIng's search uses the key its own public
+website ships with). Verified before any pipeline code was written —
 [Phase 1 report](docs/phase1_source_verification.md),
 [evidence](docs/evidence/source_verification.json).
 
 | Source | Licence | Used for |
 |---|---|---|
-| Open Beauty Facts / Open Food Facts | ODbL | Products and ingredient lists |
-| EU CosIng | Public | Cosmetic ingredient names, synonyms, CAS |
+| Open Beauty Facts / Open Products Facts | ODbL 1.0 (database), DbCL 1.0 (contents) | Products and ingredient lists |
+| EU CosIng | CC BY 4.0 | Cosmetic ingredient names, synonyms, CAS, EU annex status |
+| California Safe Cosmetics Program (CSCP) | None stated; a California public record, used with attribution | Products reported to contain listed chemicals |
 | EPA ToxCast invitrodb v4.3 (PubChem-format export) | CC0 | Bioactivity: hit calls, AC50, cytotoxicity |
 | PubChem | Public domain | Synonyms, registry IDs, molar masses |
 | CDC NHANES 2011–16 | Public domain | Biomonitoring, hormones, covariates, survey design |
 
 **The explorer is not deployed anywhere.** The repository is private, and GitHub Pages needs a
 public repo on the free plan. It runs from a clone — `make explorer-data` to build its
-parquet, then `make explorer` to serve it on port 8765 — and the marts it reads are published as
-GitHub Release assets.
+parquet, then `make explorer` to serve it on port 8765 with a local development server (not for
+hosting). The marts it reads can be published as GitHub Release assets by `publish.yml`, which
+has not been run yet.
 
 **Known gap:** the EPA CTX API needs a key requested by email, so this project has no curve-fit
 caution flags, no ER/AR pathway-model scores, no CERAPP/CoMPARA predictions, and no
@@ -178,6 +192,12 @@ real-world dose. Documented rather than worked around.
 | [Data model and lineage](docs/data_model.md) | Target schema |
 | [Mixture methods compared](docs/method_comparison.md) | qgcomp vs BKMR vs WQS on direction, magnitude and top-weighted chemicals |
 | Phase reports | [1 sources](docs/phase1_source_verification.md) · [2 ingestion](docs/phase2_report.md) · [3 entity resolution](docs/phase3_report.md) · [4 bioactivity](docs/phase4_report.md) · [5 epidemiology](docs/phase5_report.md) |
+
+## Licence
+
+Code: MIT ([`LICENSE`](LICENSE)). Data built from the sources above keeps their terms: the
+product-derived files are ODbL 1.0, CosIng requires attribution under CC BY 4.0, and CSCP states
+no licence. [`DATA_LICENSE.md`](DATA_LICENSE.md) lists each file and what it carries.
 
 ## What I would do differently
 

@@ -10,7 +10,24 @@ from typing import Any
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA_DIR = Path(os.environ.get("BODY_BURDEN_DATA", ROOT / "data"))
+
+
+def _data_dir() -> Path:
+    """BODY_BURDEN_DATA, which must be absolute: dbt bakes the path into every view it builds,
+    so a relative one would work from one directory and silently point nowhere from another."""
+    value = os.environ.get("BODY_BURDEN_DATA") or None
+    if value is None:
+        return ROOT / "data"
+    path = Path(value)
+    if not path.is_absolute():
+        raise ValueError(
+            f"BODY_BURDEN_DATA must be an absolute path, got {value!r}; "
+            'use e.g. BODY_BURDEN_DATA="$PWD/data" (dbt views embed this path)'
+        )
+    return path
+
+
+DATA_DIR = _data_dir()
 RAW_DIR = DATA_DIR / "raw"
 LANDING_DIR = DATA_DIR / "landing"  # downloaded files before conversion; safe to delete
 WAREHOUSE = DATA_DIR / "warehouse.duckdb"

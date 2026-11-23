@@ -49,12 +49,16 @@ as a risk estimate that the underlying data cannot support.
 - **NHANES** participants consented to research use of de-identified data. No record here
   identifies anyone; the smallest cell reported is 30 participants, and quantiles are suppressed
   below that.
-- **Open Beauty Facts / Open Food Facts** are contributor-built and openly licensed (ODbL). The
-  products carry real brand names, and contributor data can be wrong, stale, or regional. A
-  product page reflects what a contributor typed off a label at some point, not a manufacturer's
-  statement.
-- **CosIng, ToxCast, PubChem** are public government or public-domain resources, used within their
-  terms. Nothing in this project needs a paid licence or a private API key.
+- **Open Beauty Facts / Open Products Facts** are contributor-built and openly licensed (ODbL 1.0
+  for the database, DbCL 1.0 for its contents). The products carry real brand names, and
+  contributor data can be wrong, stale, or regional. A product page reflects what a contributor
+  typed off a label at some point, not a manufacturer's statement.
+- **CosIng** is the European Commission's database, reused under CC BY 4.0, which requires
+  attribution. **ToxCast** is CC0; **PubChem** and **NHANES** are US Government works (some
+  synonyms deposited in PubChem carry their depositors' terms).
+- **California Safe Cosmetics Program** data states no licence. It is a California public record,
+  used here with attribution, and only as counts of reports per chemical.
+- Nothing in this project needs a paid licence or a private API key.
 
 ## On naming brands
 

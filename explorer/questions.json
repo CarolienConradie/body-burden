@@ -82,7 +82,7 @@
         },
         {
           "heading": "Now compare that to the environmental chemicals",
-          "body": "The largest association this project found anywhere in {estimates} pre-registered estimates was {biggest_analyte} against estradiol, at {biggest_pct}% per doubling of exposure — and it did not survive correction for multiple testing. A contraceptive moves estradiol by roughly {e2_abs}% and more than doubles SHBG. One is a drug designed to move hormones. The other is a chemical measured in urine at nanograms per millilitre, where the largest effect we could find was indistinguishable from chance."
+          "body": "The largest association this project found anywhere in {estimates} pre-registered estimates was {biggest_analyte} against {biggest_outcome}, at {biggest_pct}% per doubling of exposure — and it did not survive correction for multiple testing. A contraceptive moves estradiol by roughly {e2_abs}% and more than doubles SHBG. One is a drug designed to move hormones. The other is a chemical measured in urine at nanograms per millilitre, where the largest effect we could find was indistinguishable from chance."
         },
         {
           "heading": "What this comparison is not",

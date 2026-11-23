@@ -44,6 +44,12 @@
   .search input { flex: 1 1 260px; min-width: 0; font: inherit; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
   .search select { font: inherit; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* `all: unset` on the buttons below also unsets this ring; these selectors outrank it. */
+  .results button:focus-visible, .chem button:focus-visible, #detail .back:focus-visible,
+  .chips button:focus-visible, .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* A heading that receives focus on navigation shows the ring only for keyboard users. */
+  h2[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .status { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
   main { display: grid; gap: 20px; }
   .results { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
@@ -65,7 +71,8 @@
   .chip.low { color: var(--low); background: var(--low-soft); border-color: transparent; }
   .chip.nhanes { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
   .chem { font-size: 13px; color: var(--muted); }
-  .chem button { all: unset; cursor: pointer; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  /* 24px tall: 20px line plus 2px padding top and bottom (WCAG 2.5.8 target size). */
+  .chem button { all: unset; cursor: pointer; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; display: inline-block; line-height: 20px; padding: 2px 0; }
   .strip { display: grid; grid-template-columns: repeat(8, minmax(22px, 1fr)); gap: 3px; min-width: 200px; }
   .cell { height: 22px; border-radius: 3px; background: var(--none); position: relative; }
   .cell[data-s="tested"] { background: var(--tested); }
@@ -98,7 +105,7 @@
   #detail p { max-width: 72ch; line-height: 1.6; margin: 4px 0; }
   #detail .cites { font-size: 12.5px; color: var(--muted); display: grid; gap: 3px; }
   #detail .bottom { border-left: 3px solid var(--accent); padding: 8px 0 8px 12px; margin: 20px 0 6px; font-size: 15px; max-width: 72ch; }
-  #detail .back { all: unset; cursor: pointer; color: var(--accent); font-size: 13.5px; margin-top: 10px; }
+  #detail .back { all: unset; cursor: pointer; color: var(--accent); font-size: 13.5px; margin-top: 10px; display: inline-block; line-height: 20px; padding: 2px 0; }
   .reg { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 18px 0; background: var(--surface); }
   .reg h3 { font-size: 14px; margin: 0 0 8px; }
   .reg p { margin: 6px 0; font-size: 13.5px; }
@@ -327,6 +334,18 @@ async function search() {
   }
 }
 
+// A new view replaces the old one, so focus has to move with it: otherwise keyboard and
+// screen-reader users stay on a search result that is no longer what they are reading. On a
+// fresh page load (a shared link) nothing has focus yet, and none is forced onto the title.
+function present(d) {
+  const heading = d.querySelector("h2");
+  if (heading && document.activeElement !== document.body) {
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }
+  d.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+}
+
 async function showProduct(pid) {
   const [p] = await rows("select * from products where product_id = ?", pid);
   if (!p) return;
@@ -340,7 +359,7 @@ async function showProduct(pid) {
   d.hidden = false;
   const matched = ing.filter((i) => i.match_confidence !== "unmatched").length;
   const tested = ing.filter((i) => (i.dtxsids ?? []).length).length;
-  const tbl = el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "#"), el("th", {}, "Ingredient as listed"), el("th", {}, "Matched to"), el("th", {}, famHead()))));
+  const tbl = el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "#"), el("th", {}, "Ingredient as listed"), el("th", {}, "Matched to"), el("th", {}, el("span", { class: "sr-only" }, "Evidence by endocrine family"), famHead()))));
   const tb = el("tbody");
   for (const i of ing) {
     const ids = Array.from(i.dtxsids ?? []);
@@ -365,7 +384,7 @@ async function showProduct(pid) {
     el("div", { class: "table-wrap" }, tbl),
     el("p", { class: "chem" }, "Label order is shown as printed. Position is not a dose: ingredient lists don't give concentrations."),
   );
-  d.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  present(d);
 }
 
 const ANNEX = {
@@ -431,7 +450,7 @@ async function showChemical(id) {
     regulationBlock(reg),
     el("h2", {}, `In ${Number(n).toLocaleString()} products`), plist,
   );
-  d.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  present(d);
 }
 
 function go(kind, id) { location.hash = `${kind}/${encodeURIComponent(id)}`; }
@@ -514,7 +533,7 @@ async function showQuestion(id) {
     el("p", { class: "chem" }, q.not_advice),
     el("button", { class: "back", onclick: () => { location.hash = ""; } }, "← All questions"),
   );
-  d.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  present(d);
 }
 
 // --- the landing view -------------------------------------------------------------------

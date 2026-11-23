@@ -112,7 +112,7 @@ overview that leads with what the evidence can and cannot support.
 | Data contracts | [`src/body_burden/ingest/`](src/body_burden/ingest/) — pandera models at the raw layer |
 | Hard entity resolution, honestly evaluated | [`src/body_burden/resolution/`](src/body_burden/resolution/), [model card](docs/model_card.md) — 5-stage matcher, 500-string gold set sampled before the matcher existed, 300 sealed until the matcher was frozen by file hash, evaluated once |
 | Survey statistics | [`r/`](r/) — `survey` design-based models, WQS, quantile g-computation, BKMR, 11 sensitivity analyses |
-| Pre-registration and research integrity | [analysis plan](docs/analysis_plan.md) (SHA-256 locked, enforced by hook and CI) and its [deviations log](docs/analysis_plan_deviations.md) — 10 deviations, 18 clarifications, each dated with its cost |
+| Pre-registration and research integrity | [analysis plan](docs/analysis_plan.md) (SHA-256 locked, enforced by hook and CI) and its [deviations log](docs/analysis_plan_deviations.md) — 10 deviations, 19 clarifications, each dated with its cost |
 | Reproducibility | `make all` from raw downloads; `requirements.lock` + `r/renv.lock`; raw data never committed |
 | Engineering quality | ruff; mypy `--strict` on `src/` and the scripts that write published numbers; 151 pytest tests, including data invariants and checks on the published evidence; R helper and known-answer checks; pre-commit; GitHub Actions |
 | Knowing what the data cannot say | [`docs/ethics.md`](docs/ethics.md), [`docs/model_card.md`](docs/model_card.md) |

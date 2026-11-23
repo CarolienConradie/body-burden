@@ -75,7 +75,7 @@ traced.
 
 - The analysis plan is **hash-locked** (`docs/analysis_plan.sha256`, checked by a pre-commit hook
   and by CI). Every later decision is dated in `analysis_plan_deviations.md` — 10 deviations and
-  18 clarifications so far, including the ones that make the project look worse.
+  19 clarifications so far, including the ones that make the project look worse.
 - Exposure **detection tiers were computed and committed before any outcome model ran**, so no
   chemical could be promoted to "continuous" after seeing what it did to a hormone.
 - The entity-resolution test split was **sealed** until the matcher was frozen by file hash, and

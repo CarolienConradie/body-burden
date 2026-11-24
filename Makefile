@@ -154,16 +154,24 @@ analysis-slow:      ## M2 (hours) and M4 (hours); run them when you have the tim
 receipt:            ## record what every published artefact hashes to
 	$(PY) scripts/reproducibility.py write
 
-# Re-run every model that writes a published number, then check nothing moved. The copy lives
-# under data/, which is git-ignored, so a half-finished verify cannot leave a file to commit.
-PUBLISHED := $(CURDIR)/data/.phase5.published.json
+# Re-run every model that writes a published number, then check nothing moved.
+#
+# The baseline is read from git, not from the working tree. Copying the working tree's own
+# phase5.json would make the check self-fulfilling: this target overwrites that file, so a run
+# that failed half way through would leave the regenerated numbers behind and the next run would
+# compare them with themselves and pass. "Has a committed number drifted" is the question, so the
+# committed file is the thing to compare against. The baseline is cleared before it is written,
+# never relied on from a previous run, and lives under the git-ignored data/.
+PUBLISHED := $(CURDIR)/data/.phase5.baseline.json
 verify:             ## re-run the fast half and check every published number is unchanged
-	@mkdir -p $(dir $(PUBLISHED)) && cp docs/evidence/phase5.json $(PUBLISHED)
+	@mkdir -p $(CURDIR)/data
+	@rm -f $(PUBLISHED)
+	@git show HEAD:docs/evidence/phase5.json > $(PUBLISHED)
 	$(MAKE) analysis-models
 	$(MAKE) phase5-evidence
 	@echo "=== hashes, which only hold on the machine that wrote them ==="
 	-$(PY) scripts/reproducibility.py check
-	@echo "=== published numbers, which must hold anywhere ==="
+	@echo "=== published numbers as committed, which must hold anywhere ==="
 	$(PY) scripts/reproducibility.py compare $(PUBLISHED) docs/evidence/phase5.json $(TOLERANCE)
 	@rm -f $(PUBLISHED)
 

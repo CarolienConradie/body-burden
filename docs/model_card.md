@@ -162,7 +162,8 @@ make this exact but serves them through an interactive viewer with no stable dat
 - **Half the grid is underpowered, and the halves are not interchangeable.** The smallest effect
   each model could detect 80% of the time, at its own correction threshold, ranges from **3.2% per
   doubling** (urinary, men, n ≈ 1,500) to **18.9%** (serum PFAS, premenopausal women, n ≈ 295).
-  A null from the first is an upper bound; a null from the second rules out almost nothing. No
+  A null from the first is an upper bound; a null from the second leaves almost everything
+  possible. No
   estimate in either arm was large enough that its own model was powered to find it. Quoting the
   overall "0 of 180" without this split overstates what the serum arm established — see the
   [post-hoc addendum](analysis_plan_deviations.md#addendum-what-this-study-could-have-detected-post-hoc-2026-11-23).

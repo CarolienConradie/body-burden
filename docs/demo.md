@@ -30,10 +30,10 @@ people*.
 Then the line that matters:
 
 > "But 'we found nothing' is only a result if the study could have found something. In men's
-> urinary models it could have detected a 3.2% difference per doubling and did not, so effects
-> above that are ruled out. In the serum PFAS arm in women the figure is 19% — that null rules
-> out nothing at all. Most projects stop at 'no significant association'. This one says which of
-> its nulls are worth anything."
+> urinary models the typical model could have detected a 3.2% difference per doubling and did
+> not, so an effect much larger than that would probably have shown up. In the serum PFAS arm in
+> women the figure is 19% — that null leaves almost everything possible. Most projects stop at
+> 'no significant association'. This one says which of its nulls are worth anything."
 
 **0:40 — Why believe the machine.** Show `docs/evidence/phase5.json` → `controls`, or say it:
 
@@ -63,7 +63,7 @@ make verify
 | Show | Why it lands |
 |---|---|
 | `docs/analysis_plan_deviations.md` | 10 deviations and 19 clarifications, each dated with its cost — including two models that turned out computationally impossible, and the measurement that proved it |
-| `make r-models` | Every model script against a synthetic fixture in ~3 minutes; the positive control fails there on purpose |
+| `make r-models` | Every model script against a synthetic fixture in two to three minutes; the positive control fails there on purpose |
 | `docs/figures/detectable-effects.png` | One picture: every estimate below what its own model could detect |
 | A chemical page in the explorer | Octinoxate — active in the thyroid family *only at cytotoxic concentrations*, with the EU annex status beside it |
 | `docs/next_study.md` | What it would take to answer the question properly, in sample sizes |

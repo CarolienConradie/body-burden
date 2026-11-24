@@ -17,11 +17,12 @@ public data with open-source tools.
 The short version, with the numbers a reviewer would want to check first. Every figure below is
 read from a result file, and `make verify` re-derives all of them and fails if one has moved.
 
-- **The null is sized, not just stated.** In men's urinary models this study could have detected a
-  **3.2% difference per doubling** of exposure and did not — effects above that are ruled out. In
-  the serum PFAS arm in women the figure is **18.9%**, which rules out almost nothing. Not one of
-  the 180 pre-registered estimates was large enough that its own model would have found it 80% of
-  the time. ([how](docs/phase5_report.md#what-could-this-study-have-found))
+- **The null is sized, not just stated.** In men's urinary models the typical estimate could have
+  detected a **3.2% difference per doubling** of exposure and did not, so an effect much above
+  that would probably have shown up. In the serum PFAS arm in women the typical figure is
+  **18.9%**, which leaves almost everything possible. Not one of the 180 pre-registered estimates
+  was large enough that its own model would have found it 80% of the time.
+  ([how](docs/phase5_report.md#what-could-this-study-have-found))
 - **The estimation path can find a real effect.** Sent through unchanged, serum cotinine against
   total testosterone in men returns **+0.91% per doubling (p = 0.0023)** — the direction
   replicated in these cycles. A null from a path that can only produce nulls would be worth
@@ -32,7 +33,7 @@ read from a result file, and `make verify` re-derives all of them and fails if o
   Benjamini–Hochberg is applied within nine separate families of twenty, this design reports a
   surviving association **in 52% of runs when nothing at all is going on**. It reported none.
 - **The code that writes the findings is tested.** Every model script runs end to end in CI
-  against a synthetic fixture with one effect planted in it — about three minutes, against the
+  against a synthetic fixture with one effect planted in it — two to three minutes, against the
   hour the real rebuild takes. The positive control *fails* on that fixture, by design, which is
   what proves it is a real test.
 - **Reproducibility is a check, not a claim.** `make verify` re-derives every published number;
@@ -81,10 +82,11 @@ replicated in these cycles.
 
 **3. How big a null, exactly.** A null is only a result if the study could have found the effect
 it rules out, so every primary estimate carries the smallest effect it could have detected 80% of
-the time, at its own correction threshold. In men's urinary models that is **3.2% per doubling** of
-exposure — effects above that are ruled out. In the serum PFAS arm in women it is **19%**, which
-rules out almost nothing: those 60 estimates are consistent with a real effect and with none. Not
-one of the 180 estimates was large enough that its own model would have found it 80% of the time.
+the time, at its own correction threshold. In men's urinary models the median is **3.2% per
+doubling** of exposure, so an effect much larger than that would probably have been seen. In the
+serum PFAS arm in women the median is **19%**, which leaves almost everything possible: those 60
+estimates are consistent with a real effect and with none. Not one of the 180 estimates was large
+enough that its own model would have found it 80% of the time.
 
 ![Observed effects against what each model could detect, and the median detectable effect per
 stratum](docs/figures/detectable-effects.png)

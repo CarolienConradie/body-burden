@@ -61,7 +61,7 @@ jobs:
       - uses: ./.github/actions/setup-r-env
       - run: make r-test
       # The code that produces every finding, run end to end on a fixture with one known effect
-      # planted in it. About three minutes, against the hour the real rebuild takes.
+      # planted in it. Two to three minutes, against the hour the real rebuild takes.
       - run: make r-models
 
   changes:

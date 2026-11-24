@@ -27,9 +27,10 @@ That is the finding, not a failure to find one. It was pre-registered as a possi
 (`docs/analysis_plan.md` §13), and the pipeline that produced it passes eight known-answer checks
 that would have caught a broken survey design.
 
-**How big a null?** In men's urinary models this analysis could have detected a **3.2% difference
-per doubling** of exposure and did not, so effects above that are ruled out. In the serum PFAS
-arm in women the detectable effect is about **19%**, so those estimates rule out very little. The
+**How big a null?** In men's urinary models the median estimate could have detected a **3.2%
+difference per doubling** of exposure and did not, so an effect much above that would probably
+have shown up. In the serum PFAS arm in women the median detectable effect is about **19%**, so
+those estimates leave almost everything possible. The
 [detectable-effect analysis](#what-could-this-study-have-found) gives the bound for every cell;
 it is what separates an informative null from an uninformative one.
 
@@ -203,10 +204,12 @@ estimates, 200 times.
 **How the null is built matters, and the obvious way is wrong.** Shuffling exposures between
 people breaks the exposure–outcome link *and* the exposure–covariate link. Urinary exposures are
 strongly tied to creatinine and to age and BMI, so a shuffled exposure is a cleaner predictor than
-a real one, and the grid comes back with a 10.2% nominal hit rate — twice what it should be. That
-is an artefact of the scheme, not a fault in the analysis. Freedman–Lane shuffles only the part of
-the outcome the covariates do not explain and never touches the exposure. Both are run; the second
-is the one to read.
+a real one, and the grid comes back with a **10.6%** nominal hit rate — twice what it should be.
+It also moves the design itself: shuffling changes which rows are complete cases, and the serum
+arm's design degrees of freedom wander between 7 and 15 instead of staying at 15. Both are
+artefacts of the scheme, not faults in the analysis. Freedman–Lane shuffles only the part of the
+outcome the covariates do not explain and never touches the exposure, so the design holds still.
+Both schemes are run at 200 permutations; the second is the one to read.
 
 | Under Freedman–Lane, 200 permutations | Nominal hit rate | Should be |
 |---|---|---|
@@ -255,19 +258,23 @@ effect per stratum](figures/detectable-effects.png)
 
 | Arm | n | Median detectable effect, per doubling | What the null says |
 |---|---|---|---|
-| Urinary, men | ~1,500 | **3.2%** | Effects above about 3% per doubling are ruled out |
-| Urinary, postmenopausal | ~730 | 6.8% | Moderate effects ruled out |
-| Serum PFAS, men | ~734 | 7.5% | Moderate effects ruled out |
-| Urinary, premenopausal | ~615 | 7.9% | Moderate effects ruled out |
-| Serum PFAS, postmenopausal | ~357 | 18.3% | Rules out almost nothing |
-| Serum PFAS, premenopausal | ~295 | **18.9%** | Rules out almost nothing |
+| Urinary, men | ~1,500 | **3.2%** | An effect much above 3% would probably have shown up |
+| Urinary, postmenopausal | ~730 | 6.8% | Moderate effects would probably have shown up |
+| Serum PFAS, men | ~734 | 7.5% | Moderate effects would probably have shown up |
+| Urinary, premenopausal | ~615 | 7.9% | Moderate effects would probably have shown up |
+| Serum PFAS, postmenopausal | ~357 | 18.3% | Leaves almost everything possible |
+| Serum PFAS, premenopausal | ~295 | **18.9%** | Leaves almost everything possible |
+
+Each figure is the median across that cell's estimates; the per-estimate values are in
+`data/results/mde.csv`. "Would probably have shown up" means exactly 80% of the time — one effect
+in five that size would still have been missed.
 
 Two things follow, and they point in opposite directions.
 
 **The urinary null is a real result.** In men, with 1,500 people and sixteen continuously
-modelled chemicals, this analysis could have detected a 3% difference per doubling of exposure and
-did not. For phthalates and testosterone — the hypothesis with the most prior literature behind it
-(H1) — that is a meaningful upper bound, not an absence of information.
+modelled chemicals, the typical model could have detected a 3% difference per doubling of exposure
+and did not. For phthalates and testosterone — the hypothesis with the most prior literature
+behind it (H1) — that is a meaningful upper bound, not an absence of information.
 
 **The serum PFAS null in women is not a result at all.** At 295-357 people the detectable effect
 is about 19% per doubling, which is larger than most effects anyone has reported for these

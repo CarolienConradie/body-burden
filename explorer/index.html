@@ -263,11 +263,11 @@ async function showFindings() {
       ${f.mde_best_pct === undefined ? "" : `<p class="null"><b>How big a null?</b> A null only
       rules something out if the study could have seen it. In the best-powered group
       (${group(f.mde_best_matrix, f.mde_best_stratum)}) these models could have detected a
-      ${num(round1(f.mde_best_pct))}% difference per doubling of exposure and did not, so larger
-      effects are ruled out there. In the weakest
+      ${num(round1(f.mde_best_pct))}% difference per doubling of exposure and did not, so an
+      effect much larger than that would probably have shown up. In the weakest
       (${group(f.mde_worst_matrix, f.mde_worst_stratum)}) the figure is
-      ${num(round1(f.mde_worst_pct))}%, which rules out very little: those estimates are
-      consistent with a real effect and with none.
+      ${num(round1(f.mde_worst_pct))}%, which leaves almost everything possible: those estimates
+      are consistent with a real effect and with none.
       ${f.mde_powered === 0
         ? `None of the ${num(f.mde_estimates)} estimates was`
         : `${num(f.mde_powered)} of the ${num(f.mde_estimates)} ${f.mde_powered === 1 ? "was" : "were"}`}

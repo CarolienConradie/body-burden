@@ -419,10 +419,13 @@ is **6.9% per doubling** at the corrected threshold (4.6% nominal). It is not ev
 
 | Arm | Median detectable effect | What its null means |
 |---|---|---|
-| Urinary, men (n ≈ 1,500) | **3.2%** | Effects above ~3% per doubling are ruled out |
-| Urinary, post- and premenopausal women | 6.8–7.9% | Moderate effects ruled out |
-| Serum PFAS, men | 7.5% | Moderate effects ruled out |
-| Serum PFAS, women (n ≈ 300–360) | **18.3–18.9%** | Rules out almost nothing |
+| Urinary, men (n ≈ 1,500) | **3.2%** | An effect much above 3% would probably have shown up |
+| Urinary, post- and premenopausal women | 6.8–7.9% | Moderate effects would probably have shown up |
+| Serum PFAS, men | 7.5% | Moderate effects would probably have shown up |
+| Serum PFAS, women (n ≈ 300–360) | **18.3–18.9%** | Leaves almost everything possible |
+
+Each figure is the median across that cell. "Would probably have shown up" is 80% power exactly:
+one effect in five of that size would still have been missed.
 
 **None of the 180 estimates was large enough that its own model would have found it 80% of the
 time.** The largest, PFNA against estradiol in premenopausal women (−13.1%, q = 0.22) — described
@@ -457,8 +460,9 @@ would be inventing a known answer. A sham exposure comes back null.
 **Calibration** (`r/permute.R`, 200 permutations). Two schemes were run, and the simpler one is
 wrong: shuffling exposures between people breaks the exposure–covariate link as well as the one
 under test, which makes a shuffled exposure a cleaner predictor than a real one and inflates the
-nominal hit rate to 10.2%. Freedman–Lane shuffles only the residual part of the outcome and
-leaves the exposure alone. Under it:
+nominal hit rate to 10.6%; it also disturbs the design, with the serum arm's degrees of freedom
+wandering between 7 and 15 instead of holding at 15. Freedman–Lane shuffles only the residual
+part of the outcome and leaves the exposure alone. Under it:
 
 - The nominal hit rate is **6.2%** overall against 5% expected, and **5.2%** in the best-powered
   cell (urinary, men). The inference is mildly anti-conservative — this is what deviation 8 costs,

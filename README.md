@@ -134,7 +134,7 @@ overview that leads with what the evidence can and cannot support.
 | Hard entity resolution, honestly evaluated | [`src/body_burden/resolution/`](src/body_burden/resolution/), [model card](docs/model_card.md) — 5-stage matcher, 500-string gold set sampled before the matcher existed, 300 sealed until the matcher was frozen by file hash, evaluated once |
 | Survey statistics | [`r/`](r/) — `survey` design-based models, WQS, quantile g-computation, BKMR, 11 sensitivity analyses, and a minimum-detectable-effect analysis that says what each null rules out |
 | Pre-registration and research integrity | [analysis plan](docs/analysis_plan.md) (SHA-256 locked, enforced by hook and CI) and its [deviations log](docs/analysis_plan_deviations.md) — 10 deviations, 19 clarifications, each dated with its cost |
-| Reproducibility | `make all` from raw downloads; `requirements.lock` + `r/renv.lock`; raw data never committed |
+| Reproducibility | `make all` from raw downloads; `make verify` re-derives every published number and fails if one moved; a [receipt](docs/evidence/reproducibility.json) hashing all 17 artefacts; `requirements.lock` + `r/renv.lock`; raw data never committed |
 | Engineering quality | ruff; mypy `--strict` on `src/` and the scripts that write published numbers; 162 pytest tests, including data invariants and checks on the published evidence; R helper checks, known-answer checks, and every model script run against a synthetic fixture in CI; pre-commit; GitHub Actions |
 | Knowing what the data cannot say | [`docs/ethics.md`](docs/ethics.md), [`docs/model_card.md`](docs/model_card.md) |
 
@@ -144,6 +144,7 @@ overview that leads with what the evidence can and cannot support.
 make setup   # pinned Python 3.12 environment + pre-commit hooks
 make all     # public raw data -> contracts -> dbt -> resolution -> marts -> detection tiers
 make check   # ruff, mypy --strict, pytest
+make verify  # re-derive every published number and fail if one has moved
 ```
 
 The survey analysis needs R 4.6.1 and the library pinned in `r/renv.lock` (restore it with
@@ -215,6 +216,7 @@ real-world dose. Documented rather than worked around.
 | [What the null rules out](docs/phase5_report.md#what-could-this-study-have-found) | The smallest effect each model could have detected, and which nulls are therefore informative |
 | [What a next study would need](docs/next_study.md) | Sample sizes, exposure contrast and the three design mistakes not to repeat |
 | [Controls and calibration](docs/phase5_report.md#can-this-analysis-find-anything-and-is-9-expected-by-chance-true) | A positive control through the same estimation path, and what chance alone produces in this grid |
+| [Reproducibility receipt](docs/evidence/reproducibility.json) | Every artefact a published number comes from, what it hashes to, and which check covers it |
 | Phase reports | [1 sources](docs/phase1_source_verification.md) · [2 ingestion](docs/phase2_report.md) · [3 entity resolution](docs/phase3_report.md) · [4 bioactivity](docs/phase4_report.md) · [5 epidemiology](docs/phase5_report.md) |
 
 ## Licence

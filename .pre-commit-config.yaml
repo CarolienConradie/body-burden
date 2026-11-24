@@ -25,7 +25,7 @@ repos:
         entry: .venv/bin/mypy
         language: system
         pass_filenames: false
-        files: ^(src/|scripts/(phase5_report|compare_methods|export_explorer_data)\.py$)
+        files: ^(src/|scripts/(phase5_report|compare_methods|export_explorer_data|reproducibility)\.py$)
       - id: no-raw-data
         name: raw data must never be committed
         entry: raw or warehouse data files are git-ignored; download scripts rebuild them

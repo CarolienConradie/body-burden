@@ -1,0 +1,164 @@
+{
+  "note": "SHA-256 of every artefact a published number is read from, and the command that builds it. `make verify` re-runs the fast half and checks both ways.",
+  "what_each_check_covers": {
+    "hashes": "Every value in every artefact, exactly. Only valid on the machine that wrote them: a rebuild on another platform can move the last digits for no reason worth failing over.",
+    "numbers": "Only the values that reach docs/evidence/phase5.json, compared within a relative tolerance, so it works on any platform. That is most of what the reports quote but NOT every row of every result file: an estimate that no report mentions can move without this check noticing. The hashes are what cover those.",
+    "slow_models": "M2 (WQS) and M4 (BKMR) take hours, so `make verify` does not re-run them. Their hashes are recorded here and checked, which catches a file that changed on disk, but nothing here re-derives them. `make analysis-slow` does."
+  },
+  "artefacts": [
+    {
+      "path": "data/results/m1_single.csv",
+      "built_by": "make analysis",
+      "fast": true,
+      "sha256": "6dae9c77f03621f43583a3bd1bfec52779fd02841d50aa066a66023e062e6650",
+      "hashed": "bytes",
+      "bytes": 71196,
+      "lines": 301
+    },
+    {
+      "path": "data/results/m3_qgcomp.csv",
+      "built_by": "make analysis",
+      "fast": true,
+      "sha256": "2fb8f55fa02fb9d27ae5fd9b81575d0196c3eea0a6dcdd50fd941d93beed148f",
+      "hashed": "bytes",
+      "bytes": 4407,
+      "lines": 19
+    },
+    {
+      "path": "data/results/m3_qgcomp_weights.csv",
+      "built_by": "make analysis",
+      "fast": true,
+      "sha256": "026633474342997f922d6a6fda55b05807d43e54c25e419fc20f98145ef48047",
+      "hashed": "bytes",
+      "bytes": 12537,
+      "lines": 181
+    },
+    {
+      "path": "data/results/sensitivity.csv",
+      "built_by": "make analysis",
+      "fast": true,
+      "sha256": "41b312e2e3bdc7ff3c2f0a8499f78cb82fd9e90be7aa563ea000e108c6caf736",
+      "hashed": "bytes",
+      "bytes": 449679,
+      "lines": 1879
+    },
+    {
+      "path": "data/results/sensitivity_summary.csv",
+      "built_by": "make analysis",
+      "fast": true,
+      "sha256": "9fa090b86e24a9c7a70f2f4befb95b5e11c1d238404171dac8844e0a0872b137",
+      "hashed": "bytes",
+      "bytes": 1118,
+      "lines": 12
+    },
+    {
+      "path": "data/results/thyroid.csv",
+      "built_by": "make analysis",
+      "fast": true,
+      "sha256": "41e448ed7d5a0248026d155b0f932f65155d90fb84ce259e17895592e08151b8",
+      "hashed": "bytes",
+      "bytes": 129866,
+      "lines": 481
+    },
+    {
+      "path": "data/results/sunscreen_bp3.csv",
+      "built_by": "make analysis",
+      "fast": true,
+      "sha256": "c7b0fa9948c23aea3e3b1cf8dfc3042b6326a79cfd928c92a50c14da32841dfc",
+      "hashed": "bytes",
+      "bytes": 16912,
+      "lines": 193
+    },
+    {
+      "path": "data/results/mde.csv",
+      "built_by": "make analysis",
+      "fast": true,
+      "sha256": "1cb6af88630079a76a048b27d8b0cb1538ef89b08d740700368b1db1a0b5783b",
+      "hashed": "bytes",
+      "bytes": 208240,
+      "lines": 781
+    },
+    {
+      "path": "data/results/validation.json",
+      "built_by": "make analysis",
+      "fast": true,
+      "sha256": "6c832c95ee6b43c638e9572f97dc0c9398348ef882b2671cca2b56ad7c2fe625",
+      "hashed": "canonical JSON, without the timestamp",
+      "bytes": 1472,
+      "lines": 54
+    },
+    {
+      "path": "data/results/controls.json",
+      "built_by": "make analysis",
+      "fast": true,
+      "sha256": "b3ccecae2e6fdbe053475c8fc7d988cfe0e474f4ee16fd79243fb5a0dde24924",
+      "hashed": "canonical JSON, without the timestamp",
+      "bytes": 3574,
+      "lines": 116
+    },
+    {
+      "path": "data/results/m2_wqs.csv",
+      "built_by": "make analysis-slow",
+      "fast": false,
+      "sha256": "d6cde0ddc929933a0f1be0f96b38ceac1ff32bb1d8ad96130fe805edc541a590",
+      "hashed": "bytes",
+      "bytes": 7265,
+      "lines": 37
+    },
+    {
+      "path": "data/results/m2_wqs_weights.csv",
+      "built_by": "make analysis-slow",
+      "fast": false,
+      "sha256": "a4d2a9db370e237c5eda354a327d5ca422a558a5247f1012cf5e3bcda9e1ac45",
+      "hashed": "bytes",
+      "bytes": 25201,
+      "lines": 361
+    },
+    {
+      "path": "data/results/m4_bkmr.csv",
+      "built_by": "make analysis-slow",
+      "fast": false,
+      "sha256": "3e26da79b33ac93f06800e866ad7c2bed307e96c20837cfd1c9943bdd10bacfb",
+      "hashed": "bytes",
+      "bytes": 3768,
+      "lines": 19
+    },
+    {
+      "path": "data/results/m4_bkmr_pips.csv",
+      "built_by": "make analysis-slow",
+      "fast": false,
+      "sha256": "96d4754ffe504548e0616fedbc7c79975c718cc9310e471063705f327901fec8",
+      "hashed": "bytes",
+      "bytes": 8473,
+      "lines": 181
+    },
+    {
+      "path": "data/results/m4_bkmr_overall.csv",
+      "built_by": "make analysis-slow",
+      "fast": false,
+      "sha256": "0a1e90783ab297c606b9779fdb191165f239490ea1f17a46575eb48fc2fe6daf",
+      "hashed": "bytes",
+      "bytes": 14032,
+      "lines": 199
+    },
+    {
+      "path": "docs/evidence/phase5.json",
+      "built_by": "make phase5-evidence",
+      "fast": true,
+      "sha256": "bbd22d7d27cf8fd98936718c7ab8fa344e952e84cd9e7e3766e7e671a4c2db40",
+      "hashed": "canonical JSON, without the timestamp",
+      "bytes": 45385,
+      "lines": 1766
+    },
+    {
+      "path": "docs/evidence/method_comparison.json",
+      "built_by": "make compare",
+      "fast": true,
+      "sha256": "4813136d5afd8a35b3582295f48176a63c925a875bf928eb0065cc0ac07d9711",
+      "hashed": "canonical JSON, without the timestamp",
+      "bytes": 26062,
+      "lines": 948
+    }
+  ],
+  "not_recorded": []
+}

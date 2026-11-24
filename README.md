@@ -12,6 +12,39 @@ public data with open-source tools.
 > is no product "toxicity score" here, because no single number could honestly carry that meaning.
 > This is research and education, **not medical advice**.
 
+## Highlights
+
+The short version, with the numbers a reviewer would want to check first. Every figure below is
+read from a result file, and `make verify` re-derives all of them and fails if one has moved.
+
+- **The null is sized, not just stated.** In men's urinary models this study could have detected a
+  **3.2% difference per doubling** of exposure and did not — effects above that are ruled out. In
+  the serum PFAS arm in women the figure is **18.9%**, which rules out almost nothing. Not one of
+  the 180 pre-registered estimates was large enough that its own model would have found it 80% of
+  the time. ([how](docs/phase5_report.md#what-could-this-study-have-found))
+- **The estimation path can find a real effect.** Sent through unchanged, serum cotinine against
+  total testosterone in men returns **+0.91% per doubling (p = 0.0023)** — the direction
+  replicated in these cycles. A null from a path that can only produce nulls would be worth
+  nothing.
+- **"9 expected by chance" is now measured, and the correction is weaker than its name.**
+  Refitting all 180 estimates 200 times under a Freedman–Lane null gives a median of **11** nominal
+  hits (90% of runs: 5–17), so the observed 10 is ordinary. More usefully: because
+  Benjamini–Hochberg is applied within nine separate families of twenty, this design reports a
+  surviving association **in 52% of runs when nothing at all is going on**. It reported none.
+- **The code that writes the findings is tested.** Every model script runs end to end in CI
+  against a synthetic fixture with one effect planted in it — about three minutes, against the
+  hour the real rebuild takes. The positive control *fails* on that fixture, by design, which is
+  what proves it is a real test.
+- **Reproducibility is a check, not a claim.** `make verify` re-derives every published number;
+  M1 returns the same 300 estimates, byte for byte (`6dae9c77f03621f4…`), in ten seconds. CI
+  re-derives them from raw on Linux and compares numerically, since hashes cannot survive a
+  platform change.
+- **The honest ceiling is written down.** [What a next study would need](docs/next_study.md) turns
+  the detectable effects into sample sizes: answering the PFAS question in women to a 5%
+  resolution needs ~4,600–5,000 women per stratum, where NHANES supplies about 300. Fifteen cycles
+  of pooling would take thirty years, over which PFOA levels have halved. It is not a question
+  more NHANES can answer.
+
 ## Headline findings
 
 **1. Laboratory activity shrinks dramatically as the evidence standard rises.** Of 758 chemicals
@@ -217,6 +250,8 @@ real-world dose. Documented rather than worked around.
 | [What a next study would need](docs/next_study.md) | Sample sizes, exposure contrast and the three design mistakes not to repeat |
 | [Controls and calibration](docs/phase5_report.md#can-this-analysis-find-anything-and-is-9-expected-by-chance-true) | A positive control through the same estimation path, and what chance alone produces in this grid |
 | [Reproducibility receipt](docs/evidence/reproducibility.json) | Every artefact a published number comes from, what it hashes to, and which check covers it |
+| [60-second demo](docs/demo.md) | What to show, in what order, and what to say |
+| [Portfolio updates](docs/portfolio_updates.md) | Facts to correct in the portfolio and project-directory entries |
 | Phase reports | [1 sources](docs/phase1_source_verification.md) · [2 ingestion](docs/phase2_report.md) · [3 entity resolution](docs/phase3_report.md) · [4 bioactivity](docs/phase4_report.md) · [5 epidemiology](docs/phase5_report.md) |
 
 ## Licence

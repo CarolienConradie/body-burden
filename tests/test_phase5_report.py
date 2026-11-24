@@ -134,6 +134,7 @@ def test_missing_slow_models_are_named_not_hidden(dirs: tuple[Path, Path]) -> No
         "M2 (WQS)",
         "M4 (BKMR)",
         "minimum detectable effect",
+        "positive and negative controls",
     ]
 
 
@@ -315,3 +316,46 @@ def test_the_powered_count_is_reported_per_arm_not_only_as_a_total(
     assert block["powered_for_observed_effect"] == 1
     assert block["powered_for_observed_effect_by_arm"] == {"hormones": 0, "thyroid": 1}
     assert block["hormone_arm_estimates"] == 2
+
+
+def write_controls(results: Path, checks: list[dict[str, Any]]) -> None:
+    (results / "controls.json").write_text(json.dumps({"note": "controls", "checks": checks}))
+
+
+def control(
+    passed: bool | None, name: str = "cotinine vs total testosterone, men"
+) -> dict[str, Any]:
+    return {
+        "control": "positive" if passed is not None else "context",
+        "check": name,
+        "pct_difference": 0.9,
+        "ci_low": 0.35,
+        "ci_high": 1.47,
+        "p_value": 0.0023,
+        "n": 1500,
+        "expectation": "positive and significant",
+        "passed": passed,
+    }
+
+
+def test_a_failing_positive_control_is_counted_not_buried(dirs: tuple[Path, Path]) -> None:
+    results, _ = dirs
+    write_controls(results, [control(True), control(False, "sham vs SHBG, men")])
+    block = build_payload(*dirs)["controls"]
+    assert (block["graded"], block["failed"]) == (2, 1)
+
+
+def test_ungraded_controls_are_not_counted_as_passes(dirs: tuple[Path, Path]) -> None:
+    """SHBG has no pre-stated direction, so it is reported without a criterion. Counting it as a
+    pass would claim the pipeline reproduced a known answer that was never asserted."""
+    results, _ = dirs
+    write_controls(results, [control(True), control(None, "cotinine vs SHBG, men")])
+    block = build_payload(*dirs)["controls"]
+    assert (block["graded"], block["failed"], block["reported_only"]) == (1, 0, 1)
+    assert len(block["detail"]) == 2
+
+
+def test_controls_are_named_as_incomplete_until_they_have_been_run(
+    dirs: tuple[Path, Path],
+) -> None:
+    assert "positive and negative controls" in build_payload(*dirs)["incomplete"]

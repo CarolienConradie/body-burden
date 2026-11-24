@@ -22,8 +22,21 @@ if (!file.exists(file.path(ROOT, "r", "common.R"))) {
 }
 # The data check lives in read_analytic(), not here, so the helper checks in test_helpers.R
 # can run where no data has been built (CI's quality job).
-DERIVED <- file.path(ROOT, "data", "derived")
-RESULTS <- file.path(ROOT, "data", "results")
+#
+# BODY_BURDEN_DATA relocates the data directory, exactly as it does on the Python side
+# (src/body_burden/settings.py). It must be absolute for the same reason: a relative path works
+# from one directory and silently points nowhere from another. r/test_models.R uses it to run
+# every model against a synthetic fixture.
+DATA <- local({
+  value <- Sys.getenv("BODY_BURDEN_DATA", unset = "")
+  if (!nzchar(value)) return(file.path(ROOT, "data"))
+  if (substr(value, 1, 1) != "/") {
+    stop("BODY_BURDEN_DATA must be an absolute path, got ", value)
+  }
+  value
+})
+DERIVED <- file.path(DATA, "derived")
+RESULTS <- file.path(DATA, "results")
 
 options(survey.lonely.psu = "adjust")
 
@@ -250,4 +263,88 @@ minimum_detectable_effect <- function(se, df, alpha = 0.05, power = 0.80) {
 # The same thing on the reporting scale: % difference per doubling of exposure.
 mde_percent <- function(se, df, alpha = 0.05, power = 0.80) {
   (exp(minimum_detectable_effect(se, df, alpha, power)) - 1) * 100
+}
+
+# --- permuting the exposures, to see what chance alone produces ------------------------------
+# The report says 10 of 180 estimates are nominally significant against "9 expected by chance".
+# That 9 is 180 x 0.05, which assumes 180 independent tests. These tests are not independent: the
+# exposures are correlated with each other, the same people appear in every outcome, and the
+# survey design is clustered. The only honest way to know what chance produces here is to break
+# the exposure-outcome link and refit the whole grid.
+#
+# What is permuted, and why it is a block. Each participant's whole exposure profile moves to
+# another participant, rather than each chemical being shuffled on its own. Shuffling chemicals
+# independently would destroy the correlation between them, which is one of the things that
+# decides how many estimates come up significant. Urinary creatinine travels with the urinary
+# block because it is a property of that urine sample, and the dilution covariate has to keep
+# meaning what it means.
+#
+# Permutation happens WITHIN survey strata (SDMVSTRA), so the design, the weights and the cycle
+# are untouched: NHANES stratum codes never span cycles, so a within-stratum shuffle is also
+# within-cycle. The donor's exposures land on the recipient's design row.
+exposure_block <- function(block, matrix) {
+  variables <- exposures_for(block)$variable
+  c(variables, paste0(variables, "_detected"),
+    if (matrix == "urine") c("URXUCR", "ln_creatinine"))
+}
+
+# `within` chooses the exchangeable unit. "psu" keeps each donor inside the recipient's primary
+# sampling unit as well as their stratum, which preserves the clustering of exposure within a
+# PSU -- the thing the design-based variance estimator is built to account for. "stratum" is the
+# looser null and is kept so the difference can be measured rather than assumed.
+permute_exposures <- function(df, columns, seed, within = c("psu", "stratum")) {
+  within <- match.arg(within)
+  set.seed(seed)
+  key <- if (within == "psu") paste(df$SDMVSTRA, df$SDMVPSU) else as.character(df$SDMVSTRA)
+  donor <- seq_len(nrow(df))
+  for (unit in unique(key)) {
+    rows <- which(key == unit)
+    donor[rows] <- if (length(rows) > 1L) sample(rows) else rows
+  }
+  present <- intersect(columns, names(df))
+  df[present] <- df[donor, present, drop = FALSE]
+  df
+}
+
+# Freedman-Lane: the permutation scheme that keeps the exposure where it is.
+#
+# Permuting the exposure (permute_exposures) breaks two links at once: exposure-to-outcome, which
+# is the null being tested, and exposure-to-covariate, which is not. Urinary exposures are
+# strongly related to creatinine, and all of them to age and BMI, so a shuffled exposure is a
+# cleaner predictor than a real one and the reference distribution it produces is not quite the
+# right one.
+#
+# Freedman and Lane (1983) avoid that. The outcome is split into the part the covariates explain
+# and the part they do not; only the residual part is shuffled, and the exposure is never touched.
+# The exposure keeps every relationship it has with the covariates, and only its relationship with
+# the outcome is destroyed.
+#
+#   Y* = fitted(Y ~ covariates) + permuted(residuals(Y ~ covariates))
+#
+# Residuals are shuffled within primary sampling units, so their clustering survives too.
+freedman_lane_outcome <- function(design, outcome_column, covariates, seed) {
+  data <- design$variables
+  reduced <- tryCatch(
+    svyglm(reformulate(covariates, response = sprintf("log(%s)", outcome_column)),
+           design = design, na.action = na.exclude),
+    error = function(e) e
+  )
+  if (inherits(reduced, "error")) return(NULL)
+  # na.exclude pads fitted values back out to the design's own rows, so these line up with
+  # data without any further bookkeeping.
+  fitted_values <- as.numeric(stats::fitted(reduced))
+  if (length(fitted_values) != nrow(data)) return(NULL)
+  residual <- log(data[[outcome_column]]) - fitted_values
+  usable <- which(is.finite(fitted_values) & is.finite(residual))
+  if (length(usable) < 20L) return(NULL)
+
+  set.seed(seed)
+  key <- paste(data$SDMVSTRA, data$SDMVPSU)[usable]
+  donor <- usable
+  for (unit in unique(key)) {
+    rows <- which(key == unit)
+    if (length(rows) > 1L) donor[rows] <- usable[sample(rows)]
+  }
+  data.frame(SEQN = data$SEQN[usable],
+             synthetic = exp(fitted_values[usable] + residual[donor]))
 }

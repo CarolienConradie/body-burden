@@ -149,6 +149,16 @@ make this exact but serves them through an interactive viewer with no stable dat
   models, which deviation 10 predicted.
 - **Estradiol is below the detection limit for 23% of postmenopausal women** (C16), which makes
   ln-scale estimates in that stratum fragile; sensitivity S2 re-fits with multiple imputation.
+- **The multiplicity correction is weaker than its name.** Benjamini–Hochberg is applied within
+  each (outcome, stratum) family, so there are nine families of twenty rather than one of 180.
+  Refitting the grid 200 times under a Freedman–Lane null, 7.4% of families throw up a survivor,
+  which across nine families means **a survivor somewhere in the grid in 52% of runs**. The
+  analysis found none, so the null is stronger than "0 of 180" sounds — but a single surviving
+  association in a grid corrected this way would have been weak evidence, which is the same
+  caution C19 records for WQS.
+- **The p-values are mildly anti-conservative.** Under the same null the nominal hit rate is 6.2%
+  against 5% expected, and 5.2% in the best-powered cell. That is what deviation 8's design
+  degrees of freedom cost, measured.
 - **Half the grid is underpowered, and the halves are not interchangeable.** The smallest effect
   each model could detect 80% of the time, at its own correction threshold, ranges from **3.2% per
   doubling** (urinary, men, n ≈ 1,500) to **18.9%** (serum PFAS, premenopausal women, n ≈ 295).
@@ -160,7 +170,8 @@ make this exact but serves them through an interactive viewer with no stable dat
 ## Results, stated at the right strength
 
 Across 180 pre-registered primary estimates, **none survives multiple-testing correction**; 10 are
-nominally significant against 9 expected by chance, and the smallest q-value is 0.22. None of the
+nominally significant, against a permutation-measured median of 11 (90% of runs: 5 to 17), and the
+smallest q-value is 0.22. None of the
 180 was large enough that its own model would have detected it 80% of the time, so the nominal
 hits are what chance looks like rather than signals that narrowly missed. Quantile
 g-computation agrees (0 of 18). WQS puts 4 of 36 fits under q = 0.05, but each correction family

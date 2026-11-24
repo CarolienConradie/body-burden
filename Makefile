@@ -7,6 +7,8 @@ export DAGSTER_HOME := $(CURDIR)/.dagster
 export BODY_BURDEN_DATA := $(CURDIR)/data
 DAGSTER := .venv/bin/dagster asset materialize -m body_burden.defs
 TODAY := $(shell date -u +%F)
+PERMUTATIONS ?= 200
+SCHEME ?= freedman-lane
 
 # Dagster refuses to start unless its home folder exists; it is git-ignored, so create it.
 $(DAGSTER_HOME):
@@ -14,7 +16,7 @@ $(DAGSTER_HOME):
 
 .PHONY: setup embedding lock dbt-manifest lint typecheck test check ingest ingest-nhanes ingest-static ingest-snapshots dbt evidence all docs clean \
 	resolution marts explorer-data parser-check gold-verify resolve-dev freeze-matcher resolve-test \
-	r-test validate mde
+	r-test validate mde controls r-models permute
 
 setup:
 	python3.12 -m venv .venv
@@ -117,6 +119,15 @@ validate:           ## known-answer checks on the survey pipeline
 mde:                ## what each model could have detected (reads the result files; seconds)
 	Rscript r/mde.R
 
+controls:           ## positive and negative controls through the M1 estimation path
+	Rscript r/controls.R
+
+r-models:           ## every fast model script against a synthetic fixture (no data needed)
+	Rscript r/test_models.R
+
+permute:            ## is the inference calibrated? refit the grid under the null (~30 min)
+	Rscript r/permute.R $(PERMUTATIONS) $(SCHEME)
+
 analysis: detection ## M1, M3, sensitivities, thyroid arm and the sunscreen deep-dive
 	Rscript r/test_helpers.R
 	Rscript r/validate.R
@@ -126,6 +137,7 @@ analysis: detection ## M1, M3, sensitivities, thyroid arm and the sunscreen deep
 	Rscript r/thyroid.R
 	Rscript r/sunscreen.R
 	Rscript r/mde.R
+	Rscript r/controls.R
 
 analysis-slow:      ## M2 (hours) and M4 (hours); run them when you have the time
 	Rscript r/m2_wqs.R

@@ -437,3 +437,42 @@ the study. Said plainly rather than buried: this addendum is, if anything, gener
 
 **Why it is recorded here rather than in the plan.** It was specified after the outcome data had
 been examined. It makes no new claim about any chemical; it bounds the claims already made.
+
+## Addendum: controls and calibration (post-hoc, 2026-11-24)
+
+**Post-hoc, labelled as plan §13 requires. It changes no pre-registered result.**
+
+The plan reports a null as a finding (§2, §13) and corrects with Benjamini–Hochberg within each
+(outcome, stratum) family (§9). It does not ask whether the estimation path can find a real
+association, nor whether the p-values it corrects are calibrated. Both are now measured.
+
+**Positive control** (`r/controls.R`). Serum cotinine is promoted from covariate to exposure and
+run through the identical path M1 uses. One criterion, stated before the model ran: cotinine
+against total testosterone in men must come back positive and significant, the direction
+replicated in these cycles (*Scientific Reports* 2024, NHANES 2011–16, n = 7,797). It does:
+**+0.91% per doubling (+0.35 to +1.47), p = 0.0023**. Smoking against SHBG and estradiol is
+reported with **no** criterion, because that literature is inconsistent and asserting a direction
+would be inventing a known answer. A sham exposure comes back null.
+
+**Calibration** (`r/permute.R`, 200 permutations). Two schemes were run, and the simpler one is
+wrong: shuffling exposures between people breaks the exposure–covariate link as well as the one
+under test, which makes a shuffled exposure a cleaner predictor than a real one and inflates the
+nominal hit rate to 10.2%. Freedman–Lane shuffles only the residual part of the outcome and
+leaves the exposure alone. Under it:
+
+- The nominal hit rate is **6.2%** overall against 5% expected, and **5.2%** in the best-powered
+  cell (urinary, men). The inference is mildly anti-conservative — this is what deviation 8 costs,
+  measured, and it is small.
+- The grid produces a median of **11** nominally significant estimates under the null, 90% of runs
+  between 5 and 17. The observed 10 is ordinary. The report's "9 expected by chance" was very
+  nearly right.
+- **7.4% of (outcome, stratum) families throw up a survivor under the complete null**, and with
+  nine such families that is a survivor somewhere in the grid in **52% of runs**. The
+  pre-registered correction is weaker than "corrected for multiple testing" sounds, in the same
+  way C19 already records for WQS. The analysis found zero survivors, which under this design is
+  a stronger result than it appears.
+
+**What it does not do.** It does not revisit any estimate. The negative control here is a sham
+exposure and a permutation null, both of which destroy confounding; a negative-control *outcome*,
+which would preserve confounding and so test for it, needs a variable the analytic table does not
+carry and was not attempted.

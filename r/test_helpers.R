@@ -121,6 +121,53 @@ check("BH at q=0.05 in a family of 20 demands p <= 0.0025",
 check("a family of one is just the nominal level",
       abs(bh_threshold(0.05, 1) - 0.05) < 1e-12)
 
+# --- permuting the exposures ------------------------------------------------------------------
+# A fake frame with a known structure: two strata, an exposure pair correlated with each other
+# and with the outcome, so a permutation that works has to keep the first and break the second.
+set.seed(1)
+fake <- data.frame(SDMVSTRA = rep(c(1, 2), each = 60), person = seq_len(120))
+fake$URXBP3 <- exp(rnorm(120))
+fake$URXBPH <- fake$URXBP3 * exp(rnorm(120, sd = 0.3))   # correlated with it
+fake$URXUCR <- fake$URXBP3 * 10                          # dilution, travels with the sample
+fake$outcome <- log(fake$URXBP3) * 2 + rnorm(120, sd = 0.1)
+columns <- c("URXBP3", "URXBPH", "URXUCR")
+shuffled <- permute_exposures(fake, columns, seed = 42)
+
+check("permuting leaves the design columns where they were",
+      identical(shuffled$SDMVSTRA, fake$SDMVSTRA) && identical(shuffled$person, fake$person))
+check("permuting leaves the outcome where it was",
+      identical(shuffled$outcome, fake$outcome))
+check("nobody keeps their own exposures",
+      sum(shuffled$URXBP3 == fake$URXBP3) < nrow(fake) / 2)
+check("an exposure profile moves as one block, so creatinine still matches its sample",
+      all(abs(shuffled$URXUCR - shuffled$URXBP3 * 10) < 1e-9))
+check("the correlation between exposures survives the permutation",
+      abs(cor(log(shuffled$URXBP3), log(shuffled$URXBPH)) -
+            cor(log(fake$URXBP3), log(fake$URXBPH))) < 1e-9)
+check("the association with the outcome does not survive it",
+      abs(cor(log(shuffled$URXBP3), shuffled$outcome)) <
+        abs(cor(log(fake$URXBP3), fake$outcome)) / 2)
+# Each stratum must hold exactly the same set of exposure values afterwards, only on different
+# people. Comparing sorted values is exact; comparing sums is not, because floating-point
+# addition depends on the order the values arrive in.
+check("exposures stay inside their own survey stratum",
+      identical(tapply(shuffled$URXBP3, shuffled$SDMVSTRA, function(x) sort(x)),
+                tapply(fake$URXBP3, fake$SDMVSTRA, function(x) sort(x))))
+check("the same seed gives the same permutation",
+      identical(permute_exposures(fake, columns, seed = 42)$URXBP3, shuffled$URXBP3))
+check("a different seed gives a different one",
+      !identical(permute_exposures(fake, columns, seed = 43)$URXBP3, shuffled$URXBP3))
+check("a stratum of one is left alone rather than erroring",
+      nrow(permute_exposures(data.frame(SDMVSTRA = 1, URXBP3 = 5), "URXBP3", 1)) == 1L)
+check("columns the frame does not have are ignored, not invented",
+      !"URXMEP" %in% names(permute_exposures(fake, c(columns, "URXMEP"), 1)))
+
+check("the urinary block carries the exposures, their flags and creatinine",
+      all(c("URXBP3", "URXBP3_detected", "URXUCR", "ln_creatinine") %in%
+            exposure_block("urinary_2013_16", "urine")))
+check("the serum block carries no creatinine, which belongs to a urine sample",
+      !any(c("URXUCR", "ln_creatinine") %in% exposure_block("serum_2015_16", "serum")))
+
 # --- detection tiers -------------------------------------------------------------------------
 urinary <- exposures_for("urinary_2013_16")
 check("the exposure list is read from the committed detection file",

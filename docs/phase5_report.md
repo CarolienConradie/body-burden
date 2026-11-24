@@ -17,8 +17,11 @@ intervals cross zero](figures/m1-intervals.png)
 
 **Mostly nothing.** Across 180 pre-registered single-chemical estimates (3 hormones × 3 strata ×
 20 exposures), **none** survives correction for multiple testing. Ten are nominally significant
-at p < 0.05, against **9 expected by chance alone**. The smallest q-value in the whole grid is
-**0.22**.
+at p < 0.05. Refitting the whole grid 200 times with the exposure–outcome link broken puts the
+median at **11, with 90% of runs between 5 and 17** ([how](#can-this-analysis-find-anything-and-is-9-expected-by-chance-true)),
+so ten is squarely what noise produces here — and under that same null this design throws up a
+surviving association **about half the time**, where the real data produced none. The smallest
+q-value in the whole grid is **0.22**.
 
 That is the finding, not a failure to find one. It was pre-registered as a possible answer
 (`docs/analysis_plan.md` §13), and the pipeline that produced it passes eight known-answer checks
@@ -163,6 +166,77 @@ qgcomp and BKMR **agree on direction in 14 of 18 cells**. All four disagreements
 four have a qgcomp estimate smaller than 5%, and three of the four sit on a BKMR fit already
 flagged as weak. Two methods straddling zero will disagree about which side of it they are on;
 that is what these four are, and no method is promoted to break the tie.
+
+## Can this analysis find anything, and is "9 expected by chance" true?
+
+**Post-hoc addendum, not a pre-registered result.** `r/controls.R` and `r/permute.R`, with
+`data/results/controls.json` and `data/results/permutation_summary.csv`.
+
+A null rests on two things nobody had checked: that the estimation path can find a real
+association when one is there, and that its p-values mean what they say.
+
+### The path can find something
+
+`r/validate.R` already checks the data and the design against biology nobody disputes. It does
+not exercise the path M1 runs — `model_formula()`, the pre-registered covariate set, the log2
+exposure scale, `percent_difference()` and the design degrees of freedom. So serum cotinine is
+promoted from covariate to exposure and sent through exactly that path.
+
+**Cotinine against total testosterone in men: +0.91% per doubling (+0.35 to +1.47), p = 0.0023.**
+Positive and significant, which is the direction replicated in these very cycles (*Scientific
+Reports* 2024, NHANES 2011–16, n = 7,797). The criterion was stated before the model ran, and it
+is the only one: smoking and SHBG is reported alongside (+0.79% in men) **without** a pass/fail,
+because that literature is inconsistent and asserting a direction would be inventing a known
+answer. A sham exposure with no relationship to anything comes back null in all three outcomes.
+
+The direction is what is being checked, not the size. The published coefficient is on a different
+scale and a different covariate set; claiming the magnitudes agree would be reading more into it
+than the comparison supports.
+
+### The p-values are close to honest, and the correction is weaker than it looks
+
+The report has been saying 10 of 180 estimates are nominally significant "against 9 expected by
+chance". That 9 is 180 × 0.05 — arithmetic that assumes 180 independent, perfectly calibrated
+tests. `r/permute.R` measures it instead: break the exposure–outcome link, refit all 180
+estimates, 200 times.
+
+**How the null is built matters, and the obvious way is wrong.** Shuffling exposures between
+people breaks the exposure–outcome link *and* the exposure–covariate link. Urinary exposures are
+strongly tied to creatinine and to age and BMI, so a shuffled exposure is a cleaner predictor than
+a real one, and the grid comes back with a 10.2% nominal hit rate — twice what it should be. That
+is an artefact of the scheme, not a fault in the analysis. Freedman–Lane shuffles only the part of
+the outcome the covariates do not explain and never touches the exposure. Both are run; the second
+is the one to read.
+
+| Under Freedman–Lane, 200 permutations | Nominal hit rate | Should be |
+|---|---|---|
+| Urinary, men | **5.2%** | 5% |
+| Urinary, premenopausal | 6.1% | 5% |
+| Serum, men | 6.1% | 5% |
+| Serum, premenopausal | 6.5% | 5% |
+| Urinary, postmenopausal | 6.9% | 5% |
+| Serum, postmenopausal | 7.0% | 5% |
+| **Whole grid** | **6.2%** | 5% |
+
+So the inference is close to calibrated and mildly anti-conservative — about 1.2× overall, and
+exact in the best-powered cell. That is deviation 8's cost, measured rather than asserted, and it
+is small.
+
+**"9 expected by chance" is very nearly right.** Under the null this grid produces a median of
+**11** nominally significant estimates, 90% of runs falling between 5 and 17. The observed 10 sits
+in the middle of that. It is not a near-miss that failed to clear a bar; it is what noise looks
+like here.
+
+**The surprise is what the correction does not do.** Benjamini–Hochberg is applied within each
+(outcome, stratum) family, as pre-registered, so there are **nine separate families of twenty**.
+Under the complete null, 7.4% of families throw up at least one survivor, and across nine families
+that means **52% of permutations produce a survivor somewhere in the grid** (50% is what 7.4%
+across nine families predicts, so the arithmetic closes).
+
+In other words: if nothing whatever were going on, this design would still report a surviving
+association about half the time. **It reported none.** "0 of 180 survive correction" is a stronger
+statement than it sounds, not a marginal one — and it is the same weakness already noted for WQS
+(C19), where the families hold two tests each, now quantified for the primary grid.
 
 ## What could this study have found?
 

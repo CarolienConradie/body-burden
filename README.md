@@ -30,16 +30,21 @@ active below cytotoxicity, and replicated](docs/figures/evidence-shrinkage.png)
 
 **2. Measured exposure does not track with sex hormones.** Across **180 pre-registered estimates**
 (3 hormones × 3 strata × 20 exposures) in 3,179 adults, **none survives correction for multiple
-testing**. Ten are nominally significant against **nine expected by chance**; the smallest
-q-value is 0.22. Quantile g-computation agrees: 0 of 18 mixture models survive. Weighted quantile
+testing**. Ten are nominally significant; the smallest q-value is 0.22. Refitting the entire grid
+200 times under a null built by Freedman–Lane permutation puts the median at 11 nominal hits
+(90% of runs: 5 to 17), and shows this design reporting a surviving association **about half the
+time when nothing at all is going on**. It reported none. Quantile g-computation agrees: 0 of 18 mixture models survive. Weighted quantile
 sums put 4 of 36 fits under q = 0.05, but each of those corrections covers only two tests, so they
 are nominal results, and half of all WQS fits come back pointing against the direction they were
 built for ([why that matters](docs/phase5_report.md#the-models)).
 
 ![180 pre-registered estimates with confidence intervals, nearly all crossing zero](docs/figures/m1-intervals.png)
 
-That null is the finding. It was pre-registered as a possible answer, and the pipeline that
-produced it passes eight known-answer checks that would catch a broken survey design.
+That null is the finding. It was pre-registered as a possible answer; the pipeline that produced
+it passes eight known-answer checks that would catch a broken survey design; and the estimation
+path that produced it **can** find a real association — sent through unchanged, serum cotinine
+against total testosterone in men comes back at +0.91% per doubling (p = 0.0023), the direction
+replicated in these cycles.
 
 **3. How big a null, exactly.** A null is only a result if the study could have found the effect
 it rules out, so every primary estimate carries the smallest effect it could have detected 80% of
@@ -130,7 +135,7 @@ overview that leads with what the evidence can and cannot support.
 | Survey statistics | [`r/`](r/) — `survey` design-based models, WQS, quantile g-computation, BKMR, 11 sensitivity analyses, and a minimum-detectable-effect analysis that says what each null rules out |
 | Pre-registration and research integrity | [analysis plan](docs/analysis_plan.md) (SHA-256 locked, enforced by hook and CI) and its [deviations log](docs/analysis_plan_deviations.md) — 10 deviations, 19 clarifications, each dated with its cost |
 | Reproducibility | `make all` from raw downloads; `requirements.lock` + `r/renv.lock`; raw data never committed |
-| Engineering quality | ruff; mypy `--strict` on `src/` and the scripts that write published numbers; 151 pytest tests, including data invariants and checks on the published evidence; R helper and known-answer checks; pre-commit; GitHub Actions |
+| Engineering quality | ruff; mypy `--strict` on `src/` and the scripts that write published numbers; 162 pytest tests, including data invariants and checks on the published evidence; R helper checks, known-answer checks, and every model script run against a synthetic fixture in CI; pre-commit; GitHub Actions |
 | Knowing what the data cannot say | [`docs/ethics.md`](docs/ethics.md), [`docs/model_card.md`](docs/model_card.md) |
 
 ## Quick start
@@ -209,6 +214,7 @@ real-world dose. Documented rather than worked around.
 | [Mixture methods compared](docs/method_comparison.md) | qgcomp vs BKMR vs WQS on direction, magnitude and top-weighted chemicals |
 | [What the null rules out](docs/phase5_report.md#what-could-this-study-have-found) | The smallest effect each model could have detected, and which nulls are therefore informative |
 | [What a next study would need](docs/next_study.md) | Sample sizes, exposure contrast and the three design mistakes not to repeat |
+| [Controls and calibration](docs/phase5_report.md#can-this-analysis-find-anything-and-is-9-expected-by-chance-true) | A positive control through the same estimation path, and what chance alone produces in this grid |
 | Phase reports | [1 sources](docs/phase1_source_verification.md) · [2 ingestion](docs/phase2_report.md) · [3 entity resolution](docs/phase3_report.md) · [4 bioactivity](docs/phase4_report.md) · [5 epidemiology](docs/phase5_report.md) |
 
 ## Licence

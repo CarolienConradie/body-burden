@@ -177,6 +177,18 @@ def build_payload(results: Path = RESULTS, evidence: Path = EVIDENCE) -> dict[st
         "detail": validation["checks"],
     }
 
+    controls_path = results / "controls.json"
+    if controls_path.exists():
+        controls = json.loads(controls_path.read_text())
+        graded = [c for c in controls["checks"] if c["passed"] is not None]
+        payload["controls"] = {
+            "note": controls["note"],
+            "graded": len(graded),
+            "failed": sum(1 for c in graded if not c["passed"]),
+            "reported_only": len(controls["checks"]) - len(graded),
+            "detail": controls["checks"],
+        }
+
     sensitivity = read(results, "sensitivity_summary.csv")
     if sensitivity is not None:
         payload["sensitivity"] = records(
@@ -317,6 +329,7 @@ def build_payload(results: Path = RESULTS, evidence: Path = EVIDENCE) -> dict[st
             ("M2 (WQS)", "m2_wqs"),
             ("M4 (BKMR)", "m4_bkmr"),
             ("minimum detectable effect", "minimum_detectable_effect"),
+            ("positive and negative controls", "controls"),
         )
         if key not in payload
     ]

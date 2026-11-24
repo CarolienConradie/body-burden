@@ -51,14 +51,18 @@ jobs:
       - run: uv tool run pip-audit@2.10.1 -r requirements.lock --disable-pip --no-deps
 
   r-checks:
-    # The helpers every model depends on, run against the pinned R library. Needs no data, so
-    # it runs on every push; the known-answer checks need the rebuilt data and run in rebuild.
+    # The helpers every model depends on, and then the model scripts themselves against a
+    # synthetic fixture. Neither needs real data, so both run on every push; the known-answer
+    # checks need the rebuilt data and run in rebuild.
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-r-env
       - run: make r-test
+      # The code that produces every finding, run end to end on a fixture with one known effect
+      # planted in it. About three minutes, against the hour the real rebuild takes.
+      - run: make r-models
 
   changes:
     # The rebuild takes 35-58 minutes. A push that touches only docs, tests, the explorer page
@@ -122,3 +126,4 @@ jobs:
             docs/evidence/
             dbt/target/static_index.html
             data/results/validation.json
+            data/results/controls.json

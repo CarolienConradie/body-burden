@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-23T10:39:36+00:00",
+  "generated_at": "2026-11-24T05:16:10+00:00",
   "samples": {
     "hormone_urinary_2013_16": 3179,
     "hormone_serum_2015_16": 1537,
@@ -615,6 +615,124 @@
         "check": "BP-3 geometric mean, 2015-16 (ng/mL)",
         "value": 19.3186,
         "expectation": "CDC Exposure Report range",
+        "passed": true
+      }
+    ]
+  },
+  "controls": {
+    "note": "Positive and negative controls run through the same estimation path as M1 (model_formula, the pre-registered covariate set, log2 exposure, percent_difference, design degrees of freedom). The positive control has one pre-stated criterion: cotinine against total testosterone in men, replicated in NHANES 2011-2016. SHBG and estradiol are reported without a criterion because the literature on smoking and those hormones is inconsistent.",
+    "graded": 4,
+    "failed": 0,
+    "reported_only": 6,
+    "detail": [
+      {
+        "control": "positive",
+        "check": "cotinine vs total testosterone, men",
+        "pct_difference": 0.906,
+        "ci_low": 0.349,
+        "ci_high": 1.465,
+        "p_value": 0.0023,
+        "n": 1512,
+        "expectation": "positive and significant (replicated in NHANES 2011-2016)",
+        "passed": true
+      },
+      {
+        "control": "context",
+        "check": "cotinine vs SHBG (nmol/L), men",
+        "pct_difference": 0.787,
+        "ci_low": 0.313,
+        "ci_high": 1.263,
+        "p_value": 0.0019,
+        "n": 1373,
+        "expectation": "no pre-stated direction (literature inconsistent)",
+        "passed": null
+      },
+      {
+        "control": "context",
+        "check": "cotinine vs SHBG (nmol/L), premenopausal",
+        "pct_difference": -0.268,
+        "ci_low": -1.283,
+        "ci_high": 0.756,
+        "p_value": 0.595,
+        "n": 584,
+        "expectation": "no pre-stated direction (literature inconsistent)",
+        "passed": null
+      },
+      {
+        "control": "context",
+        "check": "cotinine vs SHBG (nmol/L), postmenopausal",
+        "pct_difference": 0.172,
+        "ci_low": -1.186,
+        "ci_high": 1.55,
+        "p_value": 0.798,
+        "n": 706,
+        "expectation": "no pre-stated direction (literature inconsistent)",
+        "passed": null
+      },
+      {
+        "control": "context",
+        "check": "cotinine vs estradiol (pg/mL), men",
+        "pct_difference": 0.32,
+        "ci_low": -0.156,
+        "ci_high": 0.799,
+        "p_value": 0.181,
+        "n": 1489,
+        "expectation": "no pre-stated direction (literature inconsistent)",
+        "passed": null
+      },
+      {
+        "control": "context",
+        "check": "cotinine vs estradiol (pg/mL), premenopausal",
+        "pct_difference": -0.089,
+        "ci_low": -1.835,
+        "ci_high": 1.689,
+        "p_value": 0.919,
+        "n": 621,
+        "expectation": "no pre-stated direction (literature inconsistent)",
+        "passed": null
+      },
+      {
+        "control": "context",
+        "check": "cotinine vs estradiol (pg/mL), postmenopausal",
+        "pct_difference": -1.024,
+        "ci_low": -2.096,
+        "ci_high": 0.06,
+        "p_value": 0.0632,
+        "n": 723,
+        "expectation": "no pre-stated direction (literature inconsistent)",
+        "passed": null
+      },
+      {
+        "control": "negative",
+        "check": "sham exposure vs total testosterone (ng/dL), men",
+        "pct_difference": 0.613,
+        "ci_low": -0.707,
+        "ci_high": 1.951,
+        "p_value": 0.352,
+        "n": 403,
+        "expectation": "interval spans zero",
+        "passed": true
+      },
+      {
+        "control": "negative",
+        "check": "sham exposure vs estradiol (pg/mL), men",
+        "pct_difference": -0.958,
+        "ci_low": -2.636,
+        "ci_high": 0.75,
+        "p_value": 0.259,
+        "n": 400,
+        "expectation": "interval spans zero",
+        "passed": true
+      },
+      {
+        "control": "negative",
+        "check": "sham exposure vs SHBG (nmol/L), men",
+        "pct_difference": 1.266,
+        "ci_low": -0.015,
+        "ci_high": 2.564,
+        "p_value": 0.0526,
+        "n": 359,
+        "expectation": "interval spans zero",
         "passed": true
       }
     ]

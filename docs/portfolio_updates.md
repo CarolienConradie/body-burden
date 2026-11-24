@@ -1,62 +1,66 @@
-# Facts to update in the portfolio and the project directory
+# Facts corrected in the portfolio and the project directory
 
-Written 2026-11-24, after the detectable-effect, controls and reproducibility work. Every "now"
-figure below is checked against this repository; the "listed" column is what those two sites say
-today.
+Applied 2026-11-24, after the detectable-effect, controls and reproducibility work.
 
-Both files are outside this repository:
+Both files are outside this repository, and each change sits on a branch called
+`levelup/body-burden-facts`, cut from `origin/main`:
 
 - `~/Documents/vibe-projects/developer-portfolio/src/data/projects.ts` (slug `body-burden`)
 - `~/Documents/vibe-projects/project-directory/src/data/catalog/body-burden.ts`
-  — **note:** the brief named `project-directory/src/data/projects.ts`, but that file only holds
+  — **note:** the brief named `project-directory/src/data/projects.ts`, but that file holds only
   the shared tech glossary. The entry itself lives in `src/data/catalog/body-burden.ts`.
 
-## Wrong today, regardless of the new work
+## A correction to this list
 
-| Where | Listed | Now | Note |
-|---|---|---|---|
-| portfolio `stack` → Quality | "95 pytest tests" | **175** | Was already stale at 151 before this work |
-| directory `testing` | "pytest — 95 tests including data-invariant tests (per the README)" | **175** | Same |
-| portfolio `stack` → Warehouse | "169 nodes" | **37 models, 3 seeds, 163 tests, 29 sources** (232 nodes) | The README states the breakdown, not a node count |
-| directory `stack` → dbt | "staging → intermediate → marts on DuckDB, 169 nodes" | same as above | |
-| portfolio `stack` → Data sources | "Open Beauty Facts / Open Food Facts" | **Open Beauty Facts / Open *Products* Facts** | Open Food Facts is a different database and is not used |
-| directory `summary` and `sources` | "Open Beauty Facts / Open Food Facts" | same correction | Appears twice |
-| portfolio `caseStudy` → What's next | "fixing the automatic data refresh" | **Done** — `refresh.yml` is green; it caught the November dump format change | Fixed in PR #2 |
-| directory `nextSteps` | "Fix the failing scheduled refresh workflow" | **Remove** | Same |
-| directory `gaps` → Scheduled data refresh | `status: "not-configured"`, "failed on its last run (2026-11-16)" | **Remove, or mark working** | Same |
-| directory `ci` → refresh + publish | "the refresh run is currently failing" | **Remove that clause** | Same |
+An earlier draft listed several facts as wrong — a "169-node" dbt project, Open Food Facts named
+in place of Open Products Facts, a scheduled refresh described as failing, "95 pytest tests". It
+was written against whatever branch those two repositories happened to have checked out, which
+was behind their `origin/main`. **All of those were already fixed on `origin/main`.** The real
+list was shorter, and is below. Read the working tree's branch before reporting a repository's
+contents as stale.
 
-## New, worth adding
+## What was actually changed
 
-| Where | What to add |
-|---|---|
-| portfolio `impact` | Replace the third bullet or add: **"Says what the null rules out: 3.2% per doubling in the best-powered arm, 19% in the weakest"** — this is the single most distinguishing fact about the project |
-| portfolio `impact` | **"Chance alone produces a 'significant' result here half the time; the analysis produced none"** |
-| portfolio `stack` → Statistics | Add **"minimum detectable effect per estimate"**, **"Freedman–Lane permutation calibration"**, **"positive and negative controls through the same estimation path"** |
-| portfolio `stack` → Quality | Add **"every model script run against a synthetic fixture in CI"** and **"`make verify` re-derives every published number"** |
-| portfolio `stack` → CI/CD | Add **"re-derives the published numbers from raw on Linux and fails if one has moved"** |
-| portfolio `caseStudy` → What's next | Replace with: **"Proper BKMR convergence diagnostics (R-hat across chains), and a negative-control outcome, which needs a variable the analytic table does not yet carry."** EPA CTX key stays |
-| portfolio `caseStudy` | Consider a new section, **"A null worth reporting"**: the study could have found a 3.2% difference per doubling in men and did not; in the serum arm in women it could only have found 19%, so that null says nothing. Naming which nulls are worth something is the point |
-| portfolio `gallery` | Add `docs/figures/detectable-effects.png` — "Every estimate sits below what its own model could detect" |
-| directory `stack` → R | Add the four new scripts: `mde.R`, `controls.R`, `permute.R`, `fixture.R` + `test_models.R` |
-| directory `testing` | Add **"R: 44 helper checks, plus every model script against a synthetic fixture with a planted effect"** |
-| directory `ci` → check | Add **"runs the model scripts against a synthetic fixture"**; add a `verify` entry for the rebuild job's numeric drift check |
-| directory `gaps` | Add **"BKMR convergence"**: `status: "known-limitation"` — single chain, single seed, no R-hat; three chains did not settle. Add **"negative-control outcome"**: needs a non-endocrine outcome the analytic table does not carry |
+### developer-portfolio
 
-## Unchanged, and still true
+| Field | Was | Now |
+|---|---|---|
+| `stack` → Quality | "151 pytest tests" | **175**, plus the fixture run and `make verify` |
+| `stack` → Statistics | survey models, mixtures, 11 sensitivities | adds minimum detectable effect, Freedman–Lane calibration, the controls |
+| `stack` → CI/CD | one line | adds the fixture run, and the rebuild job re-deriving published numbers on Linux |
+| `impact` | 3 bullets | adds what the null rules out, and the 52%-under-the-null line |
+| `caseStudy` | 5 sections | adds **"A null worth reporting"** between the leads and the explorer |
+| `caseStudy` → What's next | EPA dose estimates, publishing the explorer | leads with BKMR convergence and a negative-control outcome |
+| `gallery` | 5 images | adds `body-burden-7.png` (copied from `docs/figures/detectable-effects.png`) |
 
-- `status: "Complete"` — fair. The pipeline, the analysis and the explorer all run.
+Checked: `npm run typecheck` clean, 30 tests pass, `npm run build` succeeds, and the new case
+study section and stack rows render on `/projects/body-burden`.
+
+### project-directory
+
+| Field | Was | Now |
+|---|---|---|
+| `testing` | "151 tests … in CI 134 pass and 17 skip" | **175 tests, 158 pass and 17 skip** — measured in a clean worktree with no `data/`, which is CI's condition |
+| `testing` | "R — 18 helper checks" | **44**, plus every model script against the fixture |
+| `testing` | — | adds `make verify` and the 17 hashed artefacts |
+| `typeChecking` | "the three scripts" | **four** (`reproducibility.py` joined them) |
+| `buildTools` | `make (setup / all / check / analysis)` | adds `verify` |
+| `backend` | — | adds the MDE and permutation-calibration entry |
+| `ci` → r-checks | "runs the R helper checks" | adds the fixture run, and why it matters |
+| `ci` → rebuild | known-answer checks | adds the numeric drift check, and why hashes cannot be used across platforms |
+| `showcase.todo` | "Check the first scheduled refresh (Monday 23 November)" | **removed** — that run passed |
+| `setup` → refresh | action: check the 23 November run | note records that it passed; action "None — working" |
+| `highlights` | 3 | adds the sized null, the 52% line, and the positive control |
+
+Checked: `tsc --noEmit` clean, `npm run build` succeeds, and every new value renders on
+`/project/body-burden` with no stale value left on the page.
+
+## Left alone, deliberately
+
+- `status: "Complete"` in both. Fair: the pipeline, the analysis and the explorer all run.
 - "180 estimates, none surviving correction" — still exactly right, and now better supported.
-- "Analysis plan locked before looking at any results" — unchanged; the hash still verifies.
-- "Hosting: runs locally" — unchanged. The explorer is still not deployed.
-- The learned line, "Check how long an analysis will take before committing to it. One of mine
-  would have run for 378 hours." — still the best line in the entry.
-
-## One judgement call
-
-The portfolio's `hard` field says **"Matching messy ingredient names on product labels to the
-right chemical."** That was true when written. The harder thing now is arguably **"Saying what a
-null result actually rules out, and proving the analysis could have found an effect if there had
-been one."** The matcher is a known problem with known techniques; sizing a null is the part most
-projects skip. Worth considering, but it is a claim about the project's character, so it is the
-owner's call rather than a factual correction.
+- "Hosting: runs locally" — unchanged. The explorer is still not deployed anywhere.
+- The portfolio's `learned` line about the 378-hour model. Still the best line in the entry.
+- The portfolio's `hard` field, "Matching messy ingredient names to the right chemical." Sizing a
+  null is arguably the harder thing now, but that is a claim about the project's character rather
+  than a factual correction, so it is the owner's call.

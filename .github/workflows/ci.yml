@@ -119,7 +119,22 @@ jobs:
       # Known-answer checks on the survey pipeline, against the data this job just rebuilt.
       - uses: ./.github/actions/setup-r-env
       - run: make validate
+      # Every published number, re-derived on a different platform from data this job just
+      # rebuilt, and compared with what is committed. Hashes are not used here: macOS wrote the
+      # committed files and a Linux BLAS can move the last digits, which is not drift. The
+      # NHANES inputs are static releases, so a difference here means the analysis changed --
+      # the sources that do change weekly (Open Beauty Facts, CosIng) feed the explorer, not
+      # this arm.
+      - name: Published numbers survive a rebuild from raw
+        run: |
+          mkdir -p data
+          cp docs/evidence/phase5.json data/.phase5.published.json
+          make analysis-models
+          make phase5-evidence
+          .venv/bin/python scripts/reproducibility.py compare \
+            data/.phase5.published.json docs/evidence/phase5.json 1e-6
       - uses: actions/upload-artifact@v7
+        if: always()
         with:
           name: evidence-and-dbt-docs
           path: |

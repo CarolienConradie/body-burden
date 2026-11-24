@@ -8,6 +8,7 @@ export BODY_BURDEN_DATA := $(CURDIR)/data
 DAGSTER := .venv/bin/dagster asset materialize -m body_burden.defs
 TODAY := $(shell date -u +%F)
 PERMUTATIONS ?= 200
+TOLERANCE ?= 1e-6
 SCHEME ?= freedman-lane
 
 # Dagster refuses to start unless its home folder exists; it is git-ignored, so create it.
@@ -16,7 +17,8 @@ $(DAGSTER_HOME):
 
 .PHONY: setup embedding lock dbt-manifest lint typecheck test check ingest ingest-nhanes ingest-static ingest-snapshots dbt evidence all docs clean \
 	resolution marts explorer-data parser-check gold-verify resolve-dev freeze-matcher resolve-test \
-	r-test validate mde controls r-models permute
+	analysis-models receipt verify \
+	r-test validate mde controls r-models permute receipt verify
 
 setup:
 	python3.12 -m venv .venv
@@ -128,7 +130,13 @@ r-models:           ## every fast model script against a synthetic fixture (no d
 permute:            ## is the inference calibrated? refit the grid under the null (~30 min)
 	Rscript r/permute.R $(PERMUTATIONS) $(SCHEME)
 
+# The fast half: everything that reads the analytic tables and writes a published number in
+# minutes. `analysis` rebuilds those tables first; `analysis-models` assumes they are there,
+# which is what `verify` needs so a check of the models is not a rebuild of their input.
 analysis: detection ## M1, M3, sensitivities, thyroid arm and the sunscreen deep-dive
+	$(MAKE) analysis-models
+
+analysis-models:    ## the same model scripts, against the analytic tables already built
 	Rscript r/test_helpers.R
 	Rscript r/validate.R
 	Rscript r/m1_single.R
@@ -142,6 +150,22 @@ analysis: detection ## M1, M3, sensitivities, thyroid arm and the sunscreen deep
 analysis-slow:      ## M2 (hours) and M4 (hours); run them when you have the time
 	Rscript r/m2_wqs.R
 	Rscript r/m4_bkmr.R
+
+receipt:            ## record what every published artefact hashes to
+	$(PY) scripts/reproducibility.py write
+
+# Re-run every model that writes a published number, then check nothing moved. The copy lives
+# under data/, which is git-ignored, so a half-finished verify cannot leave a file to commit.
+PUBLISHED := $(CURDIR)/data/.phase5.published.json
+verify:             ## re-run the fast half and check every published number is unchanged
+	@mkdir -p $(dir $(PUBLISHED)) && cp docs/evidence/phase5.json $(PUBLISHED)
+	$(MAKE) analysis-models
+	$(MAKE) phase5-evidence
+	@echo "=== hashes, which only hold on the machine that wrote them ==="
+	-$(PY) scripts/reproducibility.py check
+	@echo "=== published numbers, which must hold anywhere ==="
+	$(PY) scripts/reproducibility.py compare $(PUBLISHED) docs/evidence/phase5.json $(TOLERANCE)
+	@rm -f $(PUBLISHED)
 
 phase5-evidence:    ## collect every result into docs/evidence/phase5.json
 	$(PY) scripts/phase5_report.py

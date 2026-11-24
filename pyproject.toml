@@ -70,6 +70,7 @@ files = [
   "scripts/phase5_report.py",
   "scripts/compare_methods.py",
   "scripts/export_explorer_data.py",
+  "scripts/reproducibility.py",
 ]
 
 [tool.pytest.ini_options]

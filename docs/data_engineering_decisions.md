@@ -143,3 +143,39 @@ cycle), which no amount of computing power fixes.
 - `requirements.lock` (uv) and `r/renv.lock` pin both language environments.
 - Pre-commit runs ruff, ruff-format and mypy (strict), refuses raw data, and verifies the analysis
   plan hash. CI runs the same gate, then rebuilds from raw on `main`.
+
+## A receipt for every published number (2026-11-24)
+
+`make all` rebuilds the warehouse. It does not rebuild the numbers in the reports: those come
+from the R models, and until now nothing checked that re-running them reproduced what is
+committed. A README can say "reproducible" without anything testing the claim.
+
+**What was added.** `make verify` re-runs every model that writes a published number, rebuilds
+the evidence file, and checks nothing moved. `docs/evidence/reproducibility.json` records what
+each of the 17 artefacts hashes to and which make target builds it.
+
+**Two checks, because one would be wrong.** A hash is the complete check — every value in every
+file — but it only holds on the machine that wrote it: the committed numbers came from macOS, and
+CI rebuilds on Linux, where a different BLAS moves the last digits for no reason worth failing
+over. So CI compares the numbers instead, within a relative tolerance of 1e-6, against an
+evidence file rebuilt from data that job just derived from raw. It runs in the `rebuild` job,
+which already has the data and the pinned R library, and adds about two minutes.
+
+**What each check does not cover, said plainly.**
+
+- The numeric comparison only sees values that reach `docs/evidence/phase5.json`. That is most of
+  what the reports quote, but an estimate no report mentions can move without it noticing. The
+  hashes are what cover those, and only on one machine.
+- M2 (WQS) and M4 (BKMR) take hours, so `make verify` does not re-run them. Their hashes are
+  recorded and checked, which catches a file that changed on disk, but nothing re-derives them.
+  Saying so is the difference between a receipt and a claim.
+
+**Two things it found immediately.** Hashing the files as bytes reported drift in three artefacts
+that had not drifted at all: `validation.json`, `controls.json` and `phase5.json` stamp themselves
+with the time they were written. JSON artefacts are now hashed over a canonical form with that
+field removed. And the first version of `verify` rebuilt the analytic tables before checking the
+models, which made a check of the models into a rebuild of their input; `analysis-models` now runs
+them against tables already built.
+
+**What it is worth.** M1 reproduces byte for byte: the same 300 estimates, hash
+`6dae9c77f03621f4…`, in ten seconds. That was true before and nobody could have known it.

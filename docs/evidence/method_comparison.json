@@ -1,8 +1,9 @@
 {
-  "generated_at": "2026-11-20T13:24:58+00:00",
+  "generated_at": "2026-11-25T13:25:18+00:00",
   "note": "Plan section 9: methods are compared, not ranked. Disagreement is the finding.",
   "cells": 18,
-  "m3_and_m4_agree_on_direction": "14 of 18",
+  "m3_and_m4_agree_on_direction": "15 of 18",
+  "m3_and_m4_agree_on_direction_reportable_bkmr": 4,
   "wqs_fits_available": 36,
   "wqs_fits_expected": 36,
   "wqs_both_directions_same_sign": "14 of 18",
@@ -23,17 +24,19 @@
         "top_weighted": "URXMBP (0.33)"
       },
       "m4_bkmr": {
-        "estimate_sd": 0.386,
-        "pct_difference_equivalent": 24.894,
+        "estimate_sd": 0.017,
+        "pct_difference_equivalent": 1.009,
         "ci_sd": [
-          -8.195,
-          8.967
+          -0.21,
+          0.245
         ],
         "scale": "SD of the ln outcome, median to 75th percentile",
-        "converged": true,
-        "convergence_gap_sd": 0.022,
-        "top_weighted": "URXCOP (1.00)",
-        "pips_discriminate": false
+        "converged": false,
+        "rhat_max": 1.621,
+        "ess_min": 270.7,
+        "convergence_gap_sd": 0.479,
+        "top_weighted": "sumDEHP (0.30)",
+        "pips_discriminate": true
       },
       "m2_wqs_positive": {
         "pct_difference": -0.788,
@@ -75,16 +78,18 @@
         "top_weighted": "URXMBP (0.25)"
       },
       "m4_bkmr": {
-        "estimate_sd": 0.029,
-        "pct_difference_equivalent": 1.547,
+        "estimate_sd": 0.149,
+        "pct_difference_equivalent": 8.107,
         "ci_sd": [
-          -0.132,
-          0.191
+          -0.109,
+          0.407
         ],
         "scale": "SD of the ln outcome, median to 75th percentile",
-        "converged": true,
-        "convergence_gap_sd": 0.414,
-        "top_weighted": "URXBP3 (0.63)",
+        "converged": false,
+        "rhat_max": 1.094,
+        "ess_min": 267.7,
+        "convergence_gap_sd": 0.857,
+        "top_weighted": "URXBP3 (0.41)",
         "pips_discriminate": true
       },
       "m2_wqs_positive": {
@@ -127,16 +132,18 @@
         "top_weighted": "URXDCB (0.24)"
       },
       "m4_bkmr": {
-        "estimate_sd": -0.143,
-        "pct_difference_equivalent": -8.964,
+        "estimate_sd": -0.153,
+        "pct_difference_equivalent": -9.592,
         "ci_sd": [
-          -0.301,
-          0.016
+          -0.326,
+          0.02
         ],
         "scale": "SD of the ln outcome, median to 75th percentile",
         "converged": false,
-        "convergence_gap_sd": 0.709,
-        "top_weighted": "URXCOP (0.61)",
+        "rhat_max": 1.221,
+        "ess_min": 286.7,
+        "convergence_gap_sd": 0.451,
+        "top_weighted": "URXMIB (0.58)",
         "pips_discriminate": true
       },
       "m2_wqs_positive": {
@@ -179,16 +186,18 @@
         "top_weighted": "URXCOP (0.33)"
       },
       "m4_bkmr": {
-        "estimate_sd": 0.277,
-        "pct_difference_equivalent": 12.19,
+        "estimate_sd": -0.035,
+        "pct_difference_equivalent": -1.457,
         "ci_sd": [
-          -0.119,
-          0.674
+          -0.15,
+          0.079
         ],
         "scale": "SD of the ln outcome, median to 75th percentile",
         "converged": false,
-        "convergence_gap_sd": 1.695,
-        "top_weighted": "sumDEHP (0.91)",
+        "rhat_max": 1.179,
+        "ess_min": 235.7,
+        "convergence_gap_sd": 0.568,
+        "top_weighted": "sumDEHP (0.90)",
         "pips_discriminate": true
       },
       "m2_wqs_positive": {
@@ -214,7 +223,7 @@
         "top_weighted": "sumDEHP (0.23)"
       },
       "wqs_signs": "split: each follows its constraint",
-      "direction_agreement": "disagree"
+      "direction_agreement": "agree"
     },
     {
       "mixture": "urinary",
@@ -231,16 +240,18 @@
         "top_weighted": "URXBPH (0.29)"
       },
       "m4_bkmr": {
-        "estimate_sd": 0.048,
-        "pct_difference_equivalent": 4.989,
+        "estimate_sd": 0.052,
+        "pct_difference_equivalent": 5.478,
         "ci_sd": [
-          -0.116,
-          0.212
+          -0.134,
+          0.239
         ],
         "scale": "SD of the ln outcome, median to 75th percentile",
-        "converged": true,
-        "convergence_gap_sd": 0.111,
-        "top_weighted": "URXBPH (0.30)",
+        "converged": false,
+        "rhat_max": 1.129,
+        "ess_min": 355.5,
+        "convergence_gap_sd": 0.155,
+        "top_weighted": "URXBP3 (0.27)",
         "pips_discriminate": true
       },
       "m2_wqs_positive": {
@@ -283,15 +294,17 @@
         "top_weighted": "URXDCB (0.60)"
       },
       "m4_bkmr": {
-        "estimate_sd": -0.107,
-        "pct_difference_equivalent": -8.026,
+        "estimate_sd": -0.11,
+        "pct_difference_equivalent": -8.271,
         "ci_sd": [
-          -0.204,
-          -0.01
+          -0.224,
+          0.003
         ],
         "scale": "SD of the ln outcome, median to 75th percentile",
-        "converged": true,
-        "convergence_gap_sd": 0.226,
+        "converged": false,
+        "rhat_max": 1.104,
+        "ess_min": 421.3,
+        "convergence_gap_sd": 0.32,
         "top_weighted": "URXBPS (0.49)",
         "pips_discriminate": true
       },
@@ -335,16 +348,18 @@
         "top_weighted": "URXCOP (0.33)"
       },
       "m4_bkmr": {
-        "estimate_sd": 0.042,
-        "pct_difference_equivalent": 2.226,
+        "estimate_sd": 0.048,
+        "pct_difference_equivalent": 2.563,
         "ci_sd": [
-          -0.02,
-          0.104
+          -0.01,
+          0.107
         ],
         "scale": "SD of the ln outcome, median to 75th percentile",
         "converged": true,
-        "convergence_gap_sd": 0.173,
-        "top_weighted": "URXDCB (0.10)",
+        "rhat_max": 1.011,
+        "ess_min": 557.1,
+        "convergence_gap_sd": 0.263,
+        "top_weighted": "URXPPB (0.12)",
         "pips_discriminate": true
       },
       "m2_wqs_positive": {
@@ -387,16 +402,18 @@
         "top_weighted": "URXDCB (0.37)"
       },
       "m4_bkmr": {
-        "estimate_sd": 0.035,
-        "pct_difference_equivalent": 1.952,
+        "estimate_sd": 0.155,
+        "pct_difference_equivalent": 8.906,
         "ci_sd": [
-          -0.108,
-          0.178
+          -0.439,
+          0.749
         ],
         "scale": "SD of the ln outcome, median to 75th percentile",
-        "converged": true,
-        "convergence_gap_sd": 0.172,
-        "top_weighted": "URXBP3 (0.16)",
+        "converged": false,
+        "rhat_max": 1.259,
+        "ess_min": 362.6,
+        "convergence_gap_sd": 0.633,
+        "top_weighted": "URXBP3 (0.32)",
         "pips_discriminate": true
       },
       "m2_wqs_positive": {
@@ -439,16 +456,18 @@
         "top_weighted": "URXTRS (0.32)"
       },
       "m4_bkmr": {
-        "estimate_sd": -0.007,
-        "pct_difference_equivalent": -0.385,
+        "estimate_sd": -0.016,
+        "pct_difference_equivalent": -0.889,
         "ci_sd": [
-          -0.106,
-          0.092
+          -0.122,
+          0.09
         ],
         "scale": "SD of the ln outcome, median to 75th percentile",
-        "converged": true,
-        "convergence_gap_sd": 0.212,
-        "top_weighted": "URXCOP (0.16)",
+        "converged": false,
+        "rhat_max": 1.017,
+        "ess_min": 364.7,
+        "convergence_gap_sd": 0.071,
+        "top_weighted": "URXCOP (0.15)",
         "pips_discriminate": true
       },
       "m2_wqs_positive": {
@@ -491,16 +510,18 @@
         "top_weighted": "LBXPFHS (0.86)"
       },
       "m4_bkmr": {
-        "estimate_sd": -0.003,
-        "pct_difference_equivalent": -0.169,
+        "estimate_sd": -0.005,
+        "pct_difference_equivalent": -0.264,
         "ci_sd": [
-          -0.051,
-          0.045
+          -0.053,
+          0.044
         ],
         "scale": "SD of the ln outcome, median to 75th percentile",
         "converged": true,
-        "convergence_gap_sd": 0.026,
-        "top_weighted": "PFOS (0.06)",
+        "rhat_max": 1.005,
+        "ess_min": 1721.4,
+        "convergence_gap_sd": 0.043,
+        "top_weighted": "PFOS (0.07)",
         "pips_discriminate": true
       },
       "m2_wqs_positive": {
@@ -543,16 +564,18 @@
         "top_weighted": "PFOS (1.00)"
       },
       "m4_bkmr": {
-        "estimate_sd": 0.017,
-        "pct_difference_equivalent": 0.915,
+        "estimate_sd": 0.016,
+        "pct_difference_equivalent": 0.848,
         "ci_sd": [
-          -0.099,
+          -0.101,
           0.133
         ],
         "scale": "SD of the ln outcome, median to 75th percentile",
         "converged": true,
-        "convergence_gap_sd": 0.008,
-        "top_weighted": "LBXPFHS (0.71)",
+        "rhat_max": 1.012,
+        "ess_min": 1077.1,
+        "convergence_gap_sd": 0.033,
+        "top_weighted": "LBXPFHS (0.69)",
         "pips_discriminate": true
       },
       "m2_wqs_positive": {
@@ -595,16 +618,18 @@
         "top_weighted": "PFOS (0.85)"
       },
       "m4_bkmr": {
-        "estimate_sd": 0.002,
-        "pct_difference_equivalent": 0.15,
+        "estimate_sd": 0.004,
+        "pct_difference_equivalent": 0.268,
         "ci_sd": [
           -0.098,
-          0.103
+          0.106
         ],
         "scale": "SD of the ln outcome, median to 75th percentile",
         "converged": true,
-        "convergence_gap_sd": 0.123,
-        "top_weighted": "PFOA (0.56)",
+        "rhat_max": 1.006,
+        "ess_min": 954.6,
+        "convergence_gap_sd": 0.063,
+        "top_weighted": "PFOA (0.63)",
         "pips_discriminate": true
       },
       "m2_wqs_positive": {
@@ -647,17 +672,19 @@
         "top_weighted": "PFOS (1.00)"
       },
       "m4_bkmr": {
-        "estimate_sd": 0.0,
-        "pct_difference_equivalent": 0.003,
+        "estimate_sd": -0.044,
+        "pct_difference_equivalent": -1.704,
         "ci_sd": [
-          -0.01,
-          0.01
+          -0.134,
+          0.047
         ],
         "scale": "SD of the ln outcome, median to 75th percentile",
-        "converged": true,
-        "convergence_gap_sd": 0.053,
-        "top_weighted": "LBXPFHS (0.60)",
-        "pips_discriminate": false
+        "converged": false,
+        "rhat_max": 1.132,
+        "ess_min": 392.6,
+        "convergence_gap_sd": 0.235,
+        "top_weighted": "LBXPFNA (0.44)",
+        "pips_discriminate": true
       },
       "m2_wqs_positive": {
         "pct_difference": -2.215,
@@ -682,7 +709,7 @@
         "top_weighted": "LBXPFHS (0.47)"
       },
       "wqs_signs": "both negative",
-      "direction_agreement": "disagree"
+      "direction_agreement": "agree"
     },
     {
       "mixture": "serum",
@@ -699,15 +726,17 @@
         "top_weighted": "LBXPFHS (1.00)"
       },
       "m4_bkmr": {
-        "estimate_sd": -0.302,
-        "pct_difference_equivalent": -27.315,
+        "estimate_sd": -0.347,
+        "pct_difference_equivalent": -30.64,
         "ci_sd": [
-          -0.493,
-          -0.112
+          -0.598,
+          -0.095
         ],
         "scale": "SD of the ln outcome, median to 75th percentile",
         "converged": false,
-        "convergence_gap_sd": 0.814,
+        "rhat_max": 1.164,
+        "ess_min": 53.4,
+        "convergence_gap_sd": 1.247,
         "top_weighted": "PFOA (0.95)",
         "pips_discriminate": true
       },
@@ -751,16 +780,18 @@
         "top_weighted": "PFOS (0.89)"
       },
       "m4_bkmr": {
-        "estimate_sd": 0.05,
-        "pct_difference_equivalent": 3.839,
+        "estimate_sd": 0.036,
+        "pct_difference_equivalent": 2.8,
         "ci_sd": [
-          -0.036,
-          0.135
+          -0.054,
+          0.127
         ],
         "scale": "SD of the ln outcome, median to 75th percentile",
-        "converged": true,
-        "convergence_gap_sd": 0.012,
-        "top_weighted": "LBXPFNA (0.33)",
+        "converged": false,
+        "rhat_max": 1.097,
+        "ess_min": 694.0,
+        "convergence_gap_sd": 0.127,
+        "top_weighted": "PFOS (0.43)",
         "pips_discriminate": true
       },
       "m2_wqs_positive": {
@@ -803,17 +834,19 @@
         "top_weighted": "LBXPFHS (0.97)"
       },
       "m4_bkmr": {
-        "estimate_sd": 0.001,
-        "pct_difference_equivalent": 0.077,
+        "estimate_sd": -0.017,
+        "pct_difference_equivalent": -0.905,
         "ci_sd": [
-          -0.054,
-          0.057
+          -0.064,
+          0.03
         ],
         "scale": "SD of the ln outcome, median to 75th percentile",
-        "converged": true,
-        "convergence_gap_sd": 0.316,
-        "top_weighted": "PFOS (0.58)",
-        "pips_discriminate": false
+        "converged": false,
+        "rhat_max": 1.373,
+        "ess_min": 932.4,
+        "convergence_gap_sd": 0.086,
+        "top_weighted": "PFOA (0.23)",
+        "pips_discriminate": true
       },
       "m2_wqs_positive": {
         "pct_difference": -0.813,
@@ -838,7 +871,7 @@
         "top_weighted": "LBXPFNA (0.41)"
       },
       "wqs_signs": "both negative",
-      "direction_agreement": "agree"
+      "direction_agreement": "disagree"
     },
     {
       "mixture": "serum",
@@ -855,16 +888,18 @@
         "top_weighted": "PFOS (0.65)"
       },
       "m4_bkmr": {
-        "estimate_sd": 0.014,
-        "pct_difference_equivalent": 0.772,
+        "estimate_sd": 0.011,
+        "pct_difference_equivalent": 0.596,
         "ci_sd": [
-          -0.086,
-          0.113
+          -0.081,
+          0.102
         ],
         "scale": "SD of the ln outcome, median to 75th percentile",
-        "converged": true,
-        "convergence_gap_sd": 0.046,
-        "top_weighted": "PFOS (0.26)",
+        "converged": false,
+        "rhat_max": 1.095,
+        "ess_min": 884.2,
+        "convergence_gap_sd": 0.068,
+        "top_weighted": "PFOS (0.35)",
         "pips_discriminate": true
       },
       "m2_wqs_positive": {
@@ -907,16 +942,18 @@
         "top_weighted": "PFOS (0.72)"
       },
       "m4_bkmr": {
-        "estimate_sd": -0.053,
-        "pct_difference_equivalent": -2.816,
+        "estimate_sd": -0.052,
+        "pct_difference_equivalent": -2.768,
         "ci_sd": [
-          -0.133,
-          0.027
+          -0.132,
+          0.028
         ],
         "scale": "SD of the ln outcome, median to 75th percentile",
         "converged": true,
-        "convergence_gap_sd": 0.018,
-        "top_weighted": "LBXPFNA (0.15)",
+        "rhat_max": 1.004,
+        "ess_min": 1407.2,
+        "convergence_gap_sd": 0.04,
+        "top_weighted": "LBXPFNA (0.13)",
         "pips_discriminate": true
       },
       "m2_wqs_positive": {

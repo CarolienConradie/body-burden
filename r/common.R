@@ -348,3 +348,97 @@ freedman_lane_outcome <- function(design, outcome_column, covariates, seed) {
   data.frame(SEQN = data$SEQN[usable],
              synthetic = exp(fitted_values[usable] + residual[donor]))
 }
+
+# --- did the sampler converge? ----------------------------------------------------------------
+# M4 ran one chain with one seed, and its only convergence check compared the first half of that
+# chain with the second, in units of the estimate's own posterior SD. Two things are wrong with
+# that. A single chain cannot tell you it went to the right place, only that it stayed where it
+# went; and normalising by the posterior SD means a model whose SD has blown up scores *well* on
+# it, which is the opposite of the truth (urinary / testosterone / men: gap 0.02 SD, interval
+# -8.2 to 9.0).
+#
+# These are the standard diagnostics instead, computed across chains started from different
+# seeds. Implemented here rather than taken from a package so the arithmetic can be checked
+# against a hand calculation in test_helpers.R; coda is used only for effective sample size.
+
+# Split-R-hat (Gelman et al., BDA3; Vehtari et al. 2021). Each chain is cut in half first, so a
+# chain that drifts within itself is caught even when the chains agree with one another on
+# average -- which is exactly the failure the old first-half/second-half check was reaching for.
+split_rhat <- function(chains) {
+  halves <- unlist(lapply(chains, function(chain) {
+    n <- length(chain)
+    if (n < 4L) return(NULL)
+    half <- n %/% 2L
+    list(chain[seq_len(half)], chain[(n - half + 1L):n])
+  }), recursive = FALSE)
+  if (length(halves) < 2L) return(NA_real_)
+  lengths_ok <- vapply(halves, length, integer(1))
+  n <- min(lengths_ok)
+  halves <- lapply(halves, function(h) h[seq_len(n)])
+  m <- length(halves)
+  if (n < 2L) return(NA_real_)
+
+  means <- vapply(halves, mean, numeric(1))
+  variances <- vapply(halves, stats::var, numeric(1))
+  if (any(!is.finite(means)) || any(!is.finite(variances))) return(NA_real_)
+  within <- mean(variances)
+  # A parameter that never moves has no between- or within-chain variance to compare. That is
+  # not convergence and it is not failure; it is a constant, and it is reported as one.
+  if (within <= 0) return(if (stats::var(means) <= 0) NA_real_ else Inf)
+  between <- n * stats::var(means)
+  estimated <- ((n - 1) / n) * within + between / n
+  sqrt(estimated / within)
+}
+
+# Effective sample size across chains, summed. coda is pinned in renv.lock.
+chain_ess <- function(chains) {
+  usable <- Filter(function(chain) length(chain) >= 4L && stats::var(chain) > 0, chains)
+  if (!length(usable)) return(NA_real_)
+  as.numeric(sum(vapply(usable, function(chain) coda::effectiveSize(coda::mcmc(chain)),
+                        numeric(1))))
+}
+
+# The rule, in one place so the report and the tests cannot disagree with each other.
+# A model that fails it is not a result: it is an entry in the convergence appendix.
+RHAT_LIMIT <- 1.05
+ESS_LIMIT <- 400
+converged <- function(rhat_max, ess_min) {
+  !is.na(rhat_max) && !is.na(ess_min) && rhat_max < RHAT_LIMIT && ess_min >= ESS_LIMIT
+}
+
+# Undo a dispatch permutation. Expensive models are fitted first so that workers stay busy, but
+# a file's row order should record the plan's model grid, not the order the workers happened to
+# finish in. Given `results` for jobs[dispatch], this returns them in the order jobs were in.
+# The direction is easy to get backwards -- applying `dispatch` a second time instead of
+# inverting it scrambles every row silently, with no error and no missing value to notice -- so
+# test_helpers.R checks it against a permutation where the two differ.
+undo_dispatch <- function(results, dispatch) {
+  stopifnot(length(results) == length(dispatch),
+            setequal(dispatch, seq_along(dispatch)))
+  results[order(dispatch)]
+}
+
+# Write a results file, with two guards a bare write.csv does not have. The first M4 run to
+# finish all eighteen models died here rather than in the sampler: the machine slept three hours
+# in, and on wake the open() behind write.csv returned EINTR, which R reports as "cannot open the
+# connection" and does not retry. Ten hours of sampling was lost to a failed file open. So the
+# write is retried, because EINTR means "try again" and not "this cannot be written"; and it goes
+# to a sibling temporary file which is then renamed, so a reader never sees half a file and a
+# failure leaves the previous results in place. The temporary file is a sibling rather than in
+# tempdir() because file.rename is only atomic within one filesystem.
+write_results <- function(data, path, attempts = 5L, pause = function(n) Sys.sleep(n)) {
+  partial <- paste0(path, ".partial")
+  for (attempt in seq_len(attempts)) {
+    failure <- tryCatch({
+      write.csv(data, partial, row.names = FALSE)
+      if (!file.rename(partial, path)) stop("could not rename ", partial, " to ", path)
+      NULL
+    }, error = function(e) e)
+    if (is.null(failure)) return(invisible(path))
+    unlink(partial)
+    message(sprintf("write of %s failed (attempt %d of %d): %s", path, attempt, attempts,
+                    conditionMessage(failure)))
+    if (attempt < attempts) pause(attempt)
+  }
+  stop("gave up writing ", path, " after ", attempts, " attempts")
+}

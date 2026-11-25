@@ -13,36 +13,36 @@ its median to its 75th percentile and reports standard deviations of the ln outc
 % equivalent below uses that outcome's SD in the same sample, which makes the magnitudes
 comparable but not identical.
 
-**qgcomp and BKMR agree on direction in 14 of 18 cells.**
+**qgcomp and BKMR agree on direction in 15 of 18 cells** — but only **4** of those agreements rest on a BKMR fit that passed its convergence diagnostics, and the rest are agreement with a sampler that never settled ([appendix](convergence.md)). The direction count is reported as the plan asks for it, with that caveat attached rather than implied.
 WQS: 36 of 36 fits available.
 
 | Mixture | Outcome | Stratum | qgcomp | BKMR (SD) | BKMR as % | Direction | BKMR top | qgcomp top |
 |---|---|---|---|---|---|---|---|---|
-| urinary | ln_TT | men | -0.4% | +0.386 ⚠ PIPs saturated | +24.9% | disagree | URXCOP (1.00) | URXMBP (0.33) |
-| urinary | ln_TT | premenopausal | +10.7% | +0.029 | +1.5% | agree | URXBP3 (0.63) | URXMBP (0.25) |
-| urinary | ln_TT | postmenopausal | -10.8% | -0.143 ⚠ gap 0.709 SD | -9.0% | agree | URXCOP (0.61) | URXDCB (0.24) |
-| urinary | ln_E2 | men | -2.0% | +0.277 ⚠ gap 1.695 SD | +12.2% | disagree | sumDEHP (0.91) | URXCOP (0.33) |
-| urinary | ln_E2 | premenopausal | +8.5% | +0.048 | +5.0% | agree | URXBPH (0.30) | URXBPH (0.29) |
-| urinary | ln_E2 | postmenopausal | -14.6% | -0.107 | -8.0% | agree | URXBPS (0.49) | URXDCB (0.60) |
-| urinary | ln_SHBG | men | +3.2% | +0.042 | +2.2% | agree | URXDCB (0.10) | URXCOP (0.33) |
-| urinary | ln_SHBG | premenopausal | +3.1% | +0.035 | +2.0% | agree | URXBP3 (0.16) | URXDCB (0.37) |
-| urinary | ln_SHBG | postmenopausal | -7.5% | -0.007 | -0.4% | agree | URXCOP (0.16) | URXTRS (0.32) |
-| serum | ln_TT | men | +1.6% | -0.003 | -0.2% | disagree | PFOS (0.06) | LBXPFHS (0.86) |
-| serum | ln_TT | premenopausal | +4.5% | +0.017 | +0.9% | agree | LBXPFHS (0.71) | PFOS (1.00) |
-| serum | ln_TT | postmenopausal | +4.0% | +0.002 | +0.1% | agree | PFOA (0.56) | PFOS (0.85) |
-| serum | ln_E2 | men | -0.7% | +0.000 ⚠ PIPs saturated | +0.0% | disagree | LBXPFHS (0.60) | PFOS (1.00) |
-| serum | ln_E2 | premenopausal | -11.9% | -0.302 ⚠ gap 0.814 SD | -27.3% | agree | PFOA (0.95) | LBXPFHS (1.00) |
-| serum | ln_E2 | postmenopausal | +2.2% | +0.050 | +3.8% | agree | LBXPFNA (0.33) | PFOS (0.89) |
-| serum | ln_SHBG | men | +0.4% | +0.001 ⚠ PIPs saturated | +0.1% | agree | PFOS (0.58) | LBXPFHS (0.97) |
-| serum | ln_SHBG | premenopausal | +5.8% | +0.014 | +0.8% | agree | PFOS (0.26) | PFOS (0.65) |
-| serum | ln_SHBG | postmenopausal | -2.4% | -0.053 | -2.8% | agree | LBXPFNA (0.15) | PFOS (0.72) |
+| urinary | ln_TT | men | -0.4% | +0.017 ⚠ R-hat 1.621, ESS 271 | +1.0% | disagree | sumDEHP (0.30) | URXMBP (0.33) |
+| urinary | ln_TT | premenopausal | +10.7% | +0.149 ⚠ R-hat 1.094, ESS 268 | +8.1% | agree | URXBP3 (0.41) | URXMBP (0.25) |
+| urinary | ln_TT | postmenopausal | -10.8% | -0.153 ⚠ R-hat 1.221, ESS 287 | -9.6% | agree | URXMIB (0.58) | URXDCB (0.24) |
+| urinary | ln_E2 | men | -2.0% | -0.035 ⚠ R-hat 1.179, ESS 236 | -1.5% | agree | sumDEHP (0.90) | URXCOP (0.33) |
+| urinary | ln_E2 | premenopausal | +8.5% | +0.052 ⚠ R-hat 1.129, ESS 356 | +5.5% | agree | URXBP3 (0.27) | URXBPH (0.29) |
+| urinary | ln_E2 | postmenopausal | -14.6% | -0.110 ⚠ R-hat 1.104, ESS 421 | -8.3% | agree | URXBPS (0.49) | URXDCB (0.60) |
+| urinary | ln_SHBG | men | +3.2% | +0.048 | +2.6% | agree | URXPPB (0.12) | URXCOP (0.33) |
+| urinary | ln_SHBG | premenopausal | +3.1% | +0.155 ⚠ R-hat 1.259, ESS 363 | +8.9% | agree | URXBP3 (0.32) | URXDCB (0.37) |
+| urinary | ln_SHBG | postmenopausal | -7.5% | -0.016 ⚠ R-hat 1.017, ESS 365 | -0.9% | agree | URXCOP (0.15) | URXTRS (0.32) |
+| serum | ln_TT | men | +1.6% | -0.005 | -0.3% | disagree | PFOS (0.07) | LBXPFHS (0.86) |
+| serum | ln_TT | premenopausal | +4.5% | +0.016 | +0.8% | agree | LBXPFHS (0.69) | PFOS (1.00) |
+| serum | ln_TT | postmenopausal | +4.0% | +0.004 | +0.3% | agree | PFOA (0.63) | PFOS (0.85) |
+| serum | ln_E2 | men | -0.7% | -0.044 ⚠ R-hat 1.132, ESS 393 | -1.7% | agree | LBXPFNA (0.44) | PFOS (1.00) |
+| serum | ln_E2 | premenopausal | -11.9% | -0.347 ⚠ R-hat 1.164, ESS 53 | -30.6% | agree | PFOA (0.95) | LBXPFHS (1.00) |
+| serum | ln_E2 | postmenopausal | +2.2% | +0.036 ⚠ R-hat 1.097, ESS 694 | +2.8% | agree | PFOS (0.43) | PFOS (0.89) |
+| serum | ln_SHBG | men | +0.4% | -0.017 ⚠ R-hat 1.373, ESS 932 | -0.9% | disagree | PFOA (0.23) | LBXPFHS (0.97) |
+| serum | ln_SHBG | premenopausal | +5.8% | +0.011 ⚠ R-hat 1.095, ESS 884 | +0.6% | agree | PFOS (0.35) | PFOS (0.65) |
+| serum | ln_SHBG | postmenopausal | -2.4% | -0.052 | -2.8% | agree | LBXPFNA (0.13) | PFOS (0.72) |
 
 ## Where they disagree
 
-4 of 18 cells, all of them in the **men** stratum.
+3 of 18 cells, all of them in the **men** stratum.
 
-- 4 of 4 have a qgcomp estimate smaller than 5%, which is where a sign is not worth much: two methods straddling zero will disagree about which side of it they are on.
-- 3 of 4 sit on a BKMR fit already flagged as weak (chain not settled, or every chemical above PIP 0.5).
+- 3 of 3 have a qgcomp estimate smaller than 5%, which is where a sign is not worth much: two methods straddling zero will disagree about which side of it they are on.
+- 2 of 3 sit on a BKMR fit already flagged as weak (chain not settled, or every chemical above PIP 0.5).
 
 No method is promoted to break the tie. Where they disagree, the honest summary is that the mixture effect is too small for these data to sign.
 
@@ -83,10 +83,13 @@ is not a direction, two that agree are, and they are counted here instead
 WQS intervals are percentiles across 10 held-out splits (deviation 9), with no
 clustering or stratification: the least design-aware of the three methods.
 
-⚠ marks a BKMR model whose chain did not settle (first and second halves of the
-post-burn-in chain differ by more than half a posterior SD) or whose posterior inclusion
-probabilities put every chemical above 0.5, which means the selection is not selecting.
-Neither invalidates the estimate; both mean it should be read as weak.
+⚠ marks a BKMR model that failed its convergence diagnostics -- split R-hat of 1.05 or
+more, or an effective sample size below 400, on any monitored parameter across its four
+chains -- or whose posterior inclusion probabilities put every chemical above 0.5, which
+means the selection is not selecting. The first is not a weakness to weigh: an estimate
+from a sampler that did not converge is not an estimate, and those rows are here only
+because the plan asks for the comparison to be reported in full. 13 of the 18 models are
+in that position; the [convergence appendix](convergence.md) lists them.
 
 Reading this table: the methods mostly point the same way, and mostly at nothing. Where
 they disagree, no method is promoted - the disagreement is the result, and the

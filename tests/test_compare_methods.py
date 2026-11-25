@@ -29,7 +29,9 @@ def wqs(pct: float, top: str) -> dict[str, Any]:
     }
 
 
-def cell(stratum: str, positive: float, negative: float, qgcomp: float) -> dict[str, Any]:
+def cell(
+    stratum: str, positive: float, negative: float, qgcomp: float, converged: bool = True
+) -> dict[str, Any]:
     return {
         "mixture": "serum",
         "outcome": "ln_TT",
@@ -44,7 +46,7 @@ def cell(stratum: str, positive: float, negative: float, qgcomp: float) -> dict[
             "estimate_sd": 0.01,
             "pct_difference_equivalent": 0.5,
             "ci_sd": [-0.1, 0.1],
-            "converged": True,
+            "converged": converged,
             "convergence_gap_sd": 0.1,
             "top_weighted": "PFOA (0.56)",
             "pips_discriminate": True,
@@ -59,7 +61,8 @@ def cell(stratum: str, positive: float, negative: float, qgcomp: float) -> dict[
 CELLS = [
     cell("premenopausal", 4.796, 4.458, 4.5),  # both indices positive: a direction
     cell("men", 1.2, -0.8, -0.7),  # each follows its constraint: no direction
-    cell("postmenopausal", -2.0, 3.0, 2.2),  # both against their constraint
+    # Agrees on direction, but not on a fit anyone can report.
+    cell("postmenopausal", -2.0, 3.0, 2.2, converged=False),
 ]
 
 
@@ -67,6 +70,9 @@ def payload() -> dict[str, Any]:
     return {
         "cells": len(CELLS),
         "m3_and_m4_agree_on_direction": "3 of 3",
+        # Three cells point the same way; only two do it on a BKMR fit that converged. Both
+        # numbers are rendered, because the first on its own overstates the agreement.
+        "m3_and_m4_agree_on_direction_reportable_bkmr": 2,
         "wqs_fits_available": 6,
         "wqs_fits_expected": 6,
         **wqs_summary(CELLS),
@@ -105,6 +111,18 @@ def test_rendered_comparison_still_shows_qgcomp_and_bkmr() -> None:
     md = render_markdown(payload())
     assert "qgcomp and BKMR agree on direction in 3 of 3 cells" in md
     assert "PFOA (0.56)" in md
+
+
+def test_an_agreement_with_a_sampler_that_never_settled_is_not_counted_as_one() -> None:
+    """The headline count is what the plan asks for; on its own it overstates the agreement.
+
+    Three of these cells agree on direction and only two of them do it on a converged fit, so
+    the line carries both numbers and the row itself says which is which.
+    """
+    md = render_markdown(payload())
+    assert "agree on direction in 3 of 3 cells" in md
+    assert "but only **2** of those agreements rest on a BKMR fit that passed" in md
+    assert "⚠ did not converge" in md
 
 
 # --- top_weighted and the published file -------------------------------------------------------

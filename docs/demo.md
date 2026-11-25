@@ -58,6 +58,25 @@ make verify
 > "The headline is a null, reported at its real strength, with the next study's sample size
 > written down."
 
+## If they ask what you got wrong
+
+This is the best answer in the project. Do not bury it.
+
+> "The mixture model ran one chain and judged convergence by comparing its two halves. That
+> cannot tell you a sampler reached the right place, only that it stayed where it went. Four
+> chains at the pre-registered length, gated on split R-hat and effective sample size, leaves 5
+> of 18 models reportable — and it withdrew both intervals I had published. The only interval in
+> the whole grid that excluded zero had a parameter down to 53 effective draws of the 40,000
+> retained. Underneath that, the pre-registered iteration count had been halved on a cost
+> measurement taken before the model was changed; re-measured, the model was 70 times cheaper
+> and the cut had been unnecessary for two months. And while writing it up I found that one of
+> the parameters I thought I was monitoring was frozen — the package only reconstructs it on
+> request — which the results file had been reporting as a constant the whole time and nobody
+> read the column."
+
+Then: `docs/convergence.md` has the table, and the deviation log carries the amendment with the
+direction of the change stated — this one made the analysis look worse, not better.
+
 ## If they have five minutes instead of one
 
 | Show | Why it lands |
@@ -66,6 +85,7 @@ make verify
 | `make r-models` | Every model script against a synthetic fixture in two to three minutes; the positive control fails there on purpose |
 | `docs/figures/detectable-effects.png` | One picture: every estimate below what its own model could detect |
 | A chemical page in the explorer | Octinoxate — active in the thyroid family *only at cytotoxic concentrations*, with the EU annex status beside it |
+| `docs/convergence.md` | 13 of 18 mixture models failed their diagnostics, so two published intervals were withdrawn — and the only interval in the grid that excluded zero had a parameter down to 53 effective draws |
 | `docs/next_study.md` | What it would take to answer the question properly, in sample sizes |
 
 ## Commands, in order

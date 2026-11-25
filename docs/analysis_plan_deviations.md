@@ -480,3 +480,53 @@ part of the outcome and leaves the exposure alone. Under it:
 exposure and a permutation null, both of which destroy confounding; a negative-control *outcome*,
 which would preserve confounding and so test for it, needs a variable the analytic table does not
 carry and was not attempted.
+
+---
+
+## Deviation 10, amendment. The pre-registered iterations restored (2026-11-24)
+
+**This partly undoes deviation 10, in the direction of the plan.** Four chains of **20,000
+iterations with 10,000 burn-in** — §9 as written — with deviation 10's 50-knot Gaussian predictive
+process retained.
+
+**Why the original cut does not hold.** Deviation 10 halved the iterations on a measurement of
+**378 seconds per 100 iterations**, giving 21 hours per model. That measurement was taken on the
+**full-rank** model. The same deviation then replaced the full-rank kernel with the 50-knot
+predictive process, noting a 14-fold saving in passing, and the iteration count was never
+revisited. Re-measured on the model as it is actually fitted
+([`docs/evidence/bkmr_convergence.json`](evidence/bkmr_convergence.json)):
+
+| Model | n | Exposures | Per iteration | 20,000 iterations |
+|---|---:|---:|---:|---:|
+| urinary / ln_TT / men (the largest) | 1,507 | 16 | 0.054 s | **0.30 h** |
+| serum / ln_E2 / premenopausal (the smallest) | 304 | 4 | 0.003 s | **0.017 h** |
+
+So the pre-registered length costs roughly 0.3 hours for the worst model rather than 21, and the
+cut was unnecessary from the moment the predictive process was adopted.
+
+**What else changed, and this part is not a restoration.** The plan specified a seed, not a number
+of chains, and deviation 10 ran one. One chain cannot distinguish "the sampler explored the
+posterior" from "the sampler stayed where it started", and the diagnostic deviation 10 introduced
+— the gap between the first and second half of that chain, in units of the estimate's own
+posterior SD — inherits the problem, has no effective-sample-size component, and is computed on
+the single reported contrast rather than on the parameters that produce it. It is replaced by
+**split R̂ and effective sample size across four chains, on every monitored parameter**, with a
+stated threshold: R̂ < 1.05 and ESS ≥ 400. Both diagnostics are kept in the results file so the
+two can be read against each other.
+
+**What this changed in the results, stated plainly.** 5 of the 18 models meet the threshold and
+13 do not, and **both of the intervals M4 previously reported are withdrawn**:
+
+- serum PFAS → estradiol, premenopausal: R̂ 1.164, and its worst parameter down to **53
+  effective draws of the 40,000 retained**. It is the only interval in the grid that excludes
+  zero.
+- urinary → estradiol, postmenopausal: R̂ 1.104, and at the pre-registered iteration count its
+  interval crosses zero on its own.
+
+Every interval M4 can still report contains zero. The full table, the comparison against the
+superseded diagnostic, and a monitored parameter that turned out to monitor nothing are in the
+[convergence appendix](convergence.md).
+
+**Direction of the change.** Unlike deviation 10, this one does not flatter the null. It removes
+two of the three results this project had that pointed in a direction, and replaces them with
+"the model could not be made to answer". That is a worse-looking analysis and a more honest one.

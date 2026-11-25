@@ -17,7 +17,7 @@ $(DAGSTER_HOME):
 
 .PHONY: setup embedding lock dbt-manifest lint typecheck test check ingest ingest-nhanes ingest-static ingest-snapshots dbt evidence all docs clean \
 	resolution marts explorer-data parser-check gold-verify resolve-dev freeze-matcher resolve-test \
-	analysis-models receipt verify \
+	analysis-models receipt verify bkmr-benchmark \
 	r-test validate mde controls r-models permute receipt verify
 
 setup:
@@ -147,9 +147,13 @@ analysis-models:    ## the same model scripts, against the analytic tables alrea
 	Rscript r/mde.R
 	Rscript r/controls.R
 
-analysis-slow:      ## M2 (hours) and M4 (hours); run them when you have the time
+analysis-slow:      ## M2 and M4; hours, so they have their own target
 	Rscript r/m2_wqs.R
 	Rscript r/m4_bkmr.R
+	$(PY) scripts/bkmr_benchmark.py
+
+bkmr-benchmark:     ## record what a BKMR model costs, which decides its run length
+	$(PY) scripts/bkmr_benchmark.py
 
 receipt:            ## record what every published artefact hashes to
 	$(PY) scripts/reproducibility.py write

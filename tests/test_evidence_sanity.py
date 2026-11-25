@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -134,12 +135,53 @@ def test_mixture_survivor_counts_match_their_rows(block: str, count: str) -> Non
 
 
 def test_bkmr_summary_matches_its_rows() -> None:
+    """The two lists have to account for the whole grid, and the headline numbers for both.
+
+    M4's block is split in two because 13 of its 18 models failed their diagnostics and their
+    estimates are not quotable. A split like that is only as good as its arithmetic: a model
+    dropped from both lists, or a worst-case figure computed over the reportable half only,
+    would understate exactly what the convergence appendix exists to state.
+    """
     m4 = load("phase5.json")["m4_bkmr"]
-    rows = m4["estimates"]
-    assert len(rows) == m4["models"]
-    assert max(r["converge_gap_sd"] for r in rows) == pytest.approx(
-        m4["worst_convergence_gap_sd"], abs=1e-3
+    passed = m4["estimates_reportable"]
+    failed = m4["estimates_did_not_converge"]
+
+    assert len(passed) == m4["reportable"]
+    assert len(failed) == m4["did_not_converge"]
+    assert len(passed) + len(failed) == m4["models"]
+
+    everything = passed + failed
+    assert max(r["rhat_max"] for r in everything) == pytest.approx(m4["worst_rhat"], abs=1e-3)
+    assert min(r["ess_min"] for r in everything) == pytest.approx(m4["lowest_ess"], abs=1e-1)
+    assert max(r["converge_gap_sd"] for r in everything) == pytest.approx(
+        m4["superseded_worst_half_gap_sd"], abs=1e-3
     )
+
+
+def test_the_convergence_rule_in_the_evidence_file_partitions_the_two_lists() -> None:
+    """Every reportable model passes the stated rule, and every other one fails it.
+
+    The rule is quoted in the file as prose, so nothing stops the prose and the split drifting
+    apart. This reads the thresholds out of that prose and applies them to all 18 rows.
+    """
+    m4 = load("phase5.json")["m4_bkmr"]
+    rhat_limit = float(re.search(r"split R-hat < ([\d.]+)", m4["rule"]).group(1))
+    ess_limit = float(re.search(r"effective sample size of at least (\d+)", m4["rule"]).group(1))
+
+    for row in m4["estimates_reportable"]:
+        assert row["rhat_max"] < rhat_limit, row
+        assert row["ess_min"] >= ess_limit, row
+    for row in m4["estimates_did_not_converge"]:
+        assert row["rhat_max"] >= rhat_limit or row["ess_min"] < ess_limit, row
+
+
+def test_no_interval_is_published_for_a_model_that_did_not_converge() -> None:
+    """An interval is the thing you are not entitled to read off a sampler that did not settle."""
+    m4 = load("phase5.json")["m4_bkmr"]
+    for row in m4["estimates_reportable"]:
+        assert "ci_low" in row and "ci_high" in row, row
+    for row in m4["estimates_did_not_converge"]:
+        assert "ci_low" not in row and "ci_high" not in row, row
 
 
 def test_thyroid_survivors_match_the_count() -> None:

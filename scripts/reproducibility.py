@@ -48,8 +48,10 @@ ARTEFACTS: tuple[tuple[str, str, bool], ...] = (
     ("data/results/m4_bkmr.csv", "make analysis-slow", False),
     ("data/results/m4_bkmr_pips.csv", "make analysis-slow", False),
     ("data/results/m4_bkmr_overall.csv", "make analysis-slow", False),
+    ("data/results/m4_bkmr_diagnostics.csv", "make analysis-slow", False),
     ("docs/evidence/phase5.json", "make phase5-evidence", True),
     ("docs/evidence/method_comparison.json", "make compare", True),
+    ("docs/evidence/bkmr_convergence.json", "make bkmr-benchmark", True),
 )
 # generated_at moves on every run by design; it is not a published number.
 VOLATILE = {"generated_at"}

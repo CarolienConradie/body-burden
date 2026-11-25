@@ -16,10 +16,43 @@ from typing import Any
 
 import pandas as pd
 
+from body_burden.results import strictly_true
+
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "data" / "results"
 EVIDENCE = ROOT / "docs" / "evidence"
 PRIMARY = ["ln_TT", "ln_E2", "ln_SHBG"]
+# The rule, in the same words as r/common.R. If these drift apart, the tests say so.
+RHAT_LIMIT = 1.05
+ESS_LIMIT = 400
+M4_COLUMNS = [
+    "mixture",
+    "outcome",
+    "stratum",
+    "n",
+    "est_75_vs_50",
+    "ci_low",
+    "ci_high",
+    "max_pip",
+    "top_chemical",
+    "n_pip_over_50",
+    "rhat_max",
+    "ess_min",
+    "worst_parameter",
+    "between_chain_spread_sd",
+    "converge_gap_sd",
+]
+# An interval is the one thing a failed model does not get. The appendix table omits them for the
+# same reason: a 95% interval is a statement about a posterior the sampler never reached, and a
+# machine-readable file that carries it alongside a `did_not_converge` label invites exactly the
+# use the label forbids. The point estimate stays, because the appendix lists it and withdrawing a
+# number is not the same as deleting it from the record.
+M4_COLUMNS_NOT_REPORTABLE = [c for c in M4_COLUMNS if c not in {"ci_low", "ci_high"}]
+M4_COLUMNS_LEGACY = [
+    c
+    for c in M4_COLUMNS
+    if c not in {"rhat_max", "ess_min", "worst_parameter", "between_chain_spread_sd"}
+]
 
 
 def read(results: Path, name: str) -> pd.DataFrame | None:
@@ -117,6 +150,57 @@ def mde_block(mde: pd.DataFrame) -> dict[str, Any]:
                 "powered_for_observed",
             ],
         ),
+    }
+
+
+def m4_block(m4: pd.DataFrame) -> dict[str, Any]:
+    """BKMR, split by whether the sampler actually converged.
+
+    A model that failed its diagnostics is not a result. It is listed, with its R-hat and its
+    effective sample size, under `did_not_converge`, and its estimate is not among the ones the
+    reports may quote. Keeping both groups in one list is how a number that nobody should be
+    reading ends up in a README.
+    """
+    # Older result files have no diagnostics. Rather than assume those models converged -- the
+    # assumption that made this change necessary -- treat the fact as unknown and report it.
+    if "converged" not in m4.columns:
+        return {
+            "models": len(m4),
+            "diagnostics": "none: this file predates the convergence checks",
+            "reportable": 0,
+            "estimates": records(m4, M4_COLUMNS_LEGACY),
+        }
+
+    is_converged = strictly_true(m4["converged"])
+    passed = m4[is_converged]
+    failed = m4[~is_converged]
+    return {
+        "models": len(m4),
+        "chains": int(m4["chains"].max()),
+        "iterations": int(m4["iterations"].max()),
+        "burn_in": int(m4["burn_in"].max()),
+        "knots": int(m4["knots"].max()),
+        "rule": (
+            f"A model is reportable only if every monitored parameter has split R-hat <"
+            f" {RHAT_LIMIT} and an effective sample size of at least {ESS_LIMIT} across chains."
+            " Models that fail are listed under did_not_converge and their estimates are not"
+            " quoted anywhere."
+        ),
+        "reportable": len(passed),
+        "did_not_converge": len(failed),
+        "worst_rhat": round(float(m4["rhat_max"].max()), 4),
+        "lowest_ess": round(float(m4["ess_min"].min()), 1),
+        # Surfaced because the gate skips a parameter that never moved, which makes a parameter
+        # that *cannot* move completely silent. One was: an earlier version of r/m4_bkmr.R
+        # monitored the exposure-response surface through fit$h.hat, which kmbayes leaves frozen
+        # unless est.h = TRUE, and it showed up only as this count. Anything other than zero
+        # here is a defect in the instrumentation, not a property of the model.
+        "parameters_monitored": int(m4["parameters_monitored"].max()),
+        "parameters_constant": int(m4["parameters_constant"].max()),
+        # The diagnostic this replaced, so the two can be read against each other.
+        "superseded_worst_half_gap_sd": round(float(m4["converge_gap_sd"].max()), 3),
+        "estimates_reportable": records(passed, M4_COLUMNS),
+        "estimates_did_not_converge": records(failed, M4_COLUMNS_NOT_REPORTABLE),
     }
 
 
@@ -298,30 +382,7 @@ def build_payload(results: Path = RESULTS, evidence: Path = EVIDENCE) -> dict[st
 
     m4 = read(results, "m4_bkmr.csv")
     if m4 is not None:
-        payload["m4_bkmr"] = {
-            "models": len(m4),
-            "iterations": int(m4["iterations"].max()),
-            "knots": int(m4["knots"].max()),
-            "max_pip_overall": round(float(m4["max_pip"].max()), 3),
-            "models_with_pip_over_50": int((m4["n_pip_over_50"] > 0).sum()),
-            "worst_convergence_gap_sd": round(float(m4["converge_gap_sd"].max()), 3),
-            "estimates": records(
-                m4,
-                [
-                    "mixture",
-                    "outcome",
-                    "stratum",
-                    "n",
-                    "est_75_vs_50",
-                    "ci_low",
-                    "ci_high",
-                    "max_pip",
-                    "top_chemical",
-                    "n_pip_over_50",
-                    "converge_gap_sd",
-                ],
-            ),
-        }
+        payload["m4_bkmr"] = m4_block(m4)
 
     missing = [
         name

@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-11-25T13:25:16+00:00",
+  "why": "Deviation 10 cut the pre-registered 20,000 iterations to 10,000 on a measured cost of 21 hours per model. That cost was for the full model; the same deviation adopted a 50-knot Gaussian predictive process, and nobody re-measured afterwards. These are the numbers for the model as it is actually fitted.",
+  "knots": 50,
+  "cases": [
+    {
+      "model": "urinary / ln_TT / men",
+      "n": 1507,
+      "exposures": 16,
+      "seconds_per_iteration": 0.054,
+      "hours_at_10000": 0.15,
+      "hours_at_20000": 0.3
+    },
+    {
+      "model": "serum / ln_E2 / premenopausal",
+      "n": 304,
+      "exposures": 4,
+      "seconds_per_iteration": 0.003,
+      "hours_at_10000": 0.008,
+      "hours_at_20000": 0.017
+    }
+  ],
+  "deviation_10_claim_hours_at_20000_per_model": 21,
+  "run_as_published": {
+    "models": 18,
+    "chains": 4,
+    "iterations": 20000,
+    "converged": 5,
+    "did_not_converge": 13
+  }
+}

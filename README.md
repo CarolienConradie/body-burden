@@ -32,6 +32,15 @@ read from a result file, and `make verify` re-derives all of them and fails if o
   hits (90% of runs: 5–17), so the observed 10 is ordinary. More usefully: because
   Benjamini–Hochberg is applied within nine separate families of twenty, this design reports a
   surviving association **in 52% of runs when nothing at all is going on**. It reported none.
+- **The mixture model was made to prove it converged, and mostly could not.** Run with four
+  chains at the pre-registered 20,000 iterations instead of one chain at 10,000, **5 of the 18
+  BKMR models are reportable** on split R̂ < 1.05 and an effective sample size of 400 across every
+  monitored parameter. The worst of them scores **1.621** on split R̂, where the superseded
+  single-chain diagnostic put it at 0.48 of a posterior SD — mid-range on its own scale. Two
+  intervals this project had published are withdrawn, and **every one of the five it can still
+  report contains zero**. Exactly one interval in the grid excludes zero, and it is not among
+  them: its worst-mixing parameter had **53 effective draws of the 40,000 retained**.
+  ([appendix](docs/convergence.md))
 - **The code that writes the findings is tested.** Every model script runs end to end in CI
   against a synthetic fixture with one effect planted in it — two to three minutes, against the
   hour the real rebuild takes. The positive control *fails* on that fixture, by design, which is
@@ -248,6 +257,7 @@ real-world dose. Documented rather than worked around.
 | [Data engineering decisions](docs/data_engineering_decisions.md) | Why it is built this way and what each choice cost |
 | [Data model and lineage](docs/data_model.md) | Target schema |
 | [Mixture methods compared](docs/method_comparison.md) | qgcomp vs BKMR vs WQS on direction, magnitude and top-weighted chemicals |
+| [Convergence appendix](docs/convergence.md) | The 13 BKMR models that failed their diagnostics, what was withdrawn because of them, and what the superseded diagnostic missed |
 | [What the null rules out](docs/phase5_report.md#what-could-this-study-have-found) | The smallest effect each model could have detected, and which nulls are therefore informative |
 | [What a next study would need](docs/next_study.md) | Sample sizes, exposure contrast and the three design mistakes not to repeat |
 | [Controls and calibration](docs/phase5_report.md#can-this-analysis-find-anything-and-is-9-expected-by-chance-true) | A positive control through the same estimation path, and what chance alone produces in this grid |
@@ -264,9 +274,13 @@ no licence. [`DATA_LICENSE.md`](DATA_LICENSE.md) lists each file and what it car
 
 ## What I would do differently
 
-- **Cost a model before pre-registering it.** BKMR at the pre-registered 20,000 iterations
-  measured out at 21 hours *per model* — 378 hours for the full grid. A five-minute benchmark
-  would have caught it before it became a deviation.
+- **Cost a model before pre-registering it — then re-measure after you change it.** BKMR at the
+  pre-registered 20,000 iterations measured out at 21 hours *per model*, 378 hours for the grid,
+  and that became a deviation halving the iterations. The same deviation also adopted a 50-knot
+  predictive process, and nobody re-measured: the real cost is **0.30 h per model**, 70 times
+  cheaper. The iteration count stayed halved for two months for no reason. The five-minute
+  benchmark that would have caught the first problem would also have caught the second, and it
+  now lives in [`scripts/bkmr_benchmark.py`](scripts/bkmr_benchmark.py).
 - **Pre-register the degrees of freedom, not just the covariate names.** The pre-registered
   covariate set needs 23–26 parameters against 30 survey degrees of freedom (15 for a single
   cycle), which is discoverable before touching any data.

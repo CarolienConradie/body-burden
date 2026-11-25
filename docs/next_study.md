@@ -55,9 +55,21 @@ declined.
 - **Do not pre-register a covariate set without the degrees of freedom.** 23–26 parameters against
   30 design df drove the serum arm's residual df negative (deviation 8). It cost precision in
   exactly the cells that could least afford it, and it was arithmetic available before any data.
-- **Do not pre-register a model without costing it.** BKMR at the registered 20,000 iterations
-  measured out at 378 hours for the grid; WQS at 43. Both were cut, and both cuts weaken the
-  mixture models in the direction that flatters a null.
+- **Do not pre-register a model without costing it — and re-measure the cost after you change the
+  model.** BKMR at the registered 20,000 iterations measured out at 378 hours for the grid; WQS at
+  43. Both were cut. But the BKMR measurement was taken on the full-rank model, and the same
+  deviation replaced it with a 50-knot predictive process; re-measured, the grid costs **0.30 h
+  per model**, so the iteration count had been halved for nothing. The pre-registered length is
+  restored, and the four chains it affords showed that 13 of the 18 models never converged.
+- **Pre-register the convergence rule, not just the run length.** This study had no stated
+  threshold for BKMR convergence: a half-chain gap was printed beside each estimate as a caveat
+  and the estimates were reported anyway. A rule fixed in advance — split R̂ and effective sample
+  size, on every monitored parameter, with a number — is what turns a diagnostic into a gate.
+- **Diagnose the surface properly.** `bkmr::kmbayes` only reconstructs the exposure-response
+  surface when `est.h = TRUE`, which costs a 20,000 × n matrix per chain and a reconstruction at
+  every iteration. This analysis monitors the parameters that determine the surface instead, which
+  is defensible but is not the same thing; a study with the compute to spare should monitor h
+  itself. ([why](convergence.md#a-monitored-parameter-that-monitored-nothing))
 - **Do not report a mixture method that cannot use the design** as though it carried the same
   weight as one that can. M2 and M3 take sampling weights only; M4 takes none. Design-based
   inference lived in M1 here, and should again.

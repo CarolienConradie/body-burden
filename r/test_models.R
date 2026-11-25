@@ -24,10 +24,10 @@ check <- function(description, expression) {
   if (!ok) failures <<- failures + 1
 }
 
-run <- function(script, ...) {
+run <- function(script, ..., env = character()) {
   started <- Sys.time()
   status <- system2("Rscript", c(script, ...),
-                    env = paste0("BODY_BURDEN_DATA=", shQuote(WORK)),
+                    env = c(paste0("BODY_BURDEN_DATA=", shQuote(WORK)), env),
                     stdout = file.path(WORK, "stdout.log"),
                     stderr = file.path(WORK, "stderr.log"))
   seconds <- as.numeric(difftime(Sys.time(), started, units = "secs"))
@@ -137,6 +137,71 @@ if (!is.null(permutation)) {
                                 permutation$stratum == "men", ]
           nrow(rows) == 2 && all(abs(rows$pct_difference) < PLANTED_PCT / 2)
         })
+}
+
+cat("\nM4: Bayesian kernel machine regression, and its convergence diagnostics\n")
+# Deliberately far too short to converge. That is the point: the fixture proves the diagnostics
+# notice, which a long run that passes would not.
+# Three models, not one: the expensive models are dispatched first, so with a single model the
+# reordering that puts the results back into the grid's order is never exercised. 200 iterations
+# instead of 400 keeps the whole thing about as quick as one model at 400 was.
+# One place for the fixture's run length, because the assertions below check it is recorded
+# with the estimate and two copies of the number drift apart the moment one is changed.
+M4_FILES <- c("m4_bkmr.csv", "m4_bkmr_diagnostics.csv", "m4_bkmr_pips.csv",
+              "m4_bkmr_overall.csv")
+M4_MODELS <- 3L
+M4_CHAINS <- 4L
+M4_ITERATIONS <- 200L
+m4_run <- run("r/m4_bkmr.R", as.character(M4_MODELS),
+              env = c(sprintf("BKMR_CHAINS=%d", M4_CHAINS),
+                      sprintf("BKMR_ITER=%d", M4_ITERATIONS)))
+check("m4_bkmr.R runs to completion against the fixture", m4_run$status == 0)
+m4 <- results("m4_bkmr.csv")
+check("it writes one row per model, with its diagnostics",
+      !is.null(m4) && nrow(m4) == M4_MODELS &&
+        all(c("rhat_max", "ess_min", "converged") %in% names(m4)))
+# The dispatch order is a scheduling decision and must not reach the file. The fixture's three
+# models differ in size, so cost-ordered dispatch does not match the grid order, and a file that
+# came back in dispatch order would fail this.
+check("the rows are in the grid's order, not the order the workers finished in",
+      !is.null(m4) && identical(m4$stratum, c("men", "premenopausal", "postmenopausal")))
+diagnostics <- results("m4_bkmr_diagnostics.csv")
+check("every monitored parameter gets an R-hat and an effective sample size",
+      !is.null(diagnostics) && nrow(diagnostics) > 20)
+if (!is.null(m4)) {
+  check(sprintf("%d iterations is not enough, and the diagnostics say so", M4_ITERATIONS),
+        all(!as.logical(m4$converged)))
+  check("the chain count and iteration count are recorded with the estimate",
+        all(m4$chains == M4_CHAINS) && all(m4$iterations == M4_ITERATIONS))
+  # The whole reason for this change: the superseded diagnostic looks fine here while R-hat is
+  # enormous. If this check ever fails, the old one was good enough after all.
+  check("the diagnostic this replaces is comfortable where R-hat is not",
+        max(m4$rhat_max) > 2 && max(m4$converge_gap_sd) < 1)
+  check("chains that disagree widen the interval rather than narrowing it",
+        all(m4$between_chain_spread_sd >= 0) && all(m4$sd_75_vs_50 > 0))
+  # A monitored parameter that cannot vary monitors nothing, and the gate skips constants, so a
+  # dead parameter is silent. One was: `h_mean` read fit$h.hat, which kmbayes leaves frozen
+  # unless est.h = TRUE. The selection indicators are exempt because a delta legitimately sticks
+  # at 0 or 1 for a whole short run; everything else is continuous and must move.
+  continuous <- diagnostics[!grepl("^delta_", diagnostics$parameter), ]
+  check("every continuously-valued monitored parameter actually varies",
+        nrow(continuous) > 0 && all(!is.na(continuous$rhat)) && all(!is.na(continuous$ess)))
+
+  # The crash guard. The sampling is checkpointed the moment it finishes, so a failure in the
+  # formatting or the writing below it costs seconds rather than the run -- which is not
+  # hypothetical: a run that had fitted all eighteen real models died on the last of the four
+  # writes and was lost entirely. These two checks are what say the recovery path works: the
+  # rebuild reproduces all four files byte for byte, and it does so without refitting, which is
+  # the point of having it.
+  before <- lapply(M4_FILES, function(f) tools::md5sum(file.path(WORK, "results", f)))
+  rebuild <- run("r/m4_bkmr.R", as.character(M4_MODELS),
+                 env = c(sprintf("BKMR_CHAINS=%d", M4_CHAINS),
+                         sprintf("BKMR_ITER=%d", M4_ITERATIONS), "BKMR_REBUILD=1"))
+  after <- lapply(M4_FILES, function(f) tools::md5sum(file.path(WORK, "results", f)))
+  check("the four result files can be rebuilt from the checkpoint, unchanged",
+        rebuild$status == 0 && identical(unname(unlist(before)), unname(unlist(after))))
+  check("the rebuild does not refit anything",
+        rebuild$seconds < m4_run$seconds / 4)
 }
 
 cat("\nThe positive and negative controls\n")

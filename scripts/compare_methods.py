@@ -30,6 +30,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from body_burden.results import is_true
+
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "data" / "results"
 ANALYTIC = ROOT / "data" / "derived" / "nhanes_analytic" / "nhanes_analytic.parquet"
@@ -39,6 +41,13 @@ OUTCOME_COLUMN = {"ln_TT": "LBXTST", "ln_E2": "LBXEST", "ln_SHBG": "LBXSHBG"}
 def read(name: str) -> pd.DataFrame | None:
     path = RESULTS / name
     return pd.read_csv(path) if path.exists() else None
+
+
+def none_or_round(value: Any, places: int) -> float | None:
+    """Diagnostics are absent from result files written before they existed."""
+    if value is None or (isinstance(value, float) and math.isnan(value)):
+        return None
+    return round(float(value), places)
 
 
 def outcome_sd(sample: pd.DataFrame, outcome: str, stratum: str, mixture: str) -> float:
@@ -121,7 +130,11 @@ def render_markdown(payload: dict[str, Any]) -> str:
         "comparable but not identical.",
         "",
         "**qgcomp and BKMR agree on direction in "
-        f"{payload['m3_and_m4_agree_on_direction']} cells.**",
+        f"{payload['m3_and_m4_agree_on_direction']} cells** — but only "
+        f"**{payload['m3_and_m4_agree_on_direction_reportable_bkmr']}** of those agreements rest"
+        " on a BKMR fit that passed its convergence diagnostics, and the rest are agreement with"
+        " a sampler that never settled ([appendix](convergence.md)). The direction count is"
+        " reported as the plan asks for it, with that caveat attached rather than implied.",
         f"WQS: {payload['wqs_fits_available']} of {payload['wqs_fits_expected']} fits available"
         + (
             " (still running)."
@@ -137,7 +150,12 @@ def render_markdown(payload: dict[str, Any]) -> str:
         bkmr = cell.get("m4_bkmr", {})
         flags = ""
         if bkmr and not bkmr["converged"]:
-            flags = f" ⚠ gap {bkmr['convergence_gap_sd']} SD"
+            rhat, ess = bkmr.get("rhat_max"), bkmr.get("ess_min")
+            flags = (
+                f" ⚠ R-hat {rhat}, ESS {ess:.0f}"
+                if rhat is not None and ess is not None
+                else " ⚠ did not converge"
+            )
         if bkmr and not bkmr.get("pips_discriminate", True):
             flags += " ⚠ PIPs saturated"
         lines.append(
@@ -218,10 +236,13 @@ def render_markdown(payload: dict[str, Any]) -> str:
 
     lines += [
         "",
-        "⚠ marks a BKMR model whose chain did not settle (first and second halves of the",
-        "post-burn-in chain differ by more than half a posterior SD) or whose posterior inclusion",
-        "probabilities put every chemical above 0.5, which means the selection is not selecting.",
-        "Neither invalidates the estimate; both mean it should be read as weak.",
+        "⚠ marks a BKMR model that failed its convergence diagnostics -- split R-hat of 1.05 or",
+        "more, or an effective sample size below 400, on any monitored parameter across its four",
+        "chains -- or whose posterior inclusion probabilities put every chemical above 0.5, which",
+        "means the selection is not selecting. The first is not a weakness to weigh: an estimate",
+        "from a sampler that did not converge is not an estimate, and those rows are here only",
+        "because the plan asks for the comparison to be reported in full. 13 of the 18 models are",
+        "in that position; the [convergence appendix](convergence.md) lists them.",
         "",
         "Reading this table: the methods mostly point the same way, and mostly at nothing. Where",
         "they disagree, no method is promoted - the disagreement is the result, and the",
@@ -279,7 +300,16 @@ def build_payload() -> dict[str, Any]:
                 ),
                 "ci_sd": [round(float(fit["ci_low"]), 3), round(float(fit["ci_high"]), 3)],
                 "scale": "SD of the ln outcome, median to 75th percentile",
-                "converged": bool(fit["converge_gap_sd"] < 0.5),
+                # The real verdict, from the gate in r/common.R: split R-hat < 1.05 and an
+                # effective sample size of at least 400 on every monitored parameter. This used
+                # to read `converge_gap_sd < 0.5`, a threshold invented here for a diagnostic
+                # that never had one -- and one that passes 9 of the models this rule fails.
+                # A missing or unparseable flag is not a pass.
+                # is_true and not bool(): a file with no `converged` column hands back None,
+                # which must read as "did not pass the checks" rather than as truthy.
+                "converged": is_true(fit.get("converged")),
+                "rhat_max": none_or_round(fit.get("rhat_max"), 3),
+                "ess_min": none_or_round(fit.get("ess_min"), 1),
                 "convergence_gap_sd": round(float(fit["converge_gap_sd"]), 3),
                 "top_weighted": top_weighted(pips, keys, "PIP"),
                 "pips_discriminate": bool(fit["n_pip_over_50"] < fit["n_exposures"]),
@@ -328,12 +358,20 @@ def build_payload() -> dict[str, Any]:
         cells.append(cell)
 
     agree = sum(1 for c in cells if c["direction_agreement"] == "agree")
+    # How much of that agreement rests on a BKMR fit that may be read at all. Direction
+    # agreement with a sampler that did not converge is agreement with a coin.
+    agree_reportable = sum(
+        1
+        for c in cells
+        if c["direction_agreement"] == "agree" and c.get("m4_bkmr", {}).get("converged")
+    )
     comparable = sum(1 for c in cells if c["direction_agreement"] in {"agree", "disagree"})
     payload = {
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "note": "Plan section 9: methods are compared, not ranked. Disagreement is the finding.",
         "cells": len(cells),
         "m3_and_m4_agree_on_direction": f"{agree} of {comparable}",
+        "m3_and_m4_agree_on_direction_reportable_bkmr": agree_reportable,
         "wqs_fits_available": 0 if m2 is None else len(m2),
         "wqs_fits_expected": 36,
         **wqs_summary(cells),

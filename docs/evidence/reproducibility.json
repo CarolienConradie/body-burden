@@ -118,46 +118,64 @@
       "path": "data/results/m4_bkmr.csv",
       "built_by": "make analysis-slow",
       "fast": false,
-      "sha256": "3e26da79b33ac93f06800e866ad7c2bed307e96c20837cfd1c9943bdd10bacfb",
+      "sha256": "339362477ee1e7199bf41b3b0504ed8ad4b65e8ddbb3554a21e8eb755132099b",
       "hashed": "bytes",
-      "bytes": 3768,
+      "bytes": 4662,
       "lines": 19
     },
     {
       "path": "data/results/m4_bkmr_pips.csv",
       "built_by": "make analysis-slow",
       "fast": false,
-      "sha256": "96d4754ffe504548e0616fedbc7c79975c718cc9310e471063705f327901fec8",
+      "sha256": "367b76f4b76bd606c61d2fc355b3e00e99a49bb19f4f643993deaebc3dddfe72",
       "hashed": "bytes",
-      "bytes": 8473,
+      "bytes": 8752,
       "lines": 181
     },
     {
       "path": "data/results/m4_bkmr_overall.csv",
       "built_by": "make analysis-slow",
       "fast": false,
-      "sha256": "0a1e90783ab297c606b9779fdb191165f239490ea1f17a46575eb48fc2fe6daf",
+      "sha256": "1456dc7f6e202a55a13d9a01daaa8ad42951db1b1fb12cc9065e0253b3a9630c",
       "hashed": "bytes",
-      "bytes": 14032,
+      "bytes": 14023,
       "lines": 199
+    },
+    {
+      "path": "data/results/m4_bkmr_diagnostics.csv",
+      "built_by": "make analysis-slow",
+      "fast": false,
+      "sha256": "ed672d7c8adb06055abd02aa2d01d8705d7b011053072634b43f9719b0d0eaf8",
+      "hashed": "bytes",
+      "bytes": 60024,
+      "lines": 793
     },
     {
       "path": "docs/evidence/phase5.json",
       "built_by": "make phase5-evidence",
       "fast": true,
-      "sha256": "bbd22d7d27cf8fd98936718c7ab8fa344e952e84cd9e7e3766e7e671a4c2db40",
+      "sha256": "5dc5b47d6f6330dfc482a56efd1a23795895c660ac16c0e15fee219c7a2c6696",
       "hashed": "canonical JSON, without the timestamp",
-      "bytes": 45385,
-      "lines": 1766
+      "bytes": 47647,
+      "lines": 1821
     },
     {
       "path": "docs/evidence/method_comparison.json",
       "built_by": "make compare",
       "fast": true,
-      "sha256": "4813136d5afd8a35b3582295f48176a63c925a875bf928eb0065cc0ac07d9711",
+      "sha256": "7b7cfc0e3845fa98b015f1ba1272baf25ca5a41158663457f84b777fbad6aa4c",
       "hashed": "canonical JSON, without the timestamp",
-      "bytes": 26062,
-      "lines": 948
+      "bytes": 27073,
+      "lines": 985
+    },
+    {
+      "path": "docs/evidence/bkmr_convergence.json",
+      "built_by": "make bkmr-benchmark",
+      "fast": true,
+      "sha256": "dae501b351a26c69b3f5d5806ccd3b78bf460ef1437df0faa4b07c6e7a8d425d",
+      "hashed": "canonical JSON, without the timestamp",
+      "bytes": 973,
+      "lines": 31
     }
   ],
   "not_recorded": []

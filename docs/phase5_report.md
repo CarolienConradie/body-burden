@@ -38,7 +38,7 @@ Three things did stand out, and all three are qualified:
 
 | What | Estimate | Why it is not a headline |
 |---|---|---|
-| Urinary mixture vs estradiol, postmenopausal women — all three mixture methods agree | qgcomp −14.6% (−26.0 to −1.4), WQS −11.8% (−18.7 to −4.3), BKMR −0.107 SD | Estradiol is below the LOD for 23% of this stratum (C16); none of the three can use the survey design properly; M1 puts nothing in this cell near significance |
+| Urinary mixture vs estradiol, postmenopausal women — two mixture methods agree | qgcomp −14.6% (−26.0 to −1.4), WQS −11.8% (−18.7 to −4.3) | Estradiol is below the LOD for 23% of this stratum (C16); neither method can use the survey design properly; M1 puts nothing in this cell near significance; BKMR pointed the same way but fails its convergence diagnostics and is withdrawn ([appendix](convergence.md)) |
 | Propylparaben vs total T3, women, 2011-12 | −0.96% per doubling (−1.48 to −0.44), **q = 0.029** | Survives correction, but the effect is about 1% per doubling; 1 of 240 estimates; one cycle only |
 | PFOA vs estradiol in men, 2013-14 surplus serum (S8) | +4.1% per doubling (+1.5 to +6.8), **q = 0.008** | A sensitivity analysis on a different subsample; the primary 2015-16 PFOA estimate does not agree |
 
@@ -111,46 +111,72 @@ Four fits have q < 0.05, and **three facts have to travel with that number**:
 
 **Where M2 does converge with the others.** For the **urinary mixture against estradiol in
 postmenopausal women**, both directions come back negative (−11.8%, −18.7 to −4.3 for the
-negatively-constrained index; −6.8% for the positively-constrained one), M3 gives −14.6% and M4
-gives −0.107 SD. Three methods, one direction, and M2 and M4 both put **bisphenol S** at the top
-of the mixture (WQS weight 0.15, BKMR PIP 0.49) while M3 puts 2,4-dichlorophenol first.
+negatively-constrained index; −6.8% for the positively-constrained one) and M3 gives −14.6%. M4
+pointed the same way at −0.107 SD, and M2 and M4 both put **bisphenol S** at the top of the
+mixture (WQS weight 0.15, BKMR PIP 0.49), while M3 puts 2,4-dichlorophenol first.
 
-That is the strongest mixture signal in the analysis, and it still does not clear the bar. The
+**M4 has since been withdrawn from this comparison.** That model fails its convergence
+diagnostics (R̂ 1.104) and with the pre-registered number of iterations its interval no longer
+excludes zero; see the [convergence appendix](convergence.md). So this is two methods agreeing,
+not three, and the agreement on bisphenol S rests on M2 alone.
+
+That is still the strongest mixture signal in the analysis, and it does not clear the bar. The
 design-based single-chemical models put nothing in that cell near significance after correction,
-estradiol is below the detection limit for **23% of that stratum** (C16), and the mixture methods
-that agree are the three that cannot use the survey design properly. It is a lead for a study
-built to answer it, not a finding from this one.
+estradiol is below the detection limit for **23% of that stratum** (C16), and both methods that
+agree are ones that cannot use the survey design properly. It is a lead for a study built to
+answer it, not a finding from this one.
 
-**M4, Bayesian kernel machine regression** (`data/results/m4_bkmr.csv`, 18 models; deviation 10:
-Gaussian predictive process with 50 knots, 10,000 iterations, 5,000 burn-in). The estimate is the
-change in the **standardised** ln outcome when every exposure moves together from its median to
-its 75th percentile, so it is in standard deviations, not per cent. BKMR takes no survey weights
-and no multiplicity correction, so an interval excluding zero here is weaker evidence than the
-same thing in M1.
+**M4, Bayesian kernel machine regression** (`data/results/m4_bkmr.csv`, 18 models; 4 chains of
+20,000 iterations with 10,000 burn-in — the length the plan pre-registered — and deviation 10's
+Gaussian predictive process with 50 knots). The estimate is the change in the **standardised** ln
+outcome when every exposure moves together from its median to its 75th percentile, so it is in
+standard deviations, not per cent. BKMR takes no survey weights and no multiplicity correction, so
+an interval excluding zero here is weaker evidence than the same thing in M1.
 
-Two intervals exclude zero:
+**5 of the 18 models are reportable. 13 are not.** A model is reportable only if every monitored
+parameter — the residual variance, the kernel scaling, every covariate coefficient, every exposure
+bandwidth and every selection indicator — has split R̂ < 1.05 and an effective sample size of at
+least 400 across the four chains. The 13 that fail are listed with their diagnostics in the
+[convergence appendix](convergence.md), and their estimates are not quoted here or anywhere else.
 
-| Mixture | Outcome | Stratum | Estimate (SD) | 95% interval | Top chemical | Convergence gap |
-|---|---|---|---|---|---|---|
-| Serum PFAS | estradiol | premenopausal | −0.302 | −0.493 to −0.112 | PFOA (PIP 0.95) | 0.81 SD |
-| Urinary | estradiol | postmenopausal | −0.107 | −0.204 to −0.010 | BPS (PIP 0.49) | 0.23 SD |
+| Mixture | Outcome | Stratum | n | Estimate (SD) | 95% interval | R̂ | ESS |
+|---|---|---|---:|---:|---|---:|---:|
+| serum | SHBG | postmenopausal | 357 | −0.052 | −0.132 to +0.028 | 1.004 | 1407 |
+| serum | testosterone | men | 734 | −0.005 | −0.053 to +0.044 | 1.005 | 1721 |
+| serum | testosterone | postmenopausal | 364 | +0.004 | −0.098 to +0.106 | 1.006 | 955 |
+| urinary | SHBG | men | 1368 | +0.048 | −0.010 to +0.107 | 1.011 | 557 |
+| serum | testosterone | premenopausal | 305 | +0.016 | −0.101 to +0.133 | 1.012 | 1077 |
 
-Both need caveats stated in the same breath:
+**Every reportable interval contains zero.** M4 finds nothing in any cell of the grid that it is
+entitled to report.
 
-- **The chain did not always settle.** The convergence diagnostic is the gap between the first and
-  second half of the post-burn-in chain, in units of the estimate's own posterior SD. For urinary
-  estradiol in men it is **1.70 SD**, which means that model's answer depends on which half of the
-  chain you read; 10,000 iterations was not enough there (deviation 10 predicted exactly this
-  cost). The two results above sit at 0.81 and 0.23.
-- **Posterior inclusion probabilities barely discriminate.** In the men / testosterone / urinary
-  model, **all 16** chemicals have PIP above 0.5 and the lowest is 0.83 — the model is not
-  selecting anything, it is keeping everything. PIPs are only informative in the models where
-  they spread out, and that is stated wherever they are quoted.
+This replaced an earlier single chain of 10,000 iterations judged by comparing its two halves, and
+the change withdrew both intervals M4 previously reported, including one of the two the earlier
+version of this report listed as excluding zero. Three points are worth carrying forward from the
+appendix:
 
-**Where the methods agree.** The one place three methods point the same way is **PFAS and
-estradiol in premenopausal women**: M1 gives PFNA −13.1% per doubling (p = 0.014, **q = 0.215**),
-M3's serum mixture gives −11.9% per quartile step (p = 0.065), and M4 gives −0.302 SD with PIP
-0.95 on PFOA. None of it survives multiple-testing correction in the design-based analysis, the
+- **One chain cannot tell you it reached the right place, only that it stayed where it went.** The
+  superseded diagnostic also had no effective-sample-size component, and it was computed on the
+  reported contrast alone — which in all 13 failing models is not the parameter that failed.
+- **The only interval in the grid that excludes zero belongs to the worst-mixed model in it.**
+  Serum PFAS against estradiol in premenopausal women gives −0.347 (−0.598 to −0.095), and its
+  worst-mixing parameter — the PFOA bandwidth — has **53 effective draws out of the 40,000
+  retained**, with R̂ 1.164. The gate is on every parameter, not on the estimate alone, which
+  is the point. It is not reportable.
+- **Posterior inclusion probabilities from a non-converged model are not a selection result.** The
+  men / testosterone / urinary model was previously reported as keeping everything, with all 16
+  PIPs above 0.5 and the lowest at 0.83. With four chains and the pre-registered burn-in its PIPs
+  run from 0.13 to 0.30 with none above 0.5. The claim inverts, and R̂ for that model is 1.621, so
+  neither reading can be used.
+
+**Where the methods agree.** The one place two methods point the same way is **PFAS and
+estradiol in premenopausal women**: M1 gives PFNA −13.1% per doubling (p = 0.014, **q = 0.215**)
+and M3's serum mixture gives −11.9% per quartile step (p = 0.065). M4 pointed the same way with
+PIP 0.95 on PFOA, and it is the only model in the BKMR grid whose interval excludes zero — with
+R̂ 1.164 and a parameter down to 53 effective draws, which is why it is not reportable and is
+not counted here
+([convergence appendix](convergence.md)). None of it survives multiple-testing correction in the
+design-based analysis, the
 stratum has 304 people, and the 2013–14 surplus-serum PFOA result in *men* points the other way.
 It is the most interesting thing in this analysis and it is still not a finding — and the
 [detectable-effect analysis](#what-could-this-study-have-found) is blunter than that: at 304

@@ -5,12 +5,13 @@ wrong filter or an off-by-one threshold would travel everywhere unnoticed."""
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 import pytest
-from scripts.phase5_report import build_payload
+from scripts.phase5_report import ESS_LIMIT, RHAT_LIMIT, build_payload
 
 from tests.test_evidence_sanity import problems
 
@@ -359,3 +360,186 @@ def test_controls_are_named_as_incomplete_until_they_have_been_run(
     dirs: tuple[Path, Path],
 ) -> None:
     assert "positive and negative controls" in build_payload(*dirs)["incomplete"]
+
+
+M4_BASE: dict[str, Any] = {
+    "mixture": "urinary",
+    "outcome": "ln_E2",
+    "stratum": "postmenopausal",
+    "n": 713,
+    "n_exposures": 16,
+    "est_75_vs_50": -0.107,
+    "sd_75_vs_50": 0.05,
+    "ci_low": -0.204,
+    "ci_high": -0.010,
+    "max_pip": 0.49,
+    "top_chemical": "BPS",
+    "n_pip_over_50": 0,
+    "chains": 4,
+    "iterations": 20000,
+    "burn_in": 10000,
+    "knots": 50,
+    "worst_parameter": "r_URXBPS",
+    "parameters_monitored": 60,
+    "parameters_constant": 0,
+    "between_chain_spread_sd": 0.4,
+    "converge_gap_sd": 0.23,
+}
+
+
+def m4_row(*, rhat: float, ess: float, **over: Any) -> dict[str, Any]:
+    row = {**M4_BASE, **over, "rhat_max": rhat, "ess_min": ess}
+    row["converged"] = rhat < 1.05 and ess >= 400
+    return row
+
+
+def write_m4(results: Path, rows: list[dict[str, Any]]) -> None:
+    pd.DataFrame(rows).to_csv(results / "m4_bkmr.csv", index=False)
+
+
+def test_a_failed_model_keeps_its_estimate_but_loses_its_interval(
+    dirs: tuple[Path, Path],
+) -> None:
+    """Withdrawing a number is not deleting it from the record; publishing its interval is worse.
+
+    A 95% interval describes a posterior the sampler never reached. Carrying one in the same row
+    as a `did_not_converge` label invites exactly the use the label forbids, so the interval is
+    dropped and the point estimate stays — which is also what the appendix table shows.
+    """
+    results, _ = dirs
+    write_m4(results, [m4_row(rhat=1.01, ess=1500), m4_row(rhat=1.62, ess=271)])
+    block = build_payload(*dirs)["m4_bkmr"]
+
+    assert block["reportable"] == 1
+    assert block["did_not_converge"] == 1
+
+    (reportable,) = block["estimates_reportable"]
+    assert "ci_low" in reportable and "ci_high" in reportable
+
+    (failed,) = block["estimates_did_not_converge"]
+    assert "est_75_vs_50" in failed, "the point estimate is still on the record"
+    assert "rhat_max" in failed and "ess_min" in failed, "and so is why it was withdrawn"
+    assert "ci_low" not in failed
+    assert "ci_high" not in failed
+
+
+def test_a_monitored_parameter_that_never_moved_is_visible_in_the_evidence(
+    dirs: tuple[Path, Path],
+) -> None:
+    """A constant parameter is skipped by the gate, so the count is the only thing that shows it.
+
+    This is not hypothetical: r/m4_bkmr.R used to monitor the exposure-response surface through
+    fit$h.hat, which kmbayes leaves frozen unless est.h = TRUE. Every model reported one constant
+    parameter for months and nothing read the number.
+    """
+    results, _ = dirs
+    write_m4(results, [m4_row(rhat=1.01, ess=1500, parameters_monitored=58, parameters_constant=1)])
+    block = build_payload(*dirs)["m4_bkmr"]
+    assert block["parameters_constant"] == 1
+    assert block["parameters_monitored"] == 58
+    # and it does not quietly fail the model either: a constant is not a convergence failure
+    assert block["reportable"] == 1
+
+
+def test_a_model_that_did_not_converge_is_not_among_the_reportable_estimates(
+    dirs: tuple[Path, Path],
+) -> None:
+    results, _ = dirs
+    write_m4(
+        results,
+        [
+            m4_row(rhat=1.01, ess=1500, stratum="men"),
+            m4_row(rhat=1.10, ess=1500, stratum="postmenopausal"),
+            m4_row(rhat=1.01, ess=120, stratum="premenopausal"),
+        ],
+    )
+    block = build_payload(*dirs)["m4_bkmr"]
+    assert (block["reportable"], block["did_not_converge"]) == (1, 2)
+    assert [r["stratum"] for r in block["estimates_reportable"]] == ["men"]
+    # The estimate itself must not appear in the reportable list, which is what a README quotes.
+    assert all(r["stratum"] != "postmenopausal" for r in block["estimates_reportable"])
+
+
+def test_a_failing_model_is_still_listed_with_why_it_failed(dirs: tuple[Path, Path]) -> None:
+    """Dropping it silently would be its own kind of dishonesty: the model was run."""
+    results, _ = dirs
+    write_m4(results, [m4_row(rhat=1.30, ess=90, worst_parameter="lambda")])
+    block = build_payload(*dirs)["m4_bkmr"]
+    assert block["models"] == 1
+    failed = block["estimates_did_not_converge"]
+    assert len(failed) == 1
+    assert failed[0]["rhat_max"] == pytest.approx(1.30)
+    assert failed[0]["ess_min"] == pytest.approx(90)
+    assert failed[0]["worst_parameter"] == "lambda"
+
+
+def test_the_gate_is_the_stated_rule_and_both_halves_bind(dirs: tuple[Path, Path]) -> None:
+    results, _ = dirs
+    write_m4(
+        results,
+        [
+            m4_row(rhat=1.0499, ess=400, stratum="a"),  # both just inside
+            m4_row(rhat=1.05, ess=5000, stratum="b"),  # R-hat exactly at the limit: out
+            m4_row(rhat=1.0, ess=399, stratum="c"),  # ESS one short: out
+        ],
+    )
+    block = build_payload(*dirs)["m4_bkmr"]
+    assert [r["stratum"] for r in block["estimates_reportable"]] == ["a"]
+    assert f"{RHAT_LIMIT}" in block["rule"] and f"{ESS_LIMIT}" in block["rule"]
+
+
+def test_an_old_result_file_is_not_assumed_to_have_converged(dirs: tuple[Path, Path]) -> None:
+    """The single-chain run had no diagnostics. Treating that as a pass is the mistake this
+    whole change exists to correct, so absence of evidence is reported as absence."""
+    results, _ = dirs
+    legacy = {k: v for k, v in M4_BASE.items() if k not in {"chains", "burn_in"}}
+    write_m4(results, [legacy])
+    block = build_payload(*dirs)["m4_bkmr"]
+    assert block["reportable"] == 0
+    assert "predates" in block["diagnostics"]
+    assert "estimates_reportable" not in block
+
+
+def test_the_superseded_diagnostic_is_kept_so_the_two_can_be_compared(
+    dirs: tuple[Path, Path],
+) -> None:
+    results, _ = dirs
+    write_m4(results, [m4_row(rhat=1.40, ess=200, converge_gap_sd=0.02)])
+    block = build_payload(*dirs)["m4_bkmr"]
+    assert block["superseded_worst_half_gap_sd"] == pytest.approx(0.02)
+    assert block["worst_rhat"] == pytest.approx(1.40)
+
+
+def test_the_convergence_rule_is_the_same_number_in_r_and_in_python() -> None:
+    """The limits live in r/common.R (which applies them) and in this script (which reports
+    them). Two copies of a rule drift, and a reported rule that is not the applied rule is
+    worse than no rule, so they are checked against each other."""
+    common = (ROOT / "r" / "common.R").read_text()
+    r_limits = dict(re.findall(r"^(RHAT_LIMIT|ESS_LIMIT) <- ([0-9.]+)$", common, re.MULTILINE))
+    assert r_limits == {"RHAT_LIMIT": str(RHAT_LIMIT), "ESS_LIMIT": str(ESS_LIMIT)}
+
+
+def test_a_missing_convergence_flag_is_not_read_as_converged(dirs: tuple[Path, Path]) -> None:
+    """One missing value turns the column to object dtype, where a naive bool cast maps both
+    "FALSE" and NaN to True. A gate that fails open is worse than no gate."""
+    results, _ = dirs
+    rows = [
+        m4_row(rhat=1.01, ess=1500, stratum="fine"),
+        m4_row(rhat=1.90, ess=20, stratum="broken"),
+        m4_row(rhat=1.01, ess=1500, stratum="unknown"),
+    ]
+    rows[2]["converged"] = None  # a model whose diagnostics could not be computed
+    write_m4(results, rows)
+    block = build_payload(*dirs)["m4_bkmr"]
+    assert [r["stratum"] for r in block["estimates_reportable"]] == ["fine"]
+    assert block["did_not_converge"] == 2
+
+
+def test_the_flag_survives_being_written_as_text(dirs: tuple[Path, Path]) -> None:
+    results, _ = dirs
+    rows = [m4_row(rhat=1.01, ess=1500, stratum="yes"), m4_row(rhat=1.9, ess=10, stratum="no")]
+    rows[0]["converged"] = "TRUE"
+    rows[1]["converged"] = "FALSE"
+    write_m4(results, rows)
+    block = build_payload(*dirs)["m4_bkmr"]
+    assert [r["stratum"] for r in block["estimates_reportable"]] == ["yes"]

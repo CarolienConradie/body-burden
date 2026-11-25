@@ -71,6 +71,7 @@ files = [
   "scripts/compare_methods.py",
   "scripts/export_explorer_data.py",
   "scripts/reproducibility.py",
+  "scripts/bkmr_benchmark.py",
 ]
 
 [tool.pytest.ini_options]

@@ -136,17 +136,21 @@ make this exact but serves them through an interactive viewer with no stable dat
   sensitivity S11 shows a leaner covariate set barely moves the estimates.
 - **M2 and M3 cannot use the full survey design** — sampling weights only, so their intervals
   ignore clustering. **M4 cannot use weights at all.** Design-based inference lives in M1.
-- **M2 and M4 were cut for compute** (deviations 9 and 10): WQS to 10 repeated holdouts, BKMR to a
-  50-knot predictive process and 10,000 iterations. Both cuts push toward finding nothing, so
-  their nulls are the weakest evidence here.
-- **Three BKMR chains did not settle.** The diagnostic is the gap between the first and second
-  halves of the post-burn-in chain, in posterior SDs; above 0.5 the estimate depends on which half
-  you read. Urinary mixture vs estradiol in men: **1.70 SD**. Serum PFAS vs estradiol in
-  premenopausal women: 0.81 SD, and this is one of BKMR's two intervals that exclude zero.
-  Urinary mixture vs testosterone in postmenopausal women: 0.71 SD. In a fourth model (urinary,
-  testosterone, men) every chemical has PIP above 0.5, so its variable selection is not
-  selecting. BKMR also has no multiplicity correction. 10,000 iterations was not enough for these
-  models, which deviation 10 predicted.
+- **M2 was cut for compute** (deviation 9): WQS to 10 repeated holdouts. The cut pushes toward
+  finding nothing, so its null is weak evidence. M4's cut (deviation 10) has since been partly
+  undone: the 50-knot predictive process stays, but the iterations are back at the pre-registered
+  20,000 with 10,000 burn-in and four chains, because the 21-hours-per-model cost that justified
+  halving them was measured before the predictive process was adopted and the real figure is
+  0.30 h.
+- **Most BKMR models do not converge: 5 of 18 are reportable.** The rule is split R̂ < 1.05 and an
+  effective sample size of at least 400 on every monitored parameter across four chains. The
+  worst is urinary mixture vs testosterone in men at **R̂ 1.621**; the lowest effective sample
+  size is **53** (serum PFAS vs estradiol in premenopausal women), which is also the only model in
+  the grid whose interval excludes zero and is the reason it cannot be reported. **Every one of
+  the five reportable intervals contains zero.** This replaced a single chain judged by comparing
+  its halves, and it withdrew both intervals M4 previously reported. BKMR also takes no survey
+  weights and no multiplicity correction. Full table and diagnostics:
+  [convergence appendix](convergence.md).
 - **Estradiol is below the detection limit for 23% of postmenopausal women** (C16), which makes
   ln-scale estimates in that stratum fragile; sensitivity S2 re-fits with multiple imputation.
 - **The multiplicity correction is weaker than its name.** Benjamini–Hochberg is applied within

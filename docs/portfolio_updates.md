@@ -64,3 +64,45 @@ Checked: `tsc --noEmit` clean, `npm run build` succeeds, and every new value ren
 - The portfolio's `hard` field, "Matching messy ingredient names to the right chemical." Sizing a
   null is arguably the harder thing now, but that is a claim about the project's character rather
   than a factual correction, so it is the owner's call.
+
+---
+
+## A second round, after the BKMR convergence work (2026-11-25)
+
+The facts above were applied and committed. The convergence work that followed changed some of
+them again. **Applied to both repositories' working trees on 2026-11-25, not yet committed.**
+
+The test counts here were re-measured on the day, not carried over from the plan above: the
+convergence work kept adding tests while that plan was being written, so every figure in it was
+stale by the time it was applied. The CI pass/skip split was measured by running the suite against
+a copy of the tree with `data/` absent, which is the condition CI runs in — **174 pass, 19 skip
+of 193** — rather than inferred from the number of skip guards.
+
+| Repository | Field | Was | Now |
+|---|---|---|---|
+| developer-portfolio | `stack` → Quality | 175 pytest tests; "R helper and known-answer checks" | **193** pytest tests; **75** R helper checks; the fixture item carries its **36** checks |
+| developer-portfolio | `impact` | — | added: convergence diagnostics failed 13 of 18 mixture models and withdrew two published intervals |
+| developer-portfolio | `caseStudy` | — | added "The diagnostics took results back", before the explorer section |
+| developer-portfolio | `caseStudy` → What's next | led with BKMR convergence | leads with the negative-control outcome, then monitoring the exposure-response surface directly |
+| project-directory | `testing` | 175 tests, 158 pass and 17 skip | **193 tests, 174 pass and 19 skip** |
+| project-directory | `testing` | R — 44 helper checks, fixture 25 | **75** helper checks, fixture **36** |
+| project-directory | `testing` | 17 artefacts hashed | **19** (the BKMR diagnostics file and the cost benchmark) |
+| project-directory | `typeChecking` | the four scripts | the **five** scripts (`bkmr_benchmark.py` writes a published number) |
+| project-directory | `ci` → r-checks | runs the 44 helper checks | runs the **75** helper checks |
+| project-directory | `highlights` | — | added the split R̂ / ESS result and the withdrawal |
+
+Both repositories build, lint and test clean after the change (portfolio: 30 vitest tests;
+directory: `tsc -b && vite build` plus its live-build check). Each already carried an unrelated
+uncommitted change to its property-cortex entry, which was left alone — so a commit here should
+stage only the body-burden file or hunks.
+
+**One claim to retire rather than update — which turned out not to exist.** Any text presenting
+BKMR as supporting a direction in the premenopausal PFAS–estradiol cell would now be wrong, since
+that model fails its diagnostics. Both entries were searched for it: neither claims three mixture
+methods agree anywhere, so there was nothing to retire.
+
+**One claim worth adding, because it is the most interesting thing here.** The convergence work
+*removed* results. It withdrew both intervals the project had published from its mixture model,
+including the only one in the grid that excluded zero, whose worst parameter was down to 53
+effective draws of the 40,000 retained. An entry that lists only things found is less honest
+than one that mentions something unfound on purpose.

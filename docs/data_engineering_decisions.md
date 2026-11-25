@@ -124,7 +124,15 @@ Benchmarks were taken *after* pre-registration, which was the mistake:
 | Model | Pre-registered | Measured | Now |
 |---|---|---|---|
 | WQS | 100 bootstraps × 100 holdouts | ~43 h for 36 fits, ~2 h per fit | 100 × 10, checkpointed per fit |
-| BKMR | 20,000 iterations, full rank | **21 h per model**, 378 h for 18 | 50-knot Gaussian predictive process, 10,000 iterations |
+| BKMR | 20,000 iterations, full rank | **21 h per model** full rank; **0.30 h** with the predictive process, re-measured | 50-knot Gaussian predictive process, 20,000 iterations, 4 chains |
+
+The BKMR row carries its own lesson: the 21-hour figure was measured on the **full-rank** model,
+and the same deviation that cited it also adopted the 50-knot predictive process. Nobody
+re-measured afterwards, so a 70-fold cost reduction went unnoticed and the iteration count stayed
+halved for no reason. Re-measured, the slowest model costs 0.30 h at 20,000 iterations, the
+pre-registered length is restored, and the four chains it now affords showed that 13 of the 18
+models never converged ([convergence appendix](convergence.md)). **Re-measure a cost after you
+change the thing it was measured on.**
 
 Both cuts are logged with the measurement that forced them (deviations 9 and 10), and both weaken
 those models toward finding nothing — the direction that flatters this project's null result,

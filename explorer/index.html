@@ -654,9 +654,15 @@ async function showDiscover() {
       + `${num(regStat.with_annex)} appear in the EU cosmetic annexes: ${num(regStat.prohibited)} `
       + `prohibited outright, ${num(regStat.restricted)} allowed only within stated limits, and `
       + `${num(regStat.permitted_with_limits)} permitted as colorants, preservatives or UV filters `
-      + `with maximum concentrations. ${num(regStat.california)} have been reported to `
-      + "California's Safe Cosmetics Program, which covers chemicals an authoritative body has "
-      + "linked to cancer or reproductive harm. A regulation is about a use and a dose; an assay "
+      + "with maximum concentrations. "
+      // The public build leaves the California counts out (DATA_LICENSE.md), and "0 have been
+      // reported" would read as a finding, so the sentence goes when the column is empty.
+      + (Number(regStat.california) > 0
+        ? `${num(regStat.california)} have been reported to California's Safe Cosmetics `
+          + "Program, which covers chemicals an authoritative body has linked to cancer or "
+          + "reproductive harm. "
+        : "")
+      + "A regulation is about a use and a dose; an assay "
       + "hit is about a concentration in a dish. They answer different questions, and neither is "
       + "a verdict on a product.",
       el("div", { class: "cards" }, ...regulated.map((r) => card(r,

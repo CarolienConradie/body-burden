@@ -169,10 +169,13 @@ website ships with). Verified before any pipeline code was written —
 | PubChem | Public domain | Synonyms, registry IDs, molar masses |
 | CDC NHANES 2011–16 | Public domain | Biomonitoring, hormones, covariates, survey design |
 
-**The explorer is not deployed anywhere.** The repository is private, and GitHub Pages needs a
-public repo on the free plan. It runs from a clone — `make explorer-data` to build its
-parquet, then `make explorer` to serve it on port 8765 with a local development server (not for
-hosting). The marts it reads can be published as GitHub Release assets by `publish.yml`, which
+**The explorer is live at [body-burden-explorer.vercel.app](https://body-burden-explorer.vercel.app).**
+It is static — the page queries its parquet in the browser with DuckDB-WASM — so `make
+explorer-site` builds the hosted copy into `build/explorer-site/` and
+`vercel deploy build/explorer-site --prod --name body-burden-explorer` publishes it. That copy is
+exported with `--public`, which leaves out the California CSCP counts (see
+[DATA_LICENSE.md](DATA_LICENSE.md)). From a clone, `make explorer-data` then `make explorer`
+serves the full local copy on port 8765. The marts it reads can be published as GitHub Release assets by `publish.yml`, which
 has not been run yet.
 
 **Known gap:** the EPA CTX API needs a key requested by email, so this project has no curve-fit

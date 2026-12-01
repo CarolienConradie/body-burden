@@ -5,11 +5,18 @@ product. Output goes to explorer/data/, which is git-ignored; publish.yml can at
 GitHub Release.
 
     BODY_BURDEN_DATA=$PWD/data .venv/bin/python scripts/export_explorer_data.py
+
+`--public` builds the copy that is hosted for anyone to open (`make explorer-site`). It leaves
+out what DATA_LICENSE.md does not clear for publication: the California Safe Cosmetics Program
+counts, whose portal states no licence. Their columns stay, empty, so the page's queries still
+run, and a chemical known only from those reports is dropped rather than shipped as a blank row.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
+from dataclasses import dataclass
 from pathlib import Path
 
 import duckdb
@@ -82,6 +89,42 @@ EXPORTS = {
             where dtxsid in (select distinct dtxsid from marts.mart_product_endocrine_profile)
                or measured_in_nhanes)""",
 }
+
+
+@dataclass(frozen=True)
+class Withheld:
+    """Columns one export leaves empty in the public build, and why."""
+
+    columns: dict[str, str]  # column -> its SQL type, so the emptied column keeps its type
+    reason: str
+    keep_if: str  # what a row must still have once those columns are empty, or it says nothing
+
+
+# The manifest carries this, so a reader of the data can see what is missing rather than assume
+# it was never collected.
+WITHHELD = {
+    "regulation": Withheld(
+        columns={
+            "cscp_products": "bigint",
+            "cscp_companies": "bigint",
+            "cscp_chemical_name": "varchar",
+        },
+        reason=(
+            "California Safe Cosmetics Program report counts: the CHHS portal states no licence, "
+            "so they are kept for local use only (DATA_LICENSE.md)."
+        ),
+        keep_if="eu_annex is not null",
+    ),
+}
+
+
+def public_query(name: str, sql: str) -> str:
+    """The export's query with the withheld columns emptied and their only-rows dropped."""
+    held = WITHHELD.get(name)
+    if held is None:
+        return sql
+    nulls = ", ".join(f"null::{kind} as {col}" for col, kind in held.columns.items())
+    return f"select * replace ({nulls}) from ({sql}) where {held.keep_if}"
 
 
 def human_findings(
@@ -164,17 +207,28 @@ def human_findings(
     }
 
 
-def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--public", action="store_true", help="leave out what is not cleared")
+    parser.add_argument("--out", type=Path, default=OUT, help="where to write (explorer/data/)")
+    args = parser.parse_args(argv)
+    out: Path = args.out
+    out.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(str(ROOT / "data" / "warehouse.duckdb"), read_only=True)
-    manifest = {}
+    manifest: dict[str, object] = {}
     for name, sql in EXPORTS.items():
-        path = OUT / f"{name}.parquet"
-        con.execute(f"copy ({sql}) to '{path}' (format parquet, compression zstd)")
+        path = out / f"{name}.parquet"
+        query = public_query(name, sql) if args.public else sql
+        con.execute(f"copy ({query}) to '{path}' (format parquet, compression zstd)")
         rows = con.execute(f"select count(*) from '{path}'").fetchone()[0]  # type: ignore[index]
         manifest[name] = {"rows": rows, "bytes": path.stat().st_size}
-    (OUT / "findings.json").write_text(json.dumps(human_findings(), indent=2) + "\n")
-    (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    if args.public:
+        manifest["withheld"] = {
+            name: {"columns": list(held.columns), "reason": held.reason}
+            for name, held in WITHHELD.items()
+        }
+    (out / "findings.json").write_text(json.dumps(human_findings(), indent=2) + "\n")
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(json.dumps(manifest, indent=2))
 
 

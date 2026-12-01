@@ -13,7 +13,7 @@ $(DAGSTER_HOME):
 	mkdir -p $@
 
 .PHONY: setup embedding lock dbt-manifest lint typecheck test check ingest ingest-nhanes ingest-static ingest-snapshots dbt evidence all docs clean \
-	resolution marts explorer-data parser-check gold-verify resolve-dev freeze-matcher resolve-test \
+	resolution marts explorer-data explorer-site parser-check gold-verify resolve-dev freeze-matcher resolve-test \
 	r-test validate
 
 setup:
@@ -142,6 +142,15 @@ contraception:      ## exploratory: what a contraceptive does to hormones, as a 
 
 explorer: explorer-data  ## build the explorer's data and serve it on :8765
 	$(PY) explorer/serve.py
+
+# The copy hosted for anyone to open: the page plus data exported with --public, which leaves
+# out what DATA_LICENSE.md does not clear (the California counts). explorer/data/ is untouched.
+# Deploy: vercel deploy build/explorer-site --prod --name body-burden-explorer
+explorer-site:  ## build the public explorer into build/explorer-site/
+	rm -rf build/explorer-site
+	mkdir -p build/explorer-site
+	cp explorer/index.html explorer/questions.json build/explorer-site/
+	$(PY) scripts/export_explorer_data.py --public --out build/explorer-site/data > /dev/null
 
 # One command from raw data to every artefact except the two multi-hour mixture models,
 # which have their own target (analysis-slow) because they take hours, not minutes.

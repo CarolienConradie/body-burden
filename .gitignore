@@ -16,3 +16,4 @@ logs/
 # Debug runs against unreviewed drafts; never results.
 docs/evidence/*provisional*
 explorer/data/
+build/

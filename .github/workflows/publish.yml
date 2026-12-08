@@ -1,5 +1,6 @@
 # Publish the marts and the explorer. Run by hand (Actions -> publish -> Run workflow).
 # - Marts (parquet) are attached to a GitHub Release: works for private and public repos.
+# - Both are built with --public (make explorer-site), the copy hosted on Vercel too.
 # - The explorer goes to GitHub Pages only when the repo is public (Pages on private repos
 #   needs a paid plan, and this project stays on free tiers).
 name: publish
@@ -38,10 +39,27 @@ jobs:
           .venv/bin/uv pip install -e . --no-deps --python .venv/bin/python
       - run: make embedding
       - run: make all
+      # The public export, as on the hosted explorer: it leaves out what DATA_LICENSE.md does
+      # not clear for publication (the California counts). explorer/data/ keeps them for local
+      # use and is never published.
+      - run: make explorer-site
+      - name: Check nothing withheld is published
+        run: |
+          .venv/bin/python - <<'PY'
+          import json, duckdb
+          d = "build/explorer-site/data/"
+          withheld = json.load(open(d + "manifest.json")).get("withheld", {})
+          cols = withheld.get("regulation", {}).get("columns", [])
+          assert cols, "manifest.json lists nothing withheld: not a --public export"
+          sums = ", ".join(f"count({c})" for c in cols)
+          filled = duckdb.sql(f"select {sums} from '{d}regulation.parquet'").fetchone()
+          assert not any(filled), f"withheld columns carry values: {dict(zip(cols, filled))}"
+          print("withheld and empty:", ", ".join(cols))
+          PY
       - name: Package marts
         run: |
           mkdir -p release
-          cp explorer/data/*.parquet explorer/data/manifest.json release/
+          cp build/explorer-site/data/*.parquet build/explorer-site/data/manifest.json release/
           cp docs/evidence/phase4.json docs/evidence/resolution_test.json release/
           # The terms the data carries travel with it (ODbL requires the notice).
           cp DATA_LICENSE.md LICENSE release/
@@ -55,10 +73,10 @@ jobs:
             --title "Data $TAG" \
             --notes "Marts built from public raw data by commit ${{ github.sha }}. Hazard evidence, not risk; research and education, not medical advice.
 
-          Licences: products.parquet and ingredients.parquet are derived from Open Beauty Facts and Open Products Facts and are made available under the Open Database License (ODbL 1.0); their contents are under DbCL 1.0. CosIng data: (c) European Union, CC BY 4.0. ToxCast invitrodb v4.3: CC0. PubChem and NHANES: US Government works. California Safe Cosmetics Program data: no licence stated, attributed to the California Department of Public Health. Full terms per file: DATA_LICENSE.md. Code: MIT (LICENSE)."
+          Licences: products.parquet and ingredients.parquet are derived from Open Beauty Facts and Open Products Facts and are made available under the Open Database License (ODbL 1.0); their contents are under DbCL 1.0. CosIng data: (c) European Union, CC BY 4.0. ToxCast invitrodb v4.3: CC0. PubChem and NHANES: US Government works. California Safe Cosmetics Program counts are withheld (no licence stated); manifest.json lists what was left out. Full terms per file: DATA_LICENSE.md. Code: MIT (LICENSE)."
       - uses: actions/upload-pages-artifact@v5
         if: ${{ !github.event.repository.private }}
-        with: {path: explorer}
+        with: {path: build/explorer-site}
 
   deploy-pages:
     if: ${{ !github.event.repository.private }}

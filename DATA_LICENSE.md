@@ -38,4 +38,4 @@ report counts for local use only.
   `cscp_companies` and `cscp_chemical_name` columns of `regulation.parquet` are empty, a chemical
   known only from CSCP reports is dropped, and `manifest.json` lists what was withheld and why.
 - `make explorer-data` (local use) still carries them.
-- `publish.yml` has not been run. A release built from it should use the same `--public` export.
+- `publish.yml` has not been run. It builds the release and Pages from the same `--public` export, and stops if a withheld column carries any value.

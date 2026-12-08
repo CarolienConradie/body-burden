@@ -30,6 +30,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "evidence" / "source_verification.json"
+LOCAL_OUT = ROOT / "data" / "results" / "source_verification_local.json"
 UA = {"User-Agent": "body-burden-verify/0.1 (research; open-source)"}
 TIMEOUT = 120
 
@@ -432,9 +433,14 @@ def main() -> None:
             results[name] = check()
         except Exception as e:  # record the failure and keep going: a failure is a finding
             results[name] = {"error": f"{type(e).__name__}: {e}"}
+    # California (CSCP) figures stay local: its portal states no licence, so DATA_LICENSE.md
+    # keeps them out of everything published, this repository's evidence files included.
+    local = {"run_at_utc": results["run_at_utc"], "cscp": results.pop("cscp")}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(results, indent=2, default=str))
-    print(f"wrote {OUT.relative_to(ROOT)}")
+    LOCAL_OUT.parent.mkdir(parents=True, exist_ok=True)
+    LOCAL_OUT.write_text(json.dumps(local, indent=2, default=str))
+    print(f"wrote {OUT.relative_to(ROOT)} and {LOCAL_OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

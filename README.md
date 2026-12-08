@@ -77,8 +77,9 @@ the page cannot drift from the analysis. A hazard browser without that panel is 
 
 **And it answers "how harmful is it" the only honest way: by citing whoever already decided.**
 Each chemical page shows its EU cosmetic-annex status — prohibited, restricted with a maximum
-concentration, or permitted as a colorant, preservative or UV filter — plus how many products
-have been reported to California's Safe Cosmetics Program as containing it. Those are other
+concentration, or permitted as a colorant, preservative or UV filter — plus, in local builds,
+how many products have been reported to California's Safe Cosmetics Program as containing it
+(the hosted explorer leaves that count out; see [`DATA_LICENSE.md`](DATA_LICENSE.md)). Those are other
 bodies' determinations with links, not a score this project invented, and the page says plainly
 that a regulation is about a use and a dose while an assay hit is about a concentration in a
 dish.

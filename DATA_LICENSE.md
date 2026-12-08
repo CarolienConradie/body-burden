@@ -38,4 +38,8 @@ report counts for local use only.
   `cscp_companies` and `cscp_chemical_name` columns of `regulation.parquet` are empty, a chemical
   known only from CSCP reports is dropped, and `manifest.json` lists what was withheld and why.
 - `make explorer-data` (local use) still carries them.
+- The evidence files in `docs/evidence/` and the reports quoting them carry no CSCP figures
+  either. `verify_sources.py` and `phase2_quality_report.py` write theirs to
+  `data/results/*_local.json`, which is git-ignored. On 8 December 2026 they were also taken out
+  of this repository's history.
 - `publish.yml` has not been run. It builds the release and Pages from the same `--public` export, and stops if a withheld column carries any value.

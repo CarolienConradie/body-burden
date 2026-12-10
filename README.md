@@ -144,8 +144,9 @@ the page cannot drift from the analysis. A hazard browser without that panel is 
 
 **And it answers "how harmful is it" the only honest way: by citing whoever already decided.**
 Each chemical page shows its EU cosmetic-annex status — prohibited, restricted with a maximum
-concentration, or permitted as a colorant, preservative or UV filter — plus how many products
-have been reported to California's Safe Cosmetics Program as containing it. Those are other
+concentration, or permitted as a colorant, preservative or UV filter — plus, in local builds,
+how many products have been reported to California's Safe Cosmetics Program as containing it
+(the hosted explorer leaves that count out; see [`DATA_LICENSE.md`](DATA_LICENSE.md)). Those are other
 bodies' determinations with links, not a score this project invented, and the page says plainly
 that a regulation is about a use and a dose while an assay hit is about a concentration in a
 dish.
@@ -181,7 +182,7 @@ overview that leads with what the evidence can and cannot support.
 | Survey statistics | [`r/`](r/) — `survey` design-based models, WQS, quantile g-computation, BKMR, 11 sensitivity analyses, and a minimum-detectable-effect analysis that says what each null rules out |
 | Pre-registration and research integrity | [analysis plan](docs/analysis_plan.md) (SHA-256 locked, enforced by hook and CI) and its [deviations log](docs/analysis_plan_deviations.md) — 10 deviations, 19 clarifications, each dated with its cost |
 | Reproducibility | `make all` from raw downloads; `make verify` re-runs the fast models and fails if a published number moved; a [receipt](docs/evidence/reproducibility.json) hashing all 21 artefacts, the slow ones included; `requirements.lock` + `r/renv.lock`; raw data never committed |
-| Engineering quality | ruff; mypy `--strict` on `src/` and the scripts that write published numbers; 203 pytest tests (184 run in CI; 19 need the built data), including data invariants and checks on the published evidence; R helper checks, known-answer checks, and every model script run against a synthetic fixture in CI; pre-commit; GitHub Actions |
+| Engineering quality | ruff; mypy `--strict` on `src/` and the scripts that write published numbers; 205 pytest tests (186 run in CI; 19 need the built data), including data invariants and checks on the published evidence; R helper checks, known-answer checks, and every model script run against a synthetic fixture in CI; pre-commit; GitHub Actions |
 | Knowing what the data cannot say | [`docs/ethics.md`](docs/ethics.md), [`docs/model_card.md`](docs/model_card.md) |
 
 ## Quick start
@@ -237,10 +238,13 @@ website ships with). Verified before any pipeline code was written —
 | PubChem | Public domain | Synonyms, registry IDs, molar masses |
 | CDC NHANES 2011–16 | Public domain | Biomonitoring, hormones, covariates, survey design |
 
-**The explorer is not deployed anywhere.** The repository is private, and GitHub Pages needs a
-public repo on the free plan. It runs from a clone — `make explorer-data` to build its
-parquet, then `make explorer` to serve it on port 8765 with a local development server (not for
-hosting). The marts it reads can be published as GitHub Release assets by `publish.yml`, which
+**The explorer is live at [body-burden-explorer.vercel.app](https://body-burden-explorer.vercel.app).**
+It is static — the page queries its parquet in the browser with DuckDB-WASM — so `make
+explorer-site` builds the hosted copy into `build/explorer-site/` and
+`vercel deploy build/explorer-site --prod --name body-burden-explorer` publishes it. That copy is
+exported with `--public`, which leaves out the California CSCP counts (see
+[DATA_LICENSE.md](DATA_LICENSE.md)). From a clone, `make explorer-data` then `make explorer`
+serves the full local copy on port 8765. The marts it reads can be published as GitHub Release assets by `publish.yml`, which
 has not been run yet.
 
 **Known gap:** the EPA CTX API needs a key requested by email, so this project has no curve-fit

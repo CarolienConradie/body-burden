@@ -17,6 +17,10 @@ import duckdb
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "evidence" / "phase2_quality.json"
+# California (CSCP) figures stay local: its portal states no licence, so DATA_LICENSE.md keeps
+# them out of everything published, this repository's evidence files included.
+LOCAL_OUT = ROOT / "data" / "results" / "phase2_quality_local.json"
+LOCAL_ONLY = ("cscp", "cscp_invalid_cas_examples")
 
 QUERIES: dict[str, str] = {
     "products": """
@@ -84,7 +88,11 @@ def main() -> None:
         cur = con.execute(sql)
         cols = [d[0] for d in cur.description]
         report[name] = [dict(zip(cols, row, strict=True)) for row in cur.fetchall()]
+    local = {"run_at_utc": report["run_at_utc"]}
+    local.update({k: report.pop(k) for k in LOCAL_ONLY})
     OUT.write_text(json.dumps(report, indent=2, default=str))
+    LOCAL_OUT.parent.mkdir(parents=True, exist_ok=True)
+    LOCAL_OUT.write_text(json.dumps(local, indent=2, default=str))
     print(json.dumps(report, indent=2, default=str))
 
 

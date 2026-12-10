@@ -11,7 +11,7 @@ from typing import Any
 
 import pandas as pd
 import pytest
-from scripts.export_explorer_data import human_findings
+from scripts.export_explorer_data import WITHHELD, human_findings, public_query
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs" / "evidence"
@@ -146,3 +146,25 @@ def test_the_panel_drops_the_bound_rather_than_inventing_one(tmp_path: Path) -> 
     assert "mde_best_pct" not in found
     assert "mde_powered" not in found
     assert found["estimates"] == phase5["m1_single_chemical"]["primary_estimates"]
+
+
+def test_public_query_empties_withheld_columns_and_drops_rows_left_with_nothing() -> None:
+    import duckdb
+
+    con = duckdb.connect()
+    con.execute(
+        """create table regulation as select * from (values
+            ('DTX1', 'II', 12::bigint, 3::bigint, 'one'),
+            ('DTX2', null, 40::bigint, 9::bigint, 'only in California'),
+            ('DTX3', 'V', null::bigint, null::bigint, null::varchar)
+        ) t(dtxsid, eu_annex, cscp_products, cscp_companies, cscp_chemical_name)"""
+    )
+    rows = con.execute(public_query("regulation", "select * from regulation")).fetchall()
+    # DTX2 was known only from the withheld reports, so it goes; the others keep their EU status.
+    assert rows == [("DTX1", "II", None, None, None), ("DTX3", "V", None, None, None)]
+    columns = [d[0] for d in con.description]
+    assert set(WITHHELD["regulation"].columns) <= set(columns)
+
+
+def test_public_query_leaves_other_exports_alone() -> None:
+    assert public_query("products", "select 1") == "select 1"

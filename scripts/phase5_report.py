@@ -25,6 +25,8 @@ PRIMARY = ["ln_TT", "ln_E2", "ln_SHBG"]
 # The rule, in the same words as r/common.R. If these drift apart, the tests say so.
 RHAT_LIMIT = 1.05
 ESS_LIMIT = 400
+# The permutation scheme the reports quote; permute.R also runs a cruder exposure-only one.
+CALIBRATION_SCHEME = "freedman-lane"
 M4_COLUMNS = [
     "mixture",
     "outcome",
@@ -153,6 +155,47 @@ def mde_block(mde: pd.DataFrame) -> dict[str, Any]:
     }
 
 
+def calibration_block(perms: pd.DataFrame, summary: pd.DataFrame | None) -> dict[str, Any]:
+    """What chance alone produces in this grid, read from the permutation runs (r/permute.R).
+
+    Each permutation refits the whole primary grid with the link between exposure and outcome
+    broken (Freedman-Lane), so every hit inside it is a false one. The reports quote the median
+    count of nominal hits and the share of permutations with any survivor; both used to exist
+    only in what permute.R printed, which no check could see.
+    """
+    nominal = perms.groupby("permutation")["p_value"].apply(lambda p: int((p < 0.05).sum()))
+    survivors = perms.groupby("permutation")["q_value"].apply(lambda q: int((q < 0.05).sum()))
+    # BH runs within each (outcome, stratum) family, so that is the unit a survivor belongs to.
+    families = perms.groupby(["permutation", "outcome", "stratum"])["q_value"].apply(
+        lambda q: bool((q < 0.05).any())
+    )
+    out: dict[str, Any] = {
+        "scheme": CALIBRATION_SCHEME,
+        "note": (
+            "The primary grid refitted under a permutation null, in which every nominal hit and"
+            " every survivor is false by construction. 'share_with_a_survivor' is how often"
+            " this design reports at least one association surviving correction when nothing"
+            " is going on."
+        ),
+        "permutations": int(nominal.size),
+        "estimates_per_permutation": round(len(perms) / nominal.size),
+        "families_per_permutation": round(len(families) / nominal.size),
+        "nominal_median": float(nominal.median()),
+        "nominal_90_low": round(float(nominal.quantile(0.05)), 2),
+        "nominal_90_high": round(float(nominal.quantile(0.95)), 2),
+        "permutations_with_a_survivor": int((survivors > 0).sum()),
+        "share_with_a_survivor": round(float((survivors > 0).mean()), 4),
+        "family_survivor_rate": round(float(families.mean()), 4),
+    }
+    if summary is not None:
+        overall = summary[(summary["group"] == "all") & (summary["scheme"] == CALIBRATION_SCHEME)]
+        if len(overall) == 1:
+            row = overall.iloc[0]
+            out["hit_rate_05"] = round(float(row["hit_rate_05"]), 4)
+            out["inflation"] = round(float(row["inflation"]), 4)
+    return out
+
+
 def m4_block(m4: pd.DataFrame) -> dict[str, Any]:
     """BKMR, split by whether the sampler actually converged.
 
@@ -273,6 +316,10 @@ def build_payload(results: Path = RESULTS, evidence: Path = EVIDENCE) -> dict[st
             "detail": controls["checks"],
         }
 
+    perms = read(results, f"permutation_{CALIBRATION_SCHEME}.csv")
+    if perms is not None:
+        payload["calibration"] = calibration_block(perms, read(results, "permutation_summary.csv"))
+
     sensitivity = read(results, "sensitivity_summary.csv")
     if sensitivity is not None:
         payload["sensitivity"] = records(
@@ -391,6 +438,7 @@ def build_payload(results: Path = RESULTS, evidence: Path = EVIDENCE) -> dict[st
             ("M4 (BKMR)", "m4_bkmr"),
             ("minimum detectable effect", "minimum_detectable_effect"),
             ("positive and negative controls", "controls"),
+            ("permutation calibration", "calibration"),
         )
         if key not in payload
     ]

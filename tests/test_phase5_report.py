@@ -136,6 +136,7 @@ def test_missing_slow_models_are_named_not_hidden(dirs: tuple[Path, Path]) -> No
         "M4 (BKMR)",
         "minimum detectable effect",
         "positive and negative controls",
+        "permutation calibration",
     ]
 
 
@@ -543,3 +544,72 @@ def test_the_flag_survives_being_written_as_text(dirs: tuple[Path, Path]) -> Non
     write_m4(results, rows)
     block = build_payload(*dirs)["m4_bkmr"]
     assert [r["stratum"] for r in block["estimates_reportable"]] == ["yes"]
+
+
+# --- calibration: what chance alone produces, read from the permutation runs -------------------
+
+
+def write_permutations(results: Path) -> None:
+    """Four permutations of a two-family grid, two estimates per family, with known answers."""
+    rows = []
+    grid = [
+        # permutation 1: two nominal hits, one survivor, in the ln_TT family only
+        (1, [0.01, 0.5, 0.03, 0.6], [0.02, 0.9, 0.2, 0.9]),
+        # permutation 2: p exactly 0.05 is not a hit, and nothing survives
+        (2, [0.05, 0.5, 0.5, 0.5], [0.2, 0.9, 0.9, 0.9]),
+        # permutation 3: two nominal hits, neither survives correction
+        (3, [0.04, 0.04, 0.5, 0.5], [0.08, 0.08, 0.9, 0.9]),
+        # permutation 4: a survivor in both families
+        (4, [0.001, 0.5, 0.002, 0.5], [0.002, 0.9, 0.004, 0.9]),
+    ]
+    for permutation, ps, qs in grid:
+        for i, (p, q) in enumerate(zip(ps, qs, strict=True)):
+            outcome = "ln_TT" if i < 2 else "ln_E2"
+            rows.append(
+                {
+                    "permutation": permutation,
+                    "outcome": outcome,
+                    "stratum": "men",
+                    "analyte": f"X{i}",
+                    "p_value": p,
+                    "q_value": q,
+                }
+            )
+    pd.DataFrame(rows).to_csv(results / "permutation_freedman-lane.csv", index=False)
+    pd.DataFrame(
+        [
+            {"group": "all", "scheme": "exposure", "hit_rate_05": 0.10, "inflation": 2.0},
+            {"group": "all", "scheme": "freedman-lane", "hit_rate_05": 0.06, "inflation": 1.2},
+            {"group": "urine", "scheme": "freedman-lane", "hit_rate_05": 0.07, "inflation": 1.4},
+        ]
+    ).to_csv(results / "permutation_summary.csv", index=False)
+
+
+def test_calibration_counts_hits_and_survivors_per_permutation(dirs: tuple[Path, Path]) -> None:
+    write_permutations(dirs[0])
+    block = build_payload(*dirs)["calibration"]
+    assert (block["permutations"], block["estimates_per_permutation"]) == (4, 4)
+    assert block["families_per_permutation"] == 2
+    # nominal hits per permutation are 2, 0, 2, 2: p = 0.05 exactly does not count
+    assert block["nominal_median"] == 2.0
+    assert (block["nominal_90_low"], block["nominal_90_high"]) == (0.3, 2.0)
+    assert block["permutations_with_a_survivor"] == 2
+    assert block["share_with_a_survivor"] == 0.5
+    # 8 families in all; a survivor in three of them
+    assert block["family_survivor_rate"] == 0.375
+
+
+def test_calibration_takes_the_scheme_the_reports_quote(dirs: tuple[Path, Path]) -> None:
+    """permute.R also runs a cruder exposure-only scheme; its inflation must not be quoted."""
+    write_permutations(dirs[0])
+    block = build_payload(*dirs)["calibration"]
+    assert block["scheme"] == "freedman-lane"
+    assert (block["hit_rate_05"], block["inflation"]) == (0.06, 1.2)
+
+
+def test_calibration_is_named_as_incomplete_until_it_has_been_run(
+    dirs: tuple[Path, Path],
+) -> None:
+    payload = build_payload(*dirs)
+    assert "calibration" not in payload
+    assert "permutation calibration" in payload["incomplete"]

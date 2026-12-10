@@ -194,3 +194,20 @@ def test_known_answer_checks_are_counted_honestly() -> None:
     validation = load("phase5.json")["validation"]
     assert len(validation["detail"]) == validation["checks"]
     assert sum(not d["passed"] for d in validation["detail"]) == validation["failed"]
+
+
+def test_the_calibration_the_readme_quotes_is_in_the_evidence() -> None:
+    """'A median of 11' and '52% of runs' were once typed from what permute.R printed. They are
+    now read from phase5.json, and the README must say what that file says."""
+    evidence = load("phase5.json")
+    c = evidence["calibration"]
+    assert c["estimates_per_permutation"] == evidence["m1_single_chemical"]["primary_estimates"]
+    assert c["permutations_with_a_survivor"] / c["permutations"] == pytest.approx(
+        c["share_with_a_survivor"], abs=1e-4
+    )
+    assert c["nominal_90_low"] <= c["nominal_median"] <= c["nominal_90_high"]
+    readme = " ".join((EVIDENCE.parents[1] / "README.md").read_text().split())
+    assert f"median of **{c['nominal_median']:.0f}** nominal" in readme
+    interval = f"{c['nominal_90_low']:.0f}\N{EN DASH}{c['nominal_90_high']:.0f}"
+    assert f"(90% of runs: {interval})" in readme
+    assert f"in {100 * c['share_with_a_survivor']:.0f}% of runs" in readme

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-25T13:35:22+00:00",
+  "generated_at": "2026-12-10T08:24:11+00:00",
   "samples": {
     "hormone_urinary_2013_16": 3179,
     "hormone_serum_2015_16": 1537,
@@ -736,6 +736,21 @@
         "passed": true
       }
     ]
+  },
+  "calibration": {
+    "scheme": "freedman-lane",
+    "note": "The primary grid refitted under a permutation null, in which every nominal hit and every survivor is false by construction. 'share_with_a_survivor' is how often this design reports at least one association surviving correction when nothing is going on.",
+    "permutations": 200,
+    "estimates_per_permutation": 180,
+    "families_per_permutation": 9,
+    "nominal_median": 11.0,
+    "nominal_90_low": 5.0,
+    "nominal_90_high": 17.05,
+    "permutations_with_a_survivor": 103,
+    "share_with_a_survivor": 0.515,
+    "family_survivor_rate": 0.0744,
+    "hit_rate_05": 0.0616,
+    "inflation": 1.2317
   },
   "sensitivity": [
     {

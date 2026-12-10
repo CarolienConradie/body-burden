@@ -124,7 +124,8 @@ jobs:
       # committed files and a Linux BLAS can move the last digits, which is not drift. The
       # NHANES inputs are static releases, so a difference here means the analysis changed --
       # the sources that do change weekly (Open Beauty Facts, CosIng) feed the explorer, not
-      # this arm.
+      # this arm. WQS, BKMR and the permutation runs are not re-run here (hours), so their
+      # sections are left out of the comparison rather than reported as missing.
       - name: Published numbers survive a rebuild from raw
         run: |
           mkdir -p data
@@ -132,7 +133,7 @@ jobs:
           make analysis-models
           make phase5-evidence
           .venv/bin/python scripts/reproducibility.py compare \
-            data/.phase5.published.json docs/evidence/phase5.json 1e-6
+            data/.phase5.published.json docs/evidence/phase5.json 1e-6 --fast-only
       - uses: actions/upload-artifact@v7
         if: always()
         with:

@@ -15,7 +15,9 @@ public data with open-source tools.
 ## Highlights
 
 The short version, with the numbers a reviewer would want to check first. Every figure below is
-read from a result file, and `make verify` re-derives all of them and fails if one has moved.
+read from a result file into [`docs/evidence/phase5.json`](docs/evidence/phase5.json). `make
+verify` re-runs the fast models and fails if any of those numbers has moved; WQS, BKMR and the
+permutation runs take from half an hour to hours, so their result files are checked by hash.
 
 - **The null is sized, not just stated.** In men's urinary models the typical estimate could have
   detected a **3.2% difference per doubling** of exposure and did not, so an effect much above
@@ -35,7 +37,7 @@ read from a result file, and `make verify` re-derives all of them and fails if o
 - **The mixture model was made to prove it converged, and mostly could not.** Run with four
   chains at the pre-registered 20,000 iterations instead of one chain at 10,000, **5 of the 18
   BKMR models are reportable** on split R̂ < 1.05 and an effective sample size of 400 across every
-  monitored parameter. The worst of them scores **1.621** on split R̂, where the superseded
+  monitored parameter. The worst of the 13 that fail scores **1.621** on split R̂, where the superseded
   single-chain diagnostic put it at 0.48 of a posterior SD — mid-range on its own scale. Two
   intervals this project had published are withdrawn, and **every one of the five it can still
   report contains zero**. Exactly one interval in the grid excludes zero, and it is not among
@@ -178,8 +180,8 @@ overview that leads with what the evidence can and cannot support.
 | Hard entity resolution, honestly evaluated | [`src/body_burden/resolution/`](src/body_burden/resolution/), [model card](docs/model_card.md) — 5-stage matcher, 500-string gold set sampled before the matcher existed, 300 sealed until the matcher was frozen by file hash, evaluated once |
 | Survey statistics | [`r/`](r/) — `survey` design-based models, WQS, quantile g-computation, BKMR, 11 sensitivity analyses, and a minimum-detectable-effect analysis that says what each null rules out |
 | Pre-registration and research integrity | [analysis plan](docs/analysis_plan.md) (SHA-256 locked, enforced by hook and CI) and its [deviations log](docs/analysis_plan_deviations.md) — 10 deviations, 19 clarifications, each dated with its cost |
-| Reproducibility | `make all` from raw downloads; `make verify` re-derives every published number and fails if one moved; a [receipt](docs/evidence/reproducibility.json) hashing all 17 artefacts; `requirements.lock` + `r/renv.lock`; raw data never committed |
-| Engineering quality | ruff; mypy `--strict` on `src/` and the scripts that write published numbers; 162 pytest tests, including data invariants and checks on the published evidence; R helper checks, known-answer checks, and every model script run against a synthetic fixture in CI; pre-commit; GitHub Actions |
+| Reproducibility | `make all` from raw downloads; `make verify` re-runs the fast models and fails if a published number moved; a [receipt](docs/evidence/reproducibility.json) hashing all 21 artefacts, the slow ones included; `requirements.lock` + `r/renv.lock`; raw data never committed |
+| Engineering quality | ruff; mypy `--strict` on `src/` and the scripts that write published numbers; 203 pytest tests (184 run in CI; 19 need the built data), including data invariants and checks on the published evidence; R helper checks, known-answer checks, and every model script run against a synthetic fixture in CI; pre-commit; GitHub Actions |
 | Knowing what the data cannot say | [`docs/ethics.md`](docs/ethics.md), [`docs/model_card.md`](docs/model_card.md) |
 
 ## Quick start
@@ -263,7 +265,6 @@ real-world dose. Documented rather than worked around.
 | [Controls and calibration](docs/phase5_report.md#can-this-analysis-find-anything-and-is-9-expected-by-chance-true) | A positive control through the same estimation path, and what chance alone produces in this grid |
 | [Reproducibility receipt](docs/evidence/reproducibility.json) | Every artefact a published number comes from, what it hashes to, and which check covers it |
 | [60-second demo](docs/demo.md) | What to show, in what order, and what to say |
-| [Portfolio updates](docs/portfolio_updates.md) | Facts to correct in the portfolio and project-directory entries |
 | Phase reports | [1 sources](docs/phase1_source_verification.md) · [2 ingestion](docs/phase2_report.md) · [3 entity resolution](docs/phase3_report.md) · [4 bioactivity](docs/phase4_report.md) · [5 epidemiology](docs/phase5_report.md) |
 
 ## Licence

@@ -9,7 +9,8 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from scripts.reproducibility import numeric_differences
+from scripts.phase5_report import CALIBRATION_SCHEME
+from scripts.reproducibility import ARTEFACTS, numeric_differences, without_slow_sections
 
 
 def diff(a: Any, b: Any, tolerance: float = 1e-6) -> list[str]:
@@ -81,3 +82,24 @@ def test_every_difference_carries_the_two_values_so_a_failure_can_be_read() -> N
     assert (where, was, now) == ("q", 0.22, 0.30)
     (_, was, now) = numeric_differences({"s": "a"}, {"s": "b"}, 1e-6)[0]
     assert math.isnan(was) and math.isnan(now)
+
+
+def test_fast_only_leaves_out_what_a_fast_rebuild_never_ran() -> None:
+    """CI re-runs the fast models only. Without --fast-only, the missing WQS and BKMR sections
+    would fail every rebuild on main for a reason that is not drift."""
+    published = {"m1": {"q": 0.22}, "m4_bkmr": {"reportable": 5}, "incomplete": []}
+    rebuilt = {"m1": {"q": 0.22}, "incomplete": ["M4 (BKMR)"]}
+    assert diff(published, rebuilt) != []
+    assert diff(without_slow_sections(published), without_slow_sections(rebuilt)) == []
+
+
+def test_fast_only_still_catches_a_fast_number_that_moved() -> None:
+    published = {"m1": {"q": 0.22}, "m4_bkmr": {"reportable": 5}}
+    rebuilt = {"m1": {"q": 0.30}}
+    assert diff(without_slow_sections(published), without_slow_sections(rebuilt)) == ["m1.q"]
+
+
+def test_the_permutation_results_the_evidence_reads_are_on_the_receipt() -> None:
+    recorded = {path: fast for path, _, fast in ARTEFACTS}
+    for name in (f"permutation_{CALIBRATION_SCHEME}.csv", "permutation_summary.csv"):
+        assert recorded.get(f"data/results/{name}") is False, name

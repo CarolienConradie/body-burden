@@ -158,9 +158,10 @@ cycle), which no amount of computing power fixes.
 from the R models, and until now nothing checked that re-running them reproduced what is
 committed. A README can say "reproducible" without anything testing the claim.
 
-**What was added.** `make verify` re-runs every model that writes a published number, rebuilds
-the evidence file, and checks nothing moved. `docs/evidence/reproducibility.json` records what
-each of the 17 artefacts hashes to and which make target builds it.
+**What was added.** `make verify` re-runs every fast model that writes a published number,
+rebuilds the evidence file, and checks nothing moved; the slow ones (WQS, BKMR, the permutation
+runs) are checked by hash. `docs/evidence/reproducibility.json` records what each of the 21
+artefacts hashes to and which make target builds it.
 
 **Two checks, because one would be wrong.** A hash is the complete check — every value in every
 file — but it only holds on the machine that wrote it: the committed numbers came from macOS, and

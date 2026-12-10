@@ -3,7 +3,7 @@
   "what_each_check_covers": {
     "hashes": "Every value in every artefact, exactly. Only valid on the machine that wrote them: a rebuild on another platform can move the last digits for no reason worth failing over.",
     "numbers": "Only the values that reach docs/evidence/phase5.json, compared within a relative tolerance, so it works on any platform. That is most of what the reports quote but NOT every row of every result file: an estimate that no report mentions can move without this check noticing. The hashes are what cover those.",
-    "slow_models": "M2 (WQS) and M4 (BKMR) take hours, so `make verify` does not re-run them. Their hashes are recorded here and checked, which catches a file that changed on disk, but nothing here re-derives them. `make analysis-slow` does."
+    "slow_models": "M2 (WQS) and M4 (BKMR) take hours and the permutation calibration about half an hour, so `make verify` does not re-run them. Their hashes are recorded here and checked, which catches a file that changed on disk, but nothing here re-derives them. `make analysis-slow` and `make permute` do."
   },
   "artefacts": [
     {
@@ -151,13 +151,31 @@
       "lines": 793
     },
     {
+      "path": "data/results/permutation_freedman-lane.csv",
+      "built_by": "make permute",
+      "fast": false,
+      "sha256": "96ddc8d578d115c476ff998cd09a8597d30a55adeba305b05f0a74bdda5a370d",
+      "hashed": "bytes",
+      "bytes": 5407324,
+      "lines": 36001
+    },
+    {
+      "path": "data/results/permutation_summary.csv",
+      "built_by": "make permute",
+      "fast": false,
+      "sha256": "8dde791994c431f509af2a248638ca42cba59b268d158e1a7af7bb59e8f811b0",
+      "hashed": "bytes",
+      "bytes": 3318,
+      "lines": 19
+    },
+    {
       "path": "docs/evidence/phase5.json",
       "built_by": "make phase5-evidence",
       "fast": true,
-      "sha256": "5dc5b47d6f6330dfc482a56efd1a23795895c660ac16c0e15fee219c7a2c6696",
+      "sha256": "d5b1ccc4f33839ed5f672f571323f4f710a23dce2ea5bd8cab02e6fa71bdc775",
       "hashed": "canonical JSON, without the timestamp",
-      "bytes": 47647,
-      "lines": 1821
+      "bytes": 48317,
+      "lines": 1836
     },
     {
       "path": "docs/evidence/method_comparison.json",

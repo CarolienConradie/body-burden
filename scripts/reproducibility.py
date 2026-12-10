@@ -12,7 +12,8 @@ wrong, and they need two different checks:
 
     python scripts/reproducibility.py write     record what the current artefacts hash to
     python scripts/reproducibility.py check     verify they still hash to that (same machine)
-    python scripts/reproducibility.py compare A.json B.json [tol]   compare two evidence files
+    python scripts/reproducibility.py compare A.json B.json [tol] [--fast-only]
+                                                compare two evidence files
 """
 
 from __future__ import annotations
@@ -49,12 +50,22 @@ ARTEFACTS: tuple[tuple[str, str, bool], ...] = (
     ("data/results/m4_bkmr_pips.csv", "make analysis-slow", False),
     ("data/results/m4_bkmr_overall.csv", "make analysis-slow", False),
     ("data/results/m4_bkmr_diagnostics.csv", "make analysis-slow", False),
+    ("data/results/permutation_freedman-lane.csv", "make permute", False),
+    ("data/results/permutation_summary.csv", "make permute", False),
     ("docs/evidence/phase5.json", "make phase5-evidence", True),
     ("docs/evidence/method_comparison.json", "make compare", True),
     ("docs/evidence/bkmr_convergence.json", "make bkmr-benchmark", True),
 )
 # generated_at moves on every run by design; it is not a published number.
 VOLATILE = {"generated_at"}
+# Sections of phase5.json built from the slow artefacts above. A rebuild that skips the slow
+# models (CI does) cannot reproduce them, so `compare --fast-only` leaves them out on both sides
+# instead of reporting their absence as drift. "incomplete" names whichever of them are missing.
+SLOW_SECTIONS = frozenset({"m2_wqs", "m4_bkmr", "calibration", "incomplete"})
+
+
+def without_slow_sections(payload: dict[str, Any]) -> dict[str, Any]:
+    return {k: v for k, v in payload.items() if k not in SLOW_SECTIONS}
 
 
 def strip_volatile(value: Any) -> Any:
@@ -122,9 +133,10 @@ def build_manifest() -> dict[str, Any]:
                 " cover those."
             ),
             "slow_models": (
-                "M2 (WQS) and M4 (BKMR) take hours, so `make verify` does not re-run them."
-                " Their hashes are recorded here and checked, which catches a file that changed"
-                " on disk, but nothing here re-derives them. `make analysis-slow` does."
+                "M2 (WQS) and M4 (BKMR) take hours and the permutation calibration about half an"
+                " hour, so `make verify` does not re-run them. Their hashes are recorded here and"
+                " checked, which catches a file that changed on disk, but nothing here re-derives"
+                " them. `make analysis-slow` and `make permute` do."
             ),
         },
         "artefacts": entries,
@@ -198,10 +210,16 @@ def command_check() -> int:
     return 1 if drifted else 0
 
 
-def command_compare(before: Path, after: Path, tolerance: float) -> int:
-    """Compare two evidence files numerically, for a rebuild on another platform."""
+def command_compare(before: Path, after: Path, tolerance: float, fast_only: bool = False) -> int:
+    """Compare two evidence files numerically, for a rebuild on another platform.
+
+    With `fast_only`, the sections built from slow artefacts are left out of both files: a
+    rebuild that did not run those models has nothing to compare them with.
+    """
     published = json.loads(before.read_text())
     rebuilt = json.loads(after.read_text())
+    if fast_only:
+        published, rebuilt = without_slow_sections(published), without_slow_sections(rebuilt)
     differences = numeric_differences(published, rebuilt, tolerance)
     for where, was, now in differences[:40]:
         if math.isnan(was):
@@ -224,11 +242,17 @@ def main() -> int:
     if command == "check":
         return command_check()
     if command == "compare":
-        if len(sys.argv) < 4:
-            print("usage: reproducibility.py compare <before.json> <after.json> [tolerance]")
+        args = [a for a in sys.argv[2:] if a != "--fast-only"]
+        if len(args) < 2:
+            print(
+                "usage: reproducibility.py compare <before.json> <after.json> [tolerance]"
+                " [--fast-only]"
+            )
             return 2
-        tolerance = float(sys.argv[4]) if len(sys.argv) > 4 else 1e-6
-        return command_compare(Path(sys.argv[2]), Path(sys.argv[3]), tolerance)
+        tolerance = float(args[2]) if len(args) > 2 else 1e-6
+        return command_compare(
+            Path(args[0]), Path(args[1]), tolerance, fast_only="--fast-only" in sys.argv[2:]
+        )
     print(__doc__)
     return 2
 

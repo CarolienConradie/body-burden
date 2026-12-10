@@ -260,7 +260,8 @@ like here.
 (outcome, stratum) family, as pre-registered, so there are **nine separate families of twenty**.
 Under the complete null, 7.4% of families throw up at least one survivor, and across nine families
 that means **52% of permutations produce a survivor somewhere in the grid** (50% is what 7.4%
-across nine families predicts, so the arithmetic closes).
+across nine families predicts, so the arithmetic closes). These figures are read from
+[`phase5.json`](evidence/phase5.json) under `calibration`.
 
 In other words: if nothing whatever were going on, this design would still report a surviving
 association about half the time. **It reported none.** "0 of 180 survive correction" is a stronger

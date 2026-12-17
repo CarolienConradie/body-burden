@@ -48,7 +48,18 @@ jobs:
       - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
       - run: python -m pip install -q uv
-      - run: uv tool run pip-audit@2.10.1 -r requirements.lock --disable-pip --no-deps
+      # orjson (pinned 3.12.0, only via dagster-dbt; nothing here calls it) has four advisories,
+      # published 2026-12-08 to 12-10, that also cover 3.13.0, the latest release, so there is
+      # no version to move to. Ignored until orjson ships a fix: then bump it in
+      # requirements.lock and delete these four flags.
+      #   PYSEC-2026-4403 (GHSA-8w9h-qcf8-jg86)  loads(): a hash collision can swap object keys
+      #   PYSEC-2026-4404 (GHSA-gxwc-9pfr-x84p)  dumps(): heap overflow, strings then numbers
+      #   PYSEC-2026-4405 (GHSA-xx49-6mph-j9xm)  loads(): use-after-free on a released memoryview
+      #   PYSEC-2026-4406 (GHSA-x24x-6cph-g679)  dumps(): heap overflow closing nested arrays
+      - run: >-
+          uv tool run pip-audit@2.10.1 -r requirements.lock --disable-pip --no-deps
+          --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404
+          --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
 
   r-checks:
     # The helpers every model depends on, and then the model scripts themselves against a

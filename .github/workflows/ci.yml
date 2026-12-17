@@ -107,7 +107,11 @@ jobs:
       (github.ref == 'refs/heads/main' && needs.changes.outputs.pipeline == 'true')
     needs: [quality, changes]
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # `make all` alone took 61 minutes in refresh.yml on 2026-12-17, and this job runs it plus
+    # the docs, validation and the published-number check (54 and 59 minutes in all on
+    # 2026-12-10 and 12-08, against a 60-minute limit). Same limit as refresh.yml, for the
+    # reasons given there.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

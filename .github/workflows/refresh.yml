@@ -19,7 +19,12 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # A cold run took 45 minutes on 2026-12-07, and on 2026-12-14 the 60-minute limit
+    # cancelled one still inside derived/ingredient_resolution. That step matches every
+    # distinct ingredient string (61,211 in the September build, about 40,000 of them through
+    # the embedding stage one at a time on the runner's CPU), so its time moves with the
+    # runner and with the size of the catalogues. 120 leaves room for both.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -29,6 +34,18 @@ jobs:
           path: ~/.cache/uv
           key: uv-${{ runner.os }}-${{ hashFiles('requirements.lock', 'Makefile') }}
           restore-keys: uv-${{ runner.os }}-
+      # PubChem answers, kept between runs as they are on a laptop. The client caches every
+      # response, "not found" included (ingest/pubchem.py), so a warm run asks PubChem only
+      # about strings it has not seen, which is quicker and lighter on PubChem. Saved below
+      # even when the job fails, so a run cut short still leaves its answers for the next one.
+      # GitHub drops a cache nobody has read for 7 days, so a scheduled run that starts late
+      # can begin cold; the timeout above allows for that.
+      - name: Restore the PubChem cache
+        uses: actions/cache/restore@v6
+        with:
+          path: data/cache/pubchem
+          key: pubchem-${{ github.run_id }}
+          restore-keys: pubchem-
       - name: Install pinned environment
         run: |
           python -m venv .venv
@@ -45,3 +62,9 @@ jobs:
         with:
           name: refresh-evidence-${{ github.run_id }}
           path: docs/evidence/
+      - name: Save the PubChem cache
+        if: always() && hashFiles('data/cache/pubchem/**') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: data/cache/pubchem
+          key: pubchem-${{ github.run_id }}
